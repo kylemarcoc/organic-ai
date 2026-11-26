@@ -1,9 +1,10 @@
-# React project starter
+# Organic AI agent engineering
 
-Use this guidance for browser-based React projects. Follow the target project's
-framework, tooling, runtime, browser support, and more specific instructions.
-Inspect the relevant code, tests, manifests, lockfile, and working tree before
-changing behavior.
+This repository contains reusable coding-agent skills and guidance for applying
+them in target projects.
+Read [RULES.md](RULES.md) and check the [project learnings](.auto-memory/README.md)
+before choosing an approach. Inspect the relevant code, tests, manifests,
+lockfile, and working tree before changing behavior.
 
 ## Working guidance
 
@@ -17,8 +18,8 @@ emerges. Judge by uncertainty, risk, and scope, even for a small diff.
   or affected consumers remain unclear after a scoped search. Start with the
   relevant app or package.
 - For a new repository or an app in an existing workspace, follow the
-  [new project or app workflow](README.md#new-project-or-app-workflow).
-- Read [RULES.md](RULES.md) for decisions, validation, and how to handle feedback.
+  [React project workflow](docs/react-project-workflow.md) when the target is
+  a browser-based React app.
 - Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
   new app setup, prototype-to-React migration, architecture decisions,
   cross-feature refactors, or dependency changes with compatibility or migration
@@ -46,8 +47,11 @@ emerges. Judge by uncertainty, risk, and scope, even for a small diff.
   [learning workflow](RULES.md#learn-from-mistakes) to review what worked, what
   failed, and what feedback should change future work.
 
-Before changing project-wide structure, assess the project's workflows,
-existing conventions, and deployment constraints. Use the
+## React projects
+
+Follow the target project's framework, tooling, runtime, browser support, and
+more specific instructions. Before changing project-wide structure, assess its
+workflows, existing conventions, and deployment constraints. Use the
 [architecture reference](.agents/skills/react-web-engineering/references/project-architecture.md)
 to compare the options that fit and verify the chosen approach.
 

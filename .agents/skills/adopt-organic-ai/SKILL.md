@@ -1,6 +1,6 @@
 ---
 name: adopt-organic-ai
-description: Bring Organic AI's engineering guidance and selected skills into an existing repository. Use for an initial adoption or a repeat of the same adoption workflow.
+description: Bring Organic AI's engineering rules, documentation, and selected skills into an existing repository. Use for an initial adoption or a repeat of the same adoption workflow.
 ---
 
 # Adopt Organic AI
@@ -20,11 +20,25 @@ target. Resolve both paths before editing. Read the source `AGENTS.md`,
   that convention.
 - Select skills based on the target's stack and workflows. Copy each selected
   skill directory with its references and scripts. Review existing skills
-  with the same name before merging. Bring over supporting docs where useful
-  and update relative links to fit the target layout. Adapt or remove links
-  to guidance omitted from the adoption.
-- Keep edits within agent guidance and its supporting files. Use the target's
+  with the same name before merging.
+- Keep edits within engineering guidance, skills, and docs. Use the target's
   established stack, package manager, and verification workflow.
+
+## Adopt the engineering docs
+
+- Bring over [pull request and code review guidance](../../../docs/pull-requests-and-code-review.md)
+  for projects that use pull requests. Keep the target's existing PR template,
+  review rules, and required checks authoritative.
+- For browser-based React projects, bring over the applicable sections of
+  [frontend conventions](../../../docs/frontend-conventions.md) and the
+  [React project workflow](../../../docs/react-project-workflow.md). Use the
+  workflow for app setup and prototype migration where those tasks apply.
+- Merge the guidance into equivalent target docs where they exist. Put new
+  guides in the target's established docs location, or under `docs/` if it
+  has none. Adapt examples, commands, and conventions to the target.
+- Link the adopted guides from the target's README, docs index, or applicable
+  `AGENTS.md`. Resolve references to rules and skills using the target's paths
+  and equivalent guidance. Remove links to material omitted from the adoption.
 
 ## Build project memory from Git history
 
