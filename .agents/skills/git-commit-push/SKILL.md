@@ -41,8 +41,9 @@ report the local commit and the blocker.
 Use the repository host's tool. Reuse an open pull request for the same head
 and base, including their repositories. For a new request, use the repo's
 template if available and summarize the task changes and checks actually run.
-Pass the head and base explicitly. With GitHub CLI, supply the title with
-`--title` and the body with `--body-file`. Honor any requested draft status.
+Pass the head and base explicitly. Use structured fields or a body file when
+the host tool supports them to preserve multiline text. Honor any requested
+draft status.
 Before retrying a failed creation, check whether the request already exists.
 
 Report the commit hash and branch, and include the pull request URL when

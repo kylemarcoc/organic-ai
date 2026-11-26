@@ -1,4 +1,4 @@
-# Frontend conventions
+# React frontend conventions
 
 Follow the target project's framework, tooling, and nearby code. Use the
 defaults below when the project has no established convention. Use the

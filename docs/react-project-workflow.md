@@ -1,4 +1,4 @@
-# New project or app workflow
+# React project or app workflow
 
 ### 1. Define the first deliverable
 
@@ -14,19 +14,19 @@ assumptions that affect a decision and can be revised later.
 
 ### 2. Choose where and how it runs
 
-- **New repository.** Use this workflow as the setup guide. Bring over
-  `AGENTS.md`, `RULES.md`, and the referenced `.agents/skills/` directories if
-  adopting the Codex guidance. Keep their relative paths intact. Retain this
-  workflow in the new README or move it and update the link in `AGENTS.md`.
-  Start `.auto-memory/README.md` with its recording instructions and an empty
-  topic list.
-- **New app in an existing repository.** Read the applicable `AGENTS.md` files
+- **New repository.** Use this workflow as the setup guide. If adopting the
+  Organic AI guidance, bring over the relevant rules and skill directories.
+  Use the kit's instruction and skill paths where no project convention
+  exists. Retain this workflow in the new README or link to it from the
+  project's instructions. Start `.agents/memory/README.md` with its recording
+  instructions and an empty topic list.
+- **New app in an existing repository.** Read the applicable project instructions
   and inspect a comparable app, the workspace config, manifests, lockfile,
   checks, and deployment setup. Use the host project's conventions for app
   location, workspace registration, tooling, and CI. Add app-specific guidance
   where it differs from what the workspace already documents.
 
-Use React, TypeScript, and Tailwind CSS as defaults for a new project. Prefer
+Use TypeScript and Tailwind CSS as defaults for a new React project. Prefer
 `.ts` for code without JSX and `.tsx` for code with JSX, including tests.
 Use TypeScript for scripts and configuration where supported. Verify the framework,
 rendering model, and layout against the first workflow and its hosting
@@ -43,9 +43,9 @@ in the target project's documentation. [Project architecture](../.agents/skills/
   and the relevant test checks. Enable TypeScript strict mode and add a
   type-check command for new TypeScript apps. In a workspace, wire the app into
   the existing check and build commands as needed.
-- Use Playwright for end-to-end coverage of the first critical browser journey
-  in a new project. In an existing workspace, use its established browser-test
-  setup. Document how to run the journey and prepare its test data.
+- Cover the first critical browser journey with the project's browser-test
+  tooling. Playwright is a default when a new project needs a runner. Document
+  how to run the journey and prepare its test data.
   [React Web Testing](../.agents/skills/react-web-testing/SKILL.md)
 - Document the prerequisites, working directory, install, start, check, and
   build commands in the target app's README. List required environment variables
@@ -75,4 +75,4 @@ them. Use Zod for runtime schema validation, such as validating form inputs.
   together. Report the checks that ran, their results, and anything that still
   needs verification, such as a check that requires a service unavailable
   locally. Record a verified lesson when it would change a future decision.
-  [Engineering rules](../RULES.md) and [Project learnings](../.auto-memory/README.md)
+  [Engineering rules](../RULES.md) and [Project learnings](../.agents/memory/README.md)

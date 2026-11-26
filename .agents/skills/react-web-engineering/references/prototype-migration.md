@@ -5,7 +5,7 @@ implementation. A standalone HTML file is sufficient to start, with any
 available CSS, JavaScript, and assets. For an assessment, return the decision
 and migration plan.
 For implementation, verify the first representative journey before expanding
-the migration. Follow the [starter workflow](../../../../README.md#new-project-or-app-workflow)
+the migration. Follow the [React project workflow](../../../../docs/react-project-workflow.md)
 when the target is a new app.
 
 ## Inventory the prototype and target

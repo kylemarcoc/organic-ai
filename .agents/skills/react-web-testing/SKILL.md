@@ -16,20 +16,20 @@ existing coverage when it already proves the outcome.
 | Edge cases | Use unit tests for input boundaries and transitions. Use integration or UI tests for relevant failures and recovery, such as an empty result, invalid input, a failed request, or a repeated submit. |
 | Regression | Reproduce the reported symptom at the narrowest reliable layer. Confirm the check fails for the expected reason before the fix when feasible and passes after it. |
 | UI | Exercise changes through rendered controls and assert visible states. Check keyboard use, focus, and responsive layout when affected. Use screenshots when visual appearance is the requirement and the capture environment is stable. |
-| Playwright end-to-end | Drive a critical journey from its normal entry point through the app boundaries it must prove. Assert the user-visible result and, when relevant, that it survives reload or a return visit. |
+| Browser end-to-end | Drive a critical journey from its normal entry point through the app boundaries it must prove. Assert the user-visible result and, when relevant, that it survives reload or a return visit. |
 | Stress | Exercise peak or above-normal workload when capacity matters. Test races or retry behavior with a focused integration check when controlled concurrency can reproduce the risk. |
 
-## Playwright end-to-end
+## Browser end-to-end
 
-- Use role and accessible name or label locators where possible. Await
-  Playwright's retrying assertions and wait for observable state changes.
+- Use role and accessible name or label locators where possible. Use the
+  runner's retrying assertions to wait for observable state changes.
 - Give each test its own browser state and isolate mutable test data across
   workers. Seed and clean up data using existing fixtures. Keep the app
   integration under test real in the test environment and control external
   dependencies at their boundary.
 - Start with the affected spec and the project's configured browser targets.
   Use a trace to diagnose intermittent failures and report failures that pass
-  on retry. [Playwright best practices](https://playwright.dev/docs/best-practices)
+  on retry. [Best practices for Playwright projects](https://playwright.dev/docs/best-practices)
 
 ## Stress tests
 

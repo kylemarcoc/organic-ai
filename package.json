@@ -1,0 +1,16 @@
+{
+  "name": "organic-ai",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-kit.mts"
+  },
+  "devDependencies": {
+    "entities": "9.0.0",
+    "github-slugger": "2.0.0",
+    "marked": "18.3.0",
+    "yaml": "2.9.1"
+  }
+}

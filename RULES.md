@@ -32,7 +32,7 @@
   investigate. Keep the result qualified when the measurements are unavailable
   or within normal run-to-run variation.
 - Report what changed, the checks actually run and their results, and relevant
-  limits. Reuse verified lessons through the [project learnings index](.auto-memory/README.md).
+  limits. Reuse verified lessons through the [project learnings index](.agents/memory/README.md).
 
 ## Verify behavior
 
@@ -47,10 +47,10 @@
 - For bug fixes, reproduce the failure before editing when feasible. Run the
   same regression check after the fix and verify the nearby behavior it could
   affect.
-- Use UI checks for visible behavior, Playwright end-to-end tests for critical
-  journeys across app boundaries, and stress tests when peak concurrency,
-  volume, or resource limits are part of the risk or acceptance criteria.
-  [React Web Testing](.agents/skills/react-web-testing/SKILL.md)
+- Use UI checks for visible behavior, end-to-end tests for critical journeys
+  across app boundaries, and stress tests when peak concurrency, volume, or
+  resource limits are part of the risk or acceptance criteria. Follow the
+  project's verification tooling.
 - Run the focused checks first, then the applicable lint, type, broader test,
   and build checks. Report failures, flaky passes, and checks you could not run.
 
@@ -82,7 +82,7 @@
    the affected checks. Put the change where it can guide future work. Add or
    improve a regression check when a failure could recur undetected, update a
    misleading instruction at its source, or record a scoped decision or
-   workaround in the [project learnings index](.auto-memory/README.md).
+   workaround in the [project learnings index](.agents/memory/README.md).
 4. Update the existing entry when possible. Include the evidence, the next
    action, and when to reassess it. Promote a lesson into shared starter
    guidance when the evidence supports using it across projects. Revise or

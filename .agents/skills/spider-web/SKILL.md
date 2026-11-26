@@ -11,7 +11,8 @@ or package and follow only connections that could affect the task.
 ## Find the owner
 
 - Open an exact path directly. When you know the filename or a likely pattern,
-  use ripgrep's filename search first from the narrowest plausible directory.
+  search by filename from the narrowest plausible directory. Use ripgrep when
+  available, or the agent's equivalent file and text search.
   For example, `rg --files --no-require-git -g 'Orders.tsx' -- src/features`.
   This includes new, untracked files and respects ignored directories. Use
   `--iglob` for uncertain casing or filter a scoped file list with `rg -F` when
@@ -29,7 +30,8 @@ For a JavaScript or TypeScript app with the TypeScript 7 sync API available, run
 [trace-imports.cjs](scripts/trace-imports.cjs) from the target repo. Pass the
 owning `tsconfig` or `jsconfig` and the seed source file. Use the app config
 that includes source files, such as `tsconfig.app.json` in a solution setup.
-An optional final directory narrows the search for importers.
+An optional final directory narrows the search for importers. Use the installed
+path to the script if the skill lives elsewhere in the target.
 
 ```text
 node .agents/skills/spider-web/scripts/trace-imports.cjs tsconfig.app.json src/features/orders/Orders.tsx src/features
@@ -49,8 +51,8 @@ When a file uses the same specifier in multiple resolution modes, the helper
 can list multiple targets at the first occurrence of that specifier.
 
 If the helper is unavailable or an edge is unresolved, search for the exact
-symbol and module specifier with `rg` and check the app's resolver configuration
-when the task depends on it.
+symbol and module specifier and check the app's resolver configuration when the
+task depends on it.
 
 Use one-shot queries for agent tasks. Developers can append `--watch` in a
 terminal to keep a file's import map live during development.

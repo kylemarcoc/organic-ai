@@ -2,7 +2,7 @@
 
 ## Run a browser baseline for runnable HTML
 
-On 2026-11-25, the workshop checklist sample in C:/Proj/sample verified the
+On 2026-11-25, the workshop checklist sample verified the
 same Playwright journey against the standalone template and its React migration.
 Four Chrome cases passed across 390px and 1280px viewport widths, covering
 invalid input, submission, and persistence after refresh.
@@ -38,6 +38,6 @@ reset if the target already defines one or the design is changing.
 ## Confirm the retained copy when reverting a migration
 
 On 2026-11-25, the user confirmed that Sample Todo should remain migrated in
-place at `C:/Proj/sample` and asked to remove the duplicate in the starter
+its original project directory and asked to remove the duplicate in the starter
 workspace. When a migration exists at two paths and a revert could affect
 either, identify which copy the user wants to keep before changing files.
