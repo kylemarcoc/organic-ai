@@ -22,7 +22,12 @@
 - Fix the underlying cause with the simplest change that preserves the
   supported behavior. Prefer removing redundant work or reusing an existing
   path before adding abstractions, state, dependencies, or caching. Judge the
-  size of a fix by the behavior and complexity it changes.
+  size of a fix by the behavior and complexity it changes. Do not create
+  unsolicited summary docs, demo files, or speculative scaffolding outside the
+  task.
+- Keep UI elements, motion, and copy purposeful. Fit the project's design system
+  and domain tone so each element serves hierarchy, feedback, or clarity, and
+  avoid generic filler copy or invented placeholder data.
 - Preserve accessibility and responsive behavior. Exercise keyboard
   interaction, focus, error and pending states, and reduced motion when the
   change affects them.

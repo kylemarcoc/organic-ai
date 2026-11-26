@@ -17,6 +17,12 @@ Look for horizontal overflow, clipping, overlapping controls, and text wrapping
 that hides content or shifts actions. Use long realistic content and exercise
 loading, empty, and error states where they affect the layout.
 
+Verify visual craft and restraint against the design reference or the project's
+existing tokens, typography, and spacing. Confirm clear visual hierarchy, a
+coherent focal point, and realistic domain copy, and flag decorative clutter,
+unrequested motion, or generic filler copy that does not serve clarity or
+feedback.
+
 For visual fixes, capture before-and-after screenshots when browser tooling
 allows. Keep viewport, theme, data, and state comparable. Reuse existing
 components and tokens and verify the change in the rendered route. If a
