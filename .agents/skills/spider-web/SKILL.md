@@ -1,9 +1,17 @@
 ---
 name: spider-web
-description: Trace ownership and downstream impact in an app when a scoped search leaves routes, imports, consumers, tests, or configuration unclear.
+description: Trace ownership, file relationships, and folder dependencies when a scoped search leaves routes, imports, consumers, tests, or configuration unclear.
 ---
 
 # Spider Web
+
+Use the agent's built-in file and text search (`rg` or equivalent) for direct,
+single-step lookups such as finding a known filename, symbol, string, route, or
+config key. Reach for Spider Web whenever you need multi-hop tracing,
+alias/`#imports`/barrel resolution, name-collision disambiguation, or
+folder-to-folder relationships—a single resolved pass replaces multiple search
+turns, avoids false positives and missed transitive edges, and returns compact
+structured output.
 
 Build the map from the current working tree each time. Start with the owning app
 or package and follow only connections that could affect the task.
@@ -26,45 +34,60 @@ or package and follow only connections that could affect the task.
 
 ## Trace imports when useful
 
-For a JavaScript or TypeScript app with the TypeScript 7 sync API available, run
-[trace-imports.cjs](scripts/trace-imports.cjs) from the target repo. Pass the
-owning `tsconfig` or `jsconfig` and the seed source file. Use the app config
-that includes source files, such as `tsconfig.app.json` in a solution setup.
-An optional final directory narrows the search for importers. Use the installed
-path to the script if the skill lives elsewhere in the target.
+For JavaScript or TypeScript projects, run
+[trace-imports.cjs](scripts/trace-imports.cjs) from the target repo. It is a
+standalone, zero-dependency Node.js helper backed by ripgrep (`rg`) by default
+with an automatic pure-Node fallback when `rg` is unavailable (override with
+`--engine auto|rg|node`). It resolves relative imports, `tsconfig`/`jsconfig`
+`extends`, `paths`, `baseUrl`, `NodeNext` extension rewrites, and
+`package.json` `#imports` without spawning `tsc`. Pass a `tsconfig`/`jsconfig`
+file (or a project directory to auto-detect config or scan plain JS/TS) and a
+seed file or directory. An optional third argument narrows the directory
+scanned for importers.
+
+Direct imports and importers for one file:
 
 ```text
 node .agents/skills/spider-web/scripts/trace-imports.cjs tsconfig.app.json src/features/orders/Orders.tsx src/features
 ```
 
-The helper reports direct imports and importers, including resolved aliases
-and re-exports. Import lines refer to the seed and importer lines refer to the
-listed consumer. Each list shows up to eight matches and counts the rest.
-Narrow the importer directory or use `--limit N` if you need more detail.
-Each run reads the current config and source, so new files appear as soon as
-the config includes them and an import connects them. Check callers and tests
-outside that scope when the change can affect them.
-The helper uses the project's TypeScript 7 sync API for configuration and
-source locations and reads the compiler's `--traceResolution` output for
-resolved paths. TypeScript 7.0 exposes the sync API as an experimental export.
-When a file uses the same specifier in multiple resolution modes, the helper
-can list multiple targets at the first occurrence of that specifier.
+Multi-hop trace across barrel files or intermediate modules (`--depth N`,
+default `1`):
 
-If the helper is unavailable or an edge is unresolved, search for the exact
-symbol and module specifier and check the app's resolver configuration when the
-task depends on it.
+```text
+node .agents/skills/spider-web/scripts/trace-imports.cjs tsconfig.app.json src/features/orders/Orders.tsx --depth 2
+```
+
+Folder-to-folder relationship map (pass a directory as the seed; use
+`--folder-depth N`, default `2`, to control grouping granularity):
+
+```text
+node .agents/skills/spider-web/scripts/trace-imports.cjs tsconfig.app.json src --folder-depth 2
+```
+
+Each list shows up to eight matches and counts the rest; narrow the importer
+directory or pass `--limit N` when you need more detail. In file mode, import
+lines refer to the seed and importer lines refer to the listed consumer; when
+`--depth` is greater than `1`, `transitiveImports` and `transitiveImporters`
+include the bridging `via` file and `hop` count. In folder mode, each bucket
+reports its file count, outgoing folder dependencies, incoming folder
+dependents, edge counts, and a representative `file:line -> target` sample.
+
+If an edge is unresolved (for example, a custom bundler alias defined only in
+Vite/webpack config or a dynamic path), search for the exact symbol and module
+specifier and check the app's bundler configuration when the task depends on it.
 
 Use one-shot queries for agent tasks. Developers can append `--watch` in a
-terminal to keep a file's import map live during development.
+terminal to keep a file or folder map live during development (watch mode caches
+unchanged files by mtime and size):
 
 ```text
 node .agents/skills/spider-web/scripts/trace-imports.cjs tsconfig.app.json src/features/orders/Orders.tsx src --watch
 ```
 
 Watch mode prints an initial map and updates it when additions, edits, or
-removals change the reported connections. It watches the directory containing
-the selected config and its subdirectories. Query again for changes outside
-that directory, and press Ctrl+C to stop watching.
+removals change the reported connections. It watches the project root directory
+and its subdirectories. Press Ctrl+C to stop watching.
 
 ## Decide what to inspect
 

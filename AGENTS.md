@@ -18,9 +18,9 @@ Keep shared guidance usable across coding agents, repository hosts, and project
 stacks. Follow the target project's conventions and scope framework or tool
 defaults to the workflows that use them.
 
-- Use [Spider Web](.agents/skills/spider-web/SKILL.md) when a task's owning files
-  or affected consumers remain unclear after a scoped search. Start with the
-  relevant app or package.
+- Use [Spider Web](.agents/skills/spider-web/SKILL.md) when a task's owning files,
+  multi-hop consumers, alias or barrel chains, or folder relationships remain
+  unclear after a scoped search. Start with the relevant app or package.
 - Check the [project learnings index](.agents/memory/README.md) for relevant
   lessons before choosing an approach. Before closing each task, use the
   [learning workflow](RULES.md#learn-from-mistakes) to review what worked, what
