@@ -15,6 +15,19 @@ Codex SDK through Electron. It is temporarily stored in
 `C:\Proj\apps-backup\skill-workshop`. See `README.md` in that folder for setup
 instructions.
 
+## Adopt Organic AI in an existing repository
+
+Open Codex in the target repository and give it this prompt with your local
+checkout paths. The [adoption skill](.agents/skills/adopt-organic-ai/SKILL.md)
+guides the agent through merging the rules, selecting skills, and building the
+target repo's `.auto-memory/` from lessons verified against its Git history
+and current code.
+
+```text
+Read and follow /path/to/organic-ai/.agents/skills/adopt-organic-ai/SKILL.md
+to adopt Organic AI from /path/to/organic-ai into /path/to/target-repo.
+```
+
 ## New project or app workflow
 
 ### 1. Define the first deliverable
