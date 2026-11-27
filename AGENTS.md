@@ -18,13 +18,16 @@ Keep shared guidance usable across coding agents, repository hosts, and project
 stacks. Follow the target project's conventions and scope framework or tool
 defaults to the workflows that use them.
 
-- Use [Spider Web](.agents/skills/spider-web/SKILL.md) when a task's owning files,
-  multi-hop consumers, alias or barrel chains, or folder relationships remain
-  unclear after a scoped search. Start with the relevant app or package.
-- Check the [project learnings index](.agents/memory/README.md) for relevant
-  lessons before choosing an approach. Before closing each task, use the
-  [learning workflow](RULES.md#learn-from-mistakes) to review what worked, what
-  failed, and what feedback should change future work.
+- Follow the [codebase navigation rules](RULES.md#navigate-the-codebase) when
+  locating owners, tracing consumers across barrels or aliases, or checking the
+  blast radius of a change.
+- Check the [project learnings index](.agents/memory/README.md) (and any
+  relevant local agent memory) before choosing an approach, and verify every
+  applicable entry against live code, versions, and checks rather than treating
+  memory as ground truth. Before closing each task, follow the
+  [memory guardrails and workflow](RULES.md#learn-from-mistakes) to update or
+  retire contradicted entries and record only verified, secret-free lessons that
+  pass the write gate.
 
 ## React projects
 
@@ -34,8 +37,6 @@ workflows, existing conventions, and deployment constraints. Use the
 [architecture reference](.agents/skills/react-web-engineering/references/project-architecture.md)
 to compare the options that fit and verify the chosen approach.
 
-- Follow the [React project workflow](docs/react-project-workflow.md) for a new
-  browser-based React app.
 - Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
   new app setup, prototype-to-React migration, architecture decisions,
   cross-feature refactors, or dependency changes with compatibility or migration
