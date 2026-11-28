@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) or [TanStack Query](tanstack-query.md), shareable URL state (router search params), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
+Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)), shareable URL state (router search params), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
 
 ## Guardrails
 
@@ -20,7 +20,7 @@ Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternati
 
 - **Never use deprecated or legacy pre-RTK / RTK v1 APIs:** avoid `@deprecated` `createStore` (use `configureStore`), `@deprecated` `AnyAction` (use `Action` or `UnknownAction`), `@deprecated` React-Redux `connect` (use typed hooks), `@deprecated` `batch` (automatic since React 18), manual `switch` reducers, or removed RTK v1 object-notation `extraReducers: { ... }`—enforce via `@typescript-eslint/no-deprecated` ([TypeScript](typescript.md)).
 - **Never select the entire root state** (`useAppSelector((state) => state)`) or return freshly allocated objects/arrays from an unmemoized selector.
-- **Never mirror remote query responses into a manual slice via `useEffect`**—let [RTK Query](rtk-query.md) or [TanStack Query](tanstack-query.md) own server state.
+- **Never mirror remote query responses into a manual slice via `useEffect`**—let [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)) own server state.
 - **Never disable `serializableCheck` or `immutableCheck` globally** to silence warnings; fix the non-serializable value or narrowly scope ignored action paths when persistence middleware requires it.
 
 ## Minimal patterns

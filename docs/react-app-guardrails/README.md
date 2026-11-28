@@ -37,7 +37,7 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 | Remote server data, caching, and mutation invalidation | [TanStack Query](tanstack-query.md) *(or optional [RTK Query](rtk-query.md))* |
 | Unsaved form inputs, dirty state, and submit errors | [React Hook Form](react-hook-form.md) |
 | Runtime contract validation (API, forms, URL, storage, env) | [Zod](zod.md) schemas |
-| HTTP transport, headers, cancellation, and error normalization | [Axios](axios.md) instance |
+| HTTP transport, headers, cancellation, and error normalization | [Axios](axios.md) instance *(when used, or native `fetch`)* |
 
 ## Cross-cutting app guardrails
 
@@ -71,7 +71,7 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 - **Forbid empty `catch {}` blocks and silent fallback masking** (such as `?? []` or mock defaults hiding API or Zod parse failures); only explicit request cancellations (`axios.isCancel` / `AbortError`) may exit quietly without surfacing an error.
 - **Render explicit pending, empty, error, and recovery/retry states** for async workflows so users never mistake a failed load for empty data.
-- **Sanitize surfaced errors:** never expose raw stack traces, internal service URLs, tokens, cookies, or PII in UI error alerts or public telemetry.
+- **Sanitize surfaced errors:** never expose raw stack traces, internal service URLs, tokens, cookies, or PII in UI error alerts or public telemetry (preserving the underlying error via `{ cause }` for internal diagnostics).
 
 ### Testing, performance, bundle, and release readiness
 

@@ -3,7 +3,7 @@ name: react-web-release-verification
 description: Prepare and verify React app releases in staging or production. Use for release readiness, post-deployment smoke checks, or validating CI, hosting, routing, or environment configuration changes on the deployed app.
 ---
 
-# React release verification
+# React Release Verification
 
 ## Identify the release
 

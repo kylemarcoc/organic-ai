@@ -50,7 +50,7 @@ export type ProfileFormValues = z.infer<typeof profileFormSchema>;
 export function parseProfileResponse(payload: unknown): Profile {
   const result = profileResponseSchema.safeParse(payload);
   if (!result.success) {
-    throw new Error('Invalid profile response shape');
+    throw new Error('Invalid profile response shape', { cause: result.error });
   }
   return result.data;
 }
@@ -113,6 +113,6 @@ export function writeValidatedStorage<T>(
 ## Verification and references
 
 - Unit-test schema boundaries with valid inputs, edge lengths/formats, malformed API payloads, and unexpected types (`null`, missing required fields).
-- Verify form validation integration with [React Hook Form](react-hook-form.md) and API response parsing with [Axios](axios.md).
+- Verify form validation integration with [React Hook Form](react-hook-form.md) and API response parsing ([Axios](axios.md) when used, or fetch).
 - Skill references: [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations), [Dependency versions](../../.agents/skills/react-web-engineering/references/dependency-versions.md), [React Web Security](../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Zod documentation](https://zod.dev/), [Zod releases](https://github.com/colinhacks/zod/releases).

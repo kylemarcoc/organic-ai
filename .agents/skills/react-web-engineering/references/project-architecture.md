@@ -114,7 +114,7 @@ Paths below are relative to `src/`. Angle brackets indicate a name to substitute
 | --- | --- | --- | --- | --- |
 | Route-based | `app/` (providers, router), `routes/<route>/` and its `components/` | `routes/<route>/api/`, `routes/<route>/queries/` | `routes/<route>/schemas/` | `routes/<route>/hooks/`, `routes/<route>/stores/` |
 | Feature-based | `app/` (providers, router), `routes/` composes `features/<feature>/components/` | `features/<feature>/api/`, `features/<feature>/queries/` | `features/<feature>/schemas/` | `features/<feature>/hooks/`, `features/<feature>/stores/` |
-| Layer-based | `pages/`, `components/<area>/` | `api/<area>/`, `queries/<area>/` | `schemas/<area>/` | `hooks/<area>/`, `stores/<area>/` |
+| Layer-based (small or existing apps) | `pages/`, `components/<area>/` | `api/<area>/`, `queries/<area>/` | `schemas/<area>/` | `hooks/<area>/`, `stores/<area>/` |
 | Feature-Sliced Design | `app/`, `pages/<page>/ui/`, with reusable UI in the owning slice's `ui/` | `<layer>/<slice>/api/` for the owning page, feature, or entity | Form schemas in the owning slice's `model/` and response schemas in its `api/schemas/` | The owning slice's `model/` or `lib/`, or `shared/lib/<purpose>/` across slices |
 | Clean or hexagonal | `app/`, `routes/` composes `features/<feature>/adapters/react/components/` | HTTP in `features/<feature>/adapters/http/`; queries in `features/<feature>/adapters/react/queries/` | Under the feature, `adapters/react/schemas/` for forms and `adapters/http/schemas/` for responses | `features/<feature>/adapters/react/hooks/`, `features/<feature>/adapters/react/stores/` |
 

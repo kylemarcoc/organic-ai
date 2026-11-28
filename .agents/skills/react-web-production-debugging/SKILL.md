@@ -3,7 +3,7 @@ name: react-web-production-debugging
 description: Diagnose React app failures in deployed environments. Use when a route or workflow fails in production or staging or when a regression appears after a release.
 ---
 
-# React production debugging
+# React Production Debugging
 
 ## Establish the failing environment
 

@@ -35,7 +35,7 @@ TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys,
 ```ts
 import { queryOptions, skipToken, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchProfile, updateProfile } from '../api/profileApi';
-import type { ProfileUpdateInput } from '../schemas/profileSchema';
+import type { ProfileFormValues } from '../schemas/profileSchema';
 
 export const profileKeys = {
   all: ['profile'] as const,
@@ -54,7 +54,7 @@ export function useUpdateProfile(userId: string) {
 
   return useMutation({
     retry: false,
-    mutationFn: (input: ProfileUpdateInput) => updateProfile(userId, input),
+    mutationFn: (input: ProfileFormValues) => updateProfile(userId, input),
     onSuccess: (updated) => {
       queryClient.setQueryData(profileKeys.detail(userId), updated);
       return queryClient.invalidateQueries({ queryKey: profileKeys.all });

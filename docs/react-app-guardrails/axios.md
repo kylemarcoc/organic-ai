@@ -51,7 +51,10 @@ export const httpClient = axios.create({
 });
 
 export function normalizeHttpError(error: unknown): never {
-  if (axios.isCancel(error)) {
+  if (axios.isCancel(error) || (error instanceof Error && error.name === 'AbortError')) {
+    throw error;
+  }
+  if (error instanceof HttpClientError) {
     throw error;
   }
   if (error instanceof AxiosError) {
@@ -69,7 +72,9 @@ export function normalizeHttpError(error: unknown): never {
         : 'Request failed. Please try again.';
     throw new HttpClientError(message, status, error.code ?? 'HTTP_ERROR', { cause: error });
   }
-  throw error instanceof Error ? error : new HttpClientError('Unexpected network error');
+  throw new HttpClientError('Request failed. Please try again.', undefined, 'UNEXPECTED_ERROR', {
+    cause: error,
+  });
 }
 
 export async function fetchProfile(
