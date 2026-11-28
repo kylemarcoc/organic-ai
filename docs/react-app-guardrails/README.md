@@ -6,6 +6,7 @@ Actionable guardrails for React web applications built with Organic AI's default
 
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
+| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, barrel restraint, SSR/monorepo rules | [architecture.md](architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
 | React | Rendering, components, hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | TypeScript | Static types, strictness, file extensions, event/ref contracts | [typescript.md](typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [tailwind-css.md](tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
@@ -42,8 +43,8 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 ### Architecture and naming
 
-- **Colocate by owning route or feature.** Keep feature internals local (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`) and expose only intentional entry points across features ([Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)).
-- **Follow consistent naming:** `PascalCase` for component files (`ProfileForm.tsx`), `use*` for custom hooks (`useOnlineStatus.ts`), `.tsx` only when JSX is present and `.ts` otherwise, `on*` for callback props, `handle*` for local handlers, and colocated tests matching their subject (`ProfileForm.test.tsx`).
+- **Enforce unidirectional feature-first boundaries (`app` / `routes` → `features` → `shared`).** Keep routes thin, isolate vertical business capabilities inside `features/<feature>/` (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`), keep `shared/` strictly domain-agnostic (Rule of Three), compose cross-feature workflows upward in `routes/`, avoid `shared/` `index.ts` mega-barrels, and enforce import boundaries in ESLint ([architecture.md](architecture.md), [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)).
+- **Follow consistent naming:** `kebab-case` for route and feature directories, `PascalCase` for component files (`ProfileForm.tsx`), `use*` for custom hooks (`useOnlineStatus.ts`), `.tsx` only when JSX is present and `.ts` otherwise, `on*` for callback props, `handle*` for local handlers, and colocated tests matching their subject (`ProfileForm.test.tsx`).
 - **Verify cross-module blast radius** via `tsc --noEmit` and explicit import tracing rather than assuming text search caught every barrel or alias consumer ([Navigate the codebase](../../RULES.md#navigate-the-codebase)).
 
 ### Dependencies, modern imports, and lockfiles
