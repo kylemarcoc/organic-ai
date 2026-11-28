@@ -60,7 +60,9 @@ small folder tree or route-to-feature mapping when it clarifies ownership.
   app's conventions. Keep a static page together when that fits the target.
   Extract components where repeated markup or independently changing sections
   justify a boundary. Reuse compatible styles and assets, adapting paths and
-  scoping global styles where they would affect other pages.
+  scoping global styles where they would affect other pages. When introducing
+  Tailwind CSS while preserving prototype styling, import theme and utilities
+  selectively or scope resets so Preflight does not clobber legacy layout rules.
 - Translate DOM-driven UI behavior into React event handlers and state where
   applicable. Check the migrated page against the template at relevant
   viewport sizes and exercise links, forms, and controls in scope.

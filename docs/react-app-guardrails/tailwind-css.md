@@ -17,7 +17,7 @@ Tailwind CSS owns utility-based styling, design token mapping, typography/hierar
 - **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features.
 - **Give media and loading skeletons explicit dimensions or `aspect-*` utilities** (`aspect-video`, `aspect-square`, fixed `h-*`/`w-*`) so late-loading content does not trigger layout shift (`CLS <= 0.1`).
 - **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions.
-- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration memory](../../.agents/memory/prototype-migration.md#compare-rendered-screens-when-introducing-a-css-framework)).
+- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
 
 ### Don't
 
