@@ -28,6 +28,11 @@ defaults to the workflows that use them.
   [memory guardrails and workflow](RULES.md#learn-from-mistakes) to update or
   retire contradicted entries and record only verified, secret-free lessons that
   pass the write gate.
+- Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)
+  when asked to stage, commit, push, or open a pull request for the current
+  task's changes.
+- Use [Adopt Organic AI](.agents/skills/adopt-organic-ai/SKILL.md) when adopting
+  or upgrading Organic AI rules, guardrails, and skills in a target repository.
 
 ## React projects
 
@@ -46,6 +51,8 @@ Query).
   new app setup, prototype-to-React migration, architecture decisions,
   cross-feature refactors, or dependency changes with compatibility or migration
   risk.
+- Use [React UI from Image](.agents/skills/react-web-ui-from-image/SKILL.md)
+  when turning a screenshot or mockup region into a reusable React component.
 - Use [React Web Testing](.agents/skills/react-web-testing/SKILL.md) when
   verification requires designing coverage for a critical browser workflow,
   a hard-to-reproduce regression, or a capacity risk.
@@ -59,9 +66,9 @@ Query).
   critical loading or interaction path.
 - Use [React Web Security](.agents/skills/react-web-security/SKILL.md) for
   targeted security reviews or changes to how the app enforces trust boundaries.
-- Read [React Production Debugging](.agents/skills/react-web-production-debugging/SKILL.md)
+- Use [React Production Debugging](.agents/skills/react-web-production-debugging/SKILL.md)
   for failures in production or staging and regressions after a release.
-- Read [React Release Verification](.agents/skills/react-web-release-verification/SKILL.md)
+- Use [React Release Verification](.agents/skills/react-web-release-verification/SKILL.md)
   when preparing a release, verifying a deployment, or validating deployed
   changes to CI, hosting, routing, or environment configuration.
 

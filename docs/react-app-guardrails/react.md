@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-React owns component composition, pure UI rendering, local ephemeral interaction state (`useState`, `useReducer`), DOM synchronization via effects, and declarative error/suspense boundaries. It must **not** own remote server caching ([TanStack Query](tanstack-query.md)), multi-feature global stores ([Zustand](zustand.md)), or complex form draft orchestration ([React Hook Form](react-hook-form.md)).
+React owns component composition, pure UI rendering, local ephemeral interaction state (`useState`, `useReducer`), DOM synchronization via effects, and declarative error/suspense boundaries. It must **not** own remote server caching ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md)), multi-feature global stores ([Zustand](zustand.md) or optional [Redux Toolkit](redux-toolkit.md)), or complex form draft orchestration ([React Hook Form](react-hook-form.md)).
 
 ## Guardrails
 
@@ -96,9 +96,11 @@ export function useWindowEscape(onEscape: () => void) {
 
 ```tsx
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 
 const HeavyChart = lazy(() => import('./HeavyChart'));
 
+// Only for external async resources outside your query layer; use TanStack Query / RTK Query for standard server reads.
 export function MetricsPanel({ endpoint }: { endpoint: string }) {
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [ticks, setTicks] = useState(0);

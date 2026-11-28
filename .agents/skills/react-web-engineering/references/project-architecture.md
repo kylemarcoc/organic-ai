@@ -32,17 +32,23 @@ requires request-specific HTML.
 
 ```text
 src/
+├── app/
+│   ├── AppProviders.tsx
+│   └── router.tsx
 ├── routes/
 │   ├── InventoryPage.tsx
 │   └── ApprovalsPage.tsx
-└── features/
-    ├── inventory/
-    │   ├── api/inventoryApi.ts
-    │   ├── components/ProductEditor.tsx
-    │   ├── queries/inventoryQueries.ts
-    │   └── schemas/productFormSchema.ts
-    └── approvals/
-        └── components/ApprovalsList.tsx
+├── features/
+│   ├── inventory/
+│   │   ├── api/inventoryApi.ts
+│   │   ├── components/ProductEditor.tsx
+│   │   ├── queries/inventoryQueries.ts
+│   │   └── schemas/productFormSchema.ts
+│   └── approvals/
+│       └── components/ApprovalsList.tsx
+└── shared/
+    ├── api/httpClient.ts
+    └── ui/ErrorBoundary.tsx
 ```
 
 ## Assess the project
@@ -87,9 +93,10 @@ the framework supports it. [Creating a React App](https://react.dev/learn/creati
 [Building a React app from scratch](https://react.dev/learn/build-a-react-app-from-scratch)
 
 Keep route composition, feature behavior, and genuinely shared code in places
-that reflect their owners. Reuse shared UI and infrastructure without making
-them depend on feature internals. Keep server-only work behind the framework's
-server boundary. Trace data from source to owner to consumer and use the
+that reflect their owners ([React app architecture guardrails](../../../../docs/react-app-guardrails/architecture.md)).
+Reuse shared UI and infrastructure without making them depend on feature
+internals. Keep server-only work behind the framework's server boundary. Trace
+data from source to owner to consumer and use the
 [state, requests, and forms guide](state-requests-and-forms.md) to choose a
 single owner for each kind of state. [Thinking in React](https://react.dev/learn/thinking-in-react),
 [Managing State](https://react.dev/learn/managing-state)
@@ -103,20 +110,21 @@ it satisfies the requirement.
 
 Paths below are relative to `src/`. Angle brackets indicate a name to substitute.
 
-| Pattern | Route and UI | Requests and queries | Zod schemas | Custom hooks |
+| Pattern | Route and UI | Requests and queries | Zod schemas | Custom hooks and stores |
 | --- | --- | --- | --- | --- |
-| Route-based | `routes/<route>/` and its `components/` | `routes/<route>/api/`, `routes/<route>/queries/` | `routes/<route>/schemas/` | `routes/<route>/hooks/` |
-| Feature-based | `routes/` composes `features/<feature>/components/` | `features/<feature>/api/`, `features/<feature>/queries/` | `features/<feature>/schemas/` | `features/<feature>/hooks/` |
-| Layer-based | `pages/`, `components/<area>/` | `api/<area>/`, `queries/<area>/` | `schemas/<area>/` | `hooks/<area>/` |
-| Feature-Sliced Design | `pages/<page>/ui/`, with reusable UI in the owning slice's `ui/` | `<layer>/<slice>/api/` for the owning page, feature, or entity | Form schemas in the owning slice's `model/` and response schemas in its `api/schemas/` | The owning slice's `lib/` for reusable helpers, or `shared/lib/<purpose>/` across slices |
-| Clean or hexagonal | `routes/` composes `features/<feature>/adapters/react/components/` | HTTP in `features/<feature>/adapters/http/`; queries in `features/<feature>/adapters/react/queries/` | Under the feature, `adapters/react/schemas/` for forms and `adapters/http/schemas/` for responses | `features/<feature>/adapters/react/hooks/` |
+| Route-based | `app/` (providers, router), `routes/<route>/` and its `components/` | `routes/<route>/api/`, `routes/<route>/queries/` | `routes/<route>/schemas/` | `routes/<route>/hooks/`, `routes/<route>/stores/` |
+| Feature-based | `app/` (providers, router), `routes/` composes `features/<feature>/components/` | `features/<feature>/api/`, `features/<feature>/queries/` | `features/<feature>/schemas/` | `features/<feature>/hooks/`, `features/<feature>/stores/` |
+| Layer-based | `pages/`, `components/<area>/` | `api/<area>/`, `queries/<area>/` | `schemas/<area>/` | `hooks/<area>/`, `stores/<area>/` |
+| Feature-Sliced Design | `app/`, `pages/<page>/ui/`, with reusable UI in the owning slice's `ui/` | `<layer>/<slice>/api/` for the owning page, feature, or entity | Form schemas in the owning slice's `model/` and response schemas in its `api/schemas/` | The owning slice's `model/` or `lib/`, or `shared/lib/<purpose>/` across slices |
+| Clean or hexagonal | `app/`, `routes/` composes `features/<feature>/adapters/react/components/` | HTTP in `features/<feature>/adapters/http/`; queries in `features/<feature>/adapters/react/queries/` | Under the feature, `adapters/react/schemas/` for forms and `adapters/http/schemas/` for responses | `features/<feature>/adapters/react/hooks/`, `features/<feature>/adapters/react/stores/` |
 
 Keep API calls and schema declarations in their assigned locations. The API
 boundary can import a response schema to parse the payload. Query modules own
 query keys, options, and cache updates. Keep form drafts and local UI state in
-their owning React components. Put reusable hooks in the closest owning scope.
-Use `shared/hooks/` across routes or features in route-based, feature-based,
-and hexagonal layouts, and `hooks/` in a layer-based layout.
+their owning React components. Put domain-agnostic primitives and infrastructure
+under `shared/` (`ui/`, `api/`, `config/`, `lib/`, `hooks/`, `types/`) in
+route-based, feature-based, and hexagonal layouts once reused across independent
+features, and `hooks/` / `components/` in a layer-based layout.
 
 For Feature-Sliced Design, follow its layer import rules and expose slices
 through their public entry points. For hexagonal layouts, keep business rules

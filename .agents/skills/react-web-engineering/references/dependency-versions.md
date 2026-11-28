@@ -48,12 +48,14 @@ requirements, or behavior that the app relies on.
 | Project | Registry package | Maintainer guidance |
 | --- | --- | --- |
 | React and Hooks | `react`, `react-dom` | [React versions](https://react.dev/versions), [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks) |
+| TypeScript | `typescript` | [Releases](https://github.com/microsoft/TypeScript/releases), [Documentation](https://www.typescriptlang.org/docs/) |
 | Tailwind CSS | `tailwindcss`, plus any build integration the project needs | [Framework guides](https://tailwindcss.com/docs/installation/framework-guides), [Upgrade guide](https://tailwindcss.com/docs/upgrade-guide) |
 | Zustand | `zustand` | [Releases](https://github.com/pmndrs/zustand/releases), [Documentation](https://zustand.docs.pmnd.rs/) |
 | TanStack Query | `@tanstack/react-query` | [Releases](https://github.com/TanStack/query/releases), [React installation](https://tanstack.com/query/latest/docs/framework/react/installation) |
 | React Hook Form | `react-hook-form` | [Releases](https://github.com/react-hook-form/react-hook-form/releases), [Documentation](https://react-hook-form.com/get-started) |
 | Zod | `zod` | [Releases](https://github.com/colinhacks/zod/releases), [Documentation](https://zod.dev/) |
 | Axios | `axios` | [Releases](https://github.com/axios/axios/releases), [Documentation](https://axios-http.com/) |
+| Redux Toolkit & RTK Query *(optional)* | `@reduxjs/toolkit`, `react-redux` | [Releases](https://github.com/reduxjs/redux-toolkit/releases), [Documentation](https://redux-toolkit.js.org/) |
 
 Hooks come with React. If TypeScript, linting, DevTools, or a Tailwind
 integration is needed, check its compatibility as part of the relevant task.

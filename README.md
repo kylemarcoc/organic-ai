@@ -41,7 +41,7 @@ skill analyze the repository and initialize a root `AGENTS.md` directly.
 
 Choose the skill that matches the task and give the agent the relevant inputs.
 For routine copy edits and straightforward CSS fixes, follow the project's
-existing conventions. [Skill selection guidance](AGENTS.md#working-guidance)
+existing conventions (see [skill selection guidance](AGENTS.md#working-guidance)).
 
 | Skill | Use it for | Example prompt | What to have on hand |
 | --- | --- | --- | --- |

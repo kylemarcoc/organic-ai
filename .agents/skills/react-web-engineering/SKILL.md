@@ -8,8 +8,9 @@ description: Guide React app setup, prototype-to-React migration, project-wide a
 Inspect the target framework, dependency versions, existing integration
 points, and acceptance criteria. Choose the simplest implementation that
 preserves behavior and makes ownership of state, requests, and validation clear.
-Use the project's language, package manager, and existing component and test
-conventions.
+Use the project's language, package manager, existing component and test
+conventions, and [React app guardrails](../../../docs/react-app-guardrails/README.md)
+when present.
 
 ## Choose the relevant reference
 
@@ -31,10 +32,12 @@ conventions.
 ## Deliver the change
 
 1. Determine who owns each value. Use local React state for local interaction,
-   Zustand for shared client state when warranted, and the framework's data
-   layer or TanStack Query for remote data as appropriate. Let React Hook Form
-   own the draft when used. Use Axios at the HTTP boundary when it is the
-   project's transport.
+   Zustand (or Redux Toolkit when established) for shared client state when
+   warranted, and the framework's data layer or TanStack Query (or RTK Query
+   when established) for remote data as appropriate. Let React Hook Form own the
+   draft when used, Zod validate untrusted runtime contracts where it fits the
+   project, and Axios handle the HTTP boundary when it is the project's
+   transport.
 2. Implement through the feature's existing entry point. Handle relevant
    loading, empty, error, submission, and recovery paths. Explain material
    tradeoffs with code, measurements, or version-matched primary sources.

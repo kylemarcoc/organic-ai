@@ -31,13 +31,13 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 | Value kind | Single owner |
 | --- | --- |
-| Ephemeral UI state for one component or subtree | Local React state (`useState` / `useReducer`) — [react.md](react.md) |
+| Ephemeral UI state for one component or subtree | Local [React](react.md) state (`useState` / `useReducer`) |
 | Shareable filters, pagination, or navigation state | Router and URL search params |
-| Shared client UI/session state across routes or features | Zustand store — [zustand.md](zustand.md) *(or optional [Redux Toolkit](redux-toolkit.md))* |
-| Remote server data, caching, and mutation invalidation | TanStack Query — [tanstack-query.md](tanstack-query.md) *(or optional [RTK Query](rtk-query.md))* |
-| Unsaved form inputs, dirty state, and submit errors | React Hook Form — [react-hook-form.md](react-hook-form.md) |
-| Runtime contract validation (API, forms, URL, storage, env) | Zod schemas — [zod.md](zod.md) |
-| HTTP transport, headers, cancellation, and error normalization | Axios instance — [axios.md](axios.md) |
+| Shared client UI/session state across routes or features | [Zustand](zustand.md) store *(or optional [Redux Toolkit](redux-toolkit.md))* |
+| Remote server data, caching, and mutation invalidation | [TanStack Query](tanstack-query.md) *(or optional [RTK Query](rtk-query.md))* |
+| Unsaved form inputs, dirty state, and submit errors | [React Hook Form](react-hook-form.md) |
+| Runtime contract validation (API, forms, URL, storage, env) | [Zod](zod.md) schemas |
+| HTTP transport, headers, cancellation, and error normalization | [Axios](axios.md) instance |
 
 ## Cross-cutting app guardrails
 

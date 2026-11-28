@@ -54,5 +54,3 @@ fragile line-number pointers, and session progress diaries.
   remove empty topic files, and remove dead links from `## Topics`.
 
 ## Topics
-
-- [Prototype migration verification](prototype-migration.md)

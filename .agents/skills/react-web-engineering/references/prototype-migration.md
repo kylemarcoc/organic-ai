@@ -63,7 +63,9 @@ small folder tree or route-to-feature mapping when it clarifies ownership.
   scoping global styles where they would affect other pages. When introducing
   Tailwind CSS while preserving prototype styling, import theme and utilities
   selectively or scope resets so Preflight does not clobber legacy layout rules.
-- Translate DOM-driven UI behavior into React event handlers and state where
+- Map route, UI state, and persistence owners before porting DOM event handlers
+  so multi-screen prototypes do not collapse into a single entry module, then
+  translate DOM-driven UI behavior into React event handlers and state where
   applicable. Check the migrated page against the template at relevant
   viewport sizes and exercise links, forms, and controls in scope.
 
@@ -83,7 +85,10 @@ states.
 ## Verify the first journey
 
 When implementing, exercise the journey from its real route through the
-available integrations. Check direct navigation, keyboard interaction,
+available integrations—comparing the same acceptance checks against both a
+runnable source prototype and the migrated React app across narrow and wide
+viewports (using an isolated runnable sample when validating guidance without an
+existing target runner). Check direct navigation, keyboard interaction,
 responsive behavior, and data or permission boundaries where they affect the
 decision. Run the target's applicable checks and production build. Record
 which checks ran and which integrations or behavior still need verification.

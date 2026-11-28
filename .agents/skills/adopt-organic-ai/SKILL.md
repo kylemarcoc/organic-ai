@@ -7,7 +7,7 @@ description: Bring Organic AI's engineering rules, guardrails, and selected skil
 
 Use the Organic AI checkout as `<source>` and the existing project root as
 `<target>`. Resolve both paths and the requested source commit (`HEAD` when
-unspecified) with `git -C <source> rev-parse --verify <rev>^{commit}` before
+unspecified) with `git -C <source> rev-parse --verify "<rev>^{commit}"` before
 editing.
 
 - **Isolate committed source files:** Check `git -C <source> status --porcelain`.
@@ -23,7 +23,8 @@ editing.
   local changes, integrate cleanly or stop and report any conflict before
   overwriting.
 - **Select the execution mode:** Read `AGENTS.md`, `RULES.md`, and
-  `.agents/memory/README.md` at the resolved source commit, then check
+  `.agents/memory/README.md` (and inspect `.agents/skills/` and
+  `docs/react-app-guardrails/`) at the resolved source commit, then check
   `docs/organic-ai-adoption.md` in the target:
   - **Same-commit, same-scope rerun:** Verify that the recorded files, local
     links, and `.agents/memory/` compliance are intact, and leave a healthy
@@ -110,12 +111,13 @@ editing.
   that convention.
 - Select skills and guardrails to match the target's actual stack and workflows:
   - Omit `adopt-organic-ai` unless the user explicitly asks to vendor it into
-    the target repository.
-  - Copy each selected skill directory in full (`SKILL.md`, `references/`,
-    `scripts/`) into the target's existing skill root, or keep
-    `.agents/skills/<name>/` and link the skill files explicitly. Review
-    existing skills with the same name before merging instead of overwriting
-    them.
+    the target repository; include `git-commit-push` when Git commit or pull
+    request workflows apply and local tooling does not supersede it.
+  - Copy each selected skill directory in full (`SKILL.md` and any bundled
+    `references/` or helper subdirectories) into the target's existing skill
+    root, or keep `.agents/skills/<name>/` and link the skill files explicitly.
+    Review existing skills with the same name before merging instead of
+    overwriting them.
   - Omit React-only sections, greenfield stack defaults, `react-web-*` skills,
     and `docs/react-app-guardrails/` for non-React repositories. For React
     projects, keep the target's established framework, state/data libraries,
@@ -123,7 +125,8 @@ editing.
     greenfield defaults, and selectively copy and adapt matching files from
     `docs/react-app-guardrails/` (pruning unused stack rows such as Redux/RTK
     Query vs Zustand/TanStack Query, or Axios when unused, from
-    `docs/react-app-guardrails/README.md`).
+    `docs/react-app-guardrails/README.md` and adapting sibling cross-links in
+    retained guardrail and skill files).
 - Rewrite relative links across adapted `AGENTS.md`, `RULES.md`,
   `.agents/memory/README.md`, copied skills, and `docs/react-app-guardrails/*.md`
   when target paths differ (such as `RULES.md` merged into `AGENTS.md` or custom
@@ -141,8 +144,8 @@ editing.
 - Initialize `.agents/memory/README.md` adapted from the source template
   (preserving read/trust rules, the write gate, entry fields, and `## Topics`,
   with its rules link pointed to the target's `RULES.md` or `AGENTS.md`
-  section). Never copy Organic AI's own topic files (such as
-  `prototype-migration.md`) into the target.
+  section). Never copy Organic AI's own topic files under `.agents/memory/`
+  (adapt only `README.md`) into the target.
 - Check repository history state (`git rev-parse --verify HEAD`,
   `git rev-parse --is-shallow-repository`) before mining:
   - If the repository has no commits yet, keep `## Topics` empty and note unborn

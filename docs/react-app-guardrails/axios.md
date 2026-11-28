@@ -107,4 +107,4 @@ export async function updateProfile(
 - Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
 - Verify cancelled requests during fast filter/route changes do not flash UI errors.
 - Skill references: [State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../.agents/skills/react-web-security/SKILL.md).
-- Maintainer docs: [Axios cancellation](https://axios.rest/pages/advanced/cancellation), [Axios error handling](https://axios.rest/pages/advanced/error-handling), [Axios documentation](https://axios-http.com/).
+- Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).

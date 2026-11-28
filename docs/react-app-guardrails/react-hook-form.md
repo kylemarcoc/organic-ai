@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registration, dirty/touched tracking, client validation integration, and submission state**. Persisted server records belong to [TanStack Query](tanstack-query.md), and schema definitions belong to [Zod](zod.md).
+React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registration, dirty/touched tracking, client validation integration, and submission state**. Persisted server records belong to [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), and schema definitions belong to [Zod](zod.md).
 
 ## Guardrails
 
@@ -31,6 +31,7 @@ React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registrati
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { HttpClientError } from '../api/profileApi';
 import { profileFormSchema, type ProfileFormValues } from '../schemas/profileSchema';
 
 export function ProfileForm({
@@ -57,7 +58,10 @@ export function ProfileForm({
     try {
       await onSave(values);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to save profile';
+      const message =
+        error instanceof HttpClientError
+          ? error.message
+          : 'Unable to save profile. Please try again.';
       setError('root.serverError', { type: 'server', message });
     }
   };

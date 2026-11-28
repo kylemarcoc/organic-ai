@@ -4,9 +4,10 @@
 | --- | --- |
 | State for one component or a closely related subtree | React component state or a reducer |
 | Filters or navigation state that needs a shareable URL | Router and URL search params |
-| Shared client state across independent consumers | Zustand when shared state is warranted |
-| Remote reads, freshness, and mutation-related cache updates | TanStack Query or the framework's established server-data mechanism |
+| Shared client state across independent consumers | Zustand when shared state is warranted (or Redux Toolkit when established) |
+| Remote reads, freshness, and mutation-related cache updates | TanStack Query, RTK Query when Redux is used, or the framework's established server-data mechanism |
 | Unsaved form inputs, validation, and submission state | React Hook Form |
+| Runtime contract validation at untrusted boundaries | Zod when runtime schema validation fits the project |
 | Request execution, cancellation, and HTTP error mapping | Axios when used as the transport |
 
 Give a value one owner. For example, an edit form can initialize from a query
@@ -60,8 +61,8 @@ hydration using the chosen framework's integration.
 [Important defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults),
 [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation),
 [Invalidations from mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations),
-[Axios cancellation](https://axios.rest/pages/advanced/cancellation),
-[Axios error handling](https://axios.rest/pages/advanced/error-handling)
+[Axios cancellation](https://axios-http.com/docs/cancellation),
+[Axios error handling](https://axios-http.com/docs/handling_errors)
 
 ## React Hook Form
 

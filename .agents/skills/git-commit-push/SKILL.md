@@ -17,7 +17,9 @@ before committing.
 
 Stage specific task paths when their entire changes belong to the task. Use
 selective staging for files with mixed edits. Review the exact diff that will be
-committed and follow the repo's commit conventions and hooks.
+committed, verify that no secrets, credentials, `.env` files, or unintended
+temporary artifacts are staged, and follow the repo's commit conventions and
+hooks (never pass `--no-verify` unless the user explicitly asks).
 
 If unrelated changes are already staged, preserve them. A path-limited commit
 with `git commit --only -- <paths>` is suitable when the full working-tree diff
@@ -33,8 +35,9 @@ against the current remote branch, or the intended base for a new remote
 branch. For a pull request, also verify the head's commits and diff against the
 current base. Stop if the destination is ambiguous or unrelated work would be
 published. Push the verified commit with an explicit refspec and
-`--no-follow-tags`. Confirm the remote received the commit. If the push fails,
-report the local commit and the blocker.
+`--no-follow-tags` (never force-push with `--force` or `--force-with-lease`
+unless the user explicitly requests it). Confirm the remote received the commit.
+If the push fails, report the local commit and the blocker.
 
 ## Create the pull request
 

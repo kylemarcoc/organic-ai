@@ -139,7 +139,7 @@ export default defineConfig(
           paths: restrictedPaths,
           patterns: [
             {
-              group: ['@/features/**', '@/routes/**', '@/app/**', '../features/**', '../../features/**', '../routes/**', '../../routes/**', '../app/**', '../../app/**'],
+              group: ['@/features/**', '@/routes/**', '@/app/**', '../**/features/**', '../**/routes/**', '../**/app/**'],
               message: 'Architecture violation: shared/ must stay domain-agnostic and never import from features/, routes/, or app/.',
             },
           ],
@@ -156,7 +156,7 @@ export default defineConfig(
           paths: restrictedPaths,
           patterns: [
             {
-              group: ['@/routes/**', '@/app/**', '../routes/**', '../../routes/**', '../app/**', '../../app/**'],
+              group: ['@/routes/**', '@/app/**', '../**/routes/**', '../**/app/**'],
               message: 'Architecture violation: features/ must not import upward from routes/ or app/.',
             },
             {
