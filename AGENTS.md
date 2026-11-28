@@ -36,6 +36,10 @@ more specific instructions. Before changing project-wide structure, assess its
 workflows, existing conventions, and deployment constraints. Use the
 [architecture reference](.agents/skills/react-web-engineering/references/project-architecture.md)
 to compare the options that fit and verify the chosen approach.
+Follow the [React app guardrails](docs/react-app-guardrails/README.md) for
+per-technology rules across React, TypeScript, Tailwind CSS, Zustand, TanStack
+Query, React Hook Form, Zod, and Axios (plus optional Redux Toolkit and RTK
+Query).
 
 - Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
   new app setup, prototype-to-React migration, architecture decisions,

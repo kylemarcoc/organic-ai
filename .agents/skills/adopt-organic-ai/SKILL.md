@@ -70,6 +70,8 @@ in the target before choosing how to proceed.
   explicitly. Review existing skills with the same name before merging.
 - Keep edits within engineering guidance, skills, and docs. Use the target's
   established stack, package manager, and verification workflow.
+  For React projects, selectively copy and adapt the relevant files in
+  `docs/react-app-guardrails/` when their stack matches the target repository.
 
 ## Build project memory from Git history
 

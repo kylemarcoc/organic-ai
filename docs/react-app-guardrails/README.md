@@ -1,0 +1,80 @@
+# React App Guardrails
+
+Actionable guardrails for React web applications built with Organic AI's default stack. When extending an existing codebase, follow the target repository's established framework, tooling, conventions, and lockfile first ([AGENTS.md](../../AGENTS.md#react-projects)).
+
+## Technology guardrails
+
+| Technology | Owns | Guardrail doc | Primary skill |
+| --- | --- | --- | --- |
+| React | Rendering, components, hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| TypeScript | Static types, strictness, file extensions, event/ref contracts | [typescript.md](typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [tailwind-css.md](tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
+| Zustand | Shared client-only UI/session state across independent consumers | [zustand.md](zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |
+| TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [tanstack-query.md](tanstack-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
+| React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | [react-hook-form.md](react-hook-form.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form) |
+| Zod | Runtime validation & type inference at untrusted/external boundaries | [zod.md](zod.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations) |
+| Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | [axios.md](axios.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
+
+### Optional state & server-cache alternatives
+
+When a target repository uses or selects Redux instead of Zustand + TanStack Query, apply these guardrails (choose **one** client store and **one** server-cache layer per app rather than mixing overlapping owners):
+
+| Technology | Owns (optional alternative) | Guardrail doc | Primary skill |
+| --- | --- | --- | --- |
+| Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | [redux-toolkit.md](redux-toolkit.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
+| RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | [rtk-query.md](rtk-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
+
+## State and data ownership
+
+Give every piece of state **one** clear owner. Never mirror the same source of truth across two layers unless initializing an editable draft from fetched defaults ([State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md)).
+
+| Value kind | Single owner |
+| --- | --- |
+| Ephemeral UI state for one component or subtree | Local React state (`useState` / `useReducer`) — [react.md](react.md) |
+| Shareable filters, pagination, or navigation state | Router and URL search params |
+| Shared client UI/session state across routes or features | Zustand store — [zustand.md](zustand.md) *(or optional [Redux Toolkit](redux-toolkit.md))* |
+| Remote server data, caching, and mutation invalidation | TanStack Query — [tanstack-query.md](tanstack-query.md) *(or optional [RTK Query](rtk-query.md))* |
+| Unsaved form inputs, dirty state, and submit errors | React Hook Form — [react-hook-form.md](react-hook-form.md) |
+| Runtime contract validation (API, forms, URL, storage, env) | Zod schemas — [zod.md](zod.md) |
+| HTTP transport, headers, cancellation, and error normalization | Axios instance — [axios.md](axios.md) |
+
+## Cross-cutting app guardrails
+
+### Architecture and naming
+
+- **Colocate by owning route or feature.** Keep feature internals local (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`) and expose only intentional entry points across features ([Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)).
+- **Follow consistent naming:** `PascalCase` for component files (`ProfileForm.tsx`), `use*` for custom hooks (`useOnlineStatus.ts`), `.tsx` only when JSX is present and `.ts` otherwise, `on*` for callback props, `handle*` for local handlers, and colocated tests matching their subject (`ProfileForm.test.tsx`).
+- **Verify cross-module blast radius** via `tsc --noEmit` and explicit import tracing rather than assuming text search caught every barrel or alias consumer ([Navigate the codebase](../../RULES.md#navigate-the-codebase)).
+
+### Dependencies, modern imports, and lockfiles
+
+- **Never leave unpinned floating ranges without a committed lockfile.** Resolve latest compatible stable releases during scaffolding or authorized upgrades and keep the existing lockfile authoritative during routine changes ([Dependency versions](../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
+- **Verify `peerDependencies`, `engines`, and release notes** before accepting npm `latest` tags, and keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` aligned.
+- **Avoid deprecated imports and APIs:** inspect installed `.d.ts` / type definitions for `@deprecated` when adding or copying imports, prefer supported replacements for the installed major version, and isolate unavoidable exceptions (such as a React class `Component` Error Boundary) in one shared wrapper.
+- **Enforce deprecation lint rules:** enable type-aware `@typescript-eslint/no-deprecated` and `no-restricted-imports` in ESLint for new/modernized React apps, and **never disable** those rules via `eslint-disable` comments or config overrides.
+
+### Accessibility and UI restraint
+
+- **Start with semantic native HTML:** `<button type="button">` for non-submit actions (`type="submit"` inside forms), `<a href>` for navigation, `<label>` associated with every control, and accessible names on icon-only controls ([React Web Accessibility](../../.agents/skills/react-web-accessibility/SKILL.md)).
+- **Target WCAG 2.2 Level AA** by default when no stricter project target is specified: verify logical keyboard Tab order, visible `focus-visible:` outlines on interactive controls, modal focus trapping and return-on-close, `aria-invalid`/`aria-describedby` form errors, and `prefers-reduced-motion` (`motion-reduce:`) support.
+- **Preserve intentional visual creativity (never impose blanket styling bans):** when extending an existing app, reuse its design tokens, palette, and typography; on greenfield or brand screens, establish a coherent visual direction with a clear typographic scale, deliberate palette, focal hierarchy, and purposeful motion (`motion-reduce:`). Do **not** impose blanket bans on gradients, blur, shadows, or custom brand colors when they reinforce hierarchy and legibility.
+- **Prevent structural, functional, and copy AI-slop:** omit unrequested KPI summary strips, fake sparklines/charts, card-in-card nesting clutter, and decorative placeholder widgets on functional screens; never ship dead/no-op controls (`onClick={() => {}}`, `href="#"`, or non-working filter inputs); keep at most one clear primary CTA emphasis per section or form; apply `tabular-nums` to aligned numeric metrics and tables; prevent mobile horizontal overflow (`flex-wrap`, `min-w-0`); and write realistic domain copy without `Lorem ipsum`, `John Doe`, `Acme Corp`, marketing hype (`"Supercharge your workflow"`, `"Seamless"`), or gratuitous UI emojis unless domain-requested ([React UI Review](../../.agents/skills/react-web-ui-review/SKILL.md), [Maintain quality](../../RULES.md#maintain-quality)).
+
+### Security, storage, and environment boundaries
+
+- **Prefer React text rendering.** Never inject raw HTML (`dangerouslySetInnerHTML`) or render untrusted Markdown without a verified sanitizer covering the final render sink ([React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Validate navigation and redirects:** require `http:` / `https:` protocols (plus `rel="noopener noreferrer"` for untrusted external links) and restrict internal redirects or OAuth callbacks to an explicit allowed-origin list—always reject `javascript:` and `data:` URLs.
+- **Protect credentials, env config, and browser storage:** validate public client env vars (`import.meta.env` / `VITE_*`) once at startup with [Zod](zod.md) so missing public config fails fast, never expose server secrets in client bundles or public env prefixes, parse `localStorage`/`sessionStorage` via Zod `safeParse` with `DOMException` handling, enforce CSRF protections on cookie-authenticated writes, and reset client stores and query caches on logout or account switch.
+
+### No silent failures and honest UI states
+
+- **Forbid empty `catch {}` blocks and silent fallback masking** (such as `?? []` or mock defaults hiding API or Zod parse failures); only explicit request cancellations (`axios.isCancel` / `AbortError`) may exit quietly without surfacing an error.
+- **Render explicit pending, empty, error, and recovery/retry states** for async workflows so users never mistake a failed load for empty data.
+- **Sanitize surfaced errors:** never expose raw stack traces, internal service URLs, tokens, cookies, or PII in UI error alerts or public telemetry.
+
+### Testing, performance, bundle, and release readiness
+
+- **Test at the narrowest reliable layer first:** unit tests for pure schemas/helpers, component/integration tests for loading/empty/error/recovery states, **Playwright** with role/label locators and isolated worker state for critical user journeys, and **axe** for accessibility scans; use **Grafana k6** when load/concurrency risk requires stress testing ([React Web Testing](../../.agents/skills/react-web-testing/SKILL.md)).
+- **Protect bundle size and layout stability (CLS `<= 0.1`):** code-split heavy routes, charts, editors, and large modals via `React.lazy` + `<Suspense>` (inside feature/route Error Boundaries that handle stale chunk errors without infinite reload loops), keep imports tree-shakeable (avoid giant barrel imports), inspect `vite build` output when adding dependencies, give media/skeletons explicit dimensions or `aspect-ratio`, and virtualize large lists only when profiling justifies it while preserving keyboard navigation.
+- **Measure before optimizing:** establish a reproducible baseline in production builds with Chrome DevTools, React DevTools / `<Profiler>`, Lighthouse, or `web-vitals` (targeting 75th-percentile LCP `<= 2.5 s`, INP `<= 200 ms`, CLS `<= 0.1`) before adding caching or memoization ([React Web Performance](../../.agents/skills/react-web-performance/SKILL.md), [Web Vitals and profiling](../../.agents/skills/react-web-performance/references/measurement.md)).
+- **Verify real deployment paths:** serve `index.html` as non-immutable while caching hashed assets, confirm static hosts rewrite nested SPA routes cleanly without 404s, verify service-worker cache transitions, and align source maps with the deployed release ([React Production Debugging](../../.agents/skills/react-web-production-debugging/SKILL.md), [React Release Verification](../../.agents/skills/react-web-release-verification/SKILL.md)).

@@ -52,6 +52,7 @@ requirements, or behavior that the app relies on.
 | Zustand | `zustand` | [Releases](https://github.com/pmndrs/zustand/releases), [Documentation](https://zustand.docs.pmnd.rs/) |
 | TanStack Query | `@tanstack/react-query` | [Releases](https://github.com/TanStack/query/releases), [React installation](https://tanstack.com/query/latest/docs/framework/react/installation) |
 | React Hook Form | `react-hook-form` | [Releases](https://github.com/react-hook-form/react-hook-form/releases), [Documentation](https://react-hook-form.com/get-started) |
+| Zod | `zod` | [Releases](https://github.com/colinhacks/zod/releases), [Documentation](https://zod.dev/) |
 | Axios | `axios` | [Releases](https://github.com/axios/axios/releases), [Documentation](https://axios-http.com/) |
 
 Hooks come with React. If TypeScript, linting, DevTools, or a Tailwind
