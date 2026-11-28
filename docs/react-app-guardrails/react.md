@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-React owns component composition, pure UI rendering, local ephemeral interaction state (`useState`, `useReducer`), DOM synchronization via effects, and declarative error/suspense boundaries. It must **not** own remote server caching ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md)), multi-feature global stores ([Zustand](zustand.md) or optional [Redux Toolkit](redux-toolkit.md)), or complex form draft orchestration ([React Hook Form](react-hook-form.md)).
+React owns component composition, pure UI rendering, local ephemeral interaction state (`useState`, `useReducer`), reusable stateful or external-sync behavior in `use*` custom hooks, DOM synchronization via effects, and declarative error/suspense boundaries. It must **not** own remote server caching ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md)), multi-feature global stores ([Zustand](zustand.md) or optional [Redux Toolkit](redux-toolkit.md)), or complex form draft orchestration ([React Hook Form](react-hook-form.md)).
 
 ## Guardrails
 
@@ -10,6 +10,7 @@ React owns component composition, pure UI rendering, local ephemeral interaction
 
 - **Keep rendering pure and data immutable.** Compute derived values (filtered lists, totals, flags) directly during render from props and state.
 - **Follow the Rules of Hooks strictly.** Call hooks unconditionally at the top level of components or `use*` custom hooks, keep `eslint-plugin-react-hooks` enabled, and follow version-matched rules for React 19 `use()`.
+- **Extract focused `use*` custom hooks around one coherent stateful or external-sync behavior.** Reserve the `use*` prefix strictly for functions that call React hooks (keep pure non-hook helpers as plain `.ts` functions); remember custom hooks share stateful logic rather than state itself; prefer `useSyncExternalStore` (with a deterministic `getServerSnapshot` fallback for SSR) over manual `useState` + `useEffect` listeners when reading external browser or store state (`navigator.onLine`, `matchMedia`); keep effectful hooks resilient to inline caller callbacks (`useEffectEvent` on React 19.2+, or an effect-synced callback `useRef` on earlier React versions) without suppressing `react-hooks/exhaustive-deps`; return narrow state/handler contracts from `.ts` files rather than JSX; and verify non-trivial hook transitions with colocated `renderHook` or consumer component tests.
 - **Put user-triggered side effects in event handlers.** Reserve `useEffect` strictly for synchronizing with external systems (subscriptions, timers, non-React DOM APIs), with complete dependency arrays and cleanup functions that pass `<StrictMode>` double-invocation.
 - **Guard async effects and clean up every external resource.** For async `useEffect` work outside [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), guard against out-of-order responses with both `AbortController` and a cleanup `cancelled` flag; use functional `setState((prev) => ...)` under concurrent updates; and clean up timers, DOM listeners, WebSockets/`EventSource`, observers, and `URL.createObjectURL`.
 - **Keep state near consumers** and lift only when sibling coordination requires it; use lazy state initializers (`useState(() => computeInitial())`) for expensive startup work (such as reading `localStorage`), `useId()` for unique accessible label/`aria-describedby` IDs in reusable components, and `useTransition` / `useDeferredValue` to keep typing/clicks responsive during heavy local filtering.
@@ -25,6 +26,7 @@ React owns component composition, pure UI rendering, local ephemeral interaction
 - **Never use legacy React 19+ patterns when modern replacements exist:** avoid `forwardRef` (pass `ref` as a regular prop) and avoid deprecated React type aliases (`FormEvent`, `FormEventHandler`, `ElementRef`, `MutableRefObject`) or legacy class lifecycle/string-ref APIs—enforce via `@typescript-eslint/no-deprecated` and `no-restricted-imports` ([TypeScript](typescript.md)).
 - **Never add unrequested AI-slop widgets, dead controls, or generic filler copy:** do not invent unrequested KPI summary strips, fake sparklines/charts, or decorative cards; never render `onClick={() => {}}`, `href="#"`, or non-working filter inputs; and never leave `Lorem ipsum`, `John Doe`, `Acme Corp`, marketing hype (`"Supercharge your workflow"`, `"Seamless"`), or gratuitous UI emojis unless domain-requested.
 - **Never define a component inside another component's render body**—it creates a new component identity every render, remounting the subtree and destroying input focus and local state.
+- **Never write lifecycle-mimicking `useMount` / `useUnmount` / `useUpdateEffect` hooks, fake `use*` helpers, "god hooks", or hooks that define components**—lifecycle wrappers hide reactive dependencies from `eslint-plugin-react-hooks` and fail `<StrictMode>` remounts, `use*` on hook-free utilities misleads lint rules and readers, wide kitchen-sink hooks trigger unnecessary consumer re-renders, and returning inline component functions from a hook remounts subtrees every render.
 - **Never mirror props or state into `useEffect` + `setState`** (redundant render pass, stale-state bugs).
 - **Never use array indices as `key`s** on lists that can be filtered, reordered, inserted into, or deleted from.
 - **Never mutate props, state objects, or arrays in place** (`items.push(...)` or `items.sort()` directly on state—copy first with `toSorted()` or `[...items]`).
@@ -62,10 +64,10 @@ export function TaskList({ items, query }: TaskListProps) {
 }
 ```
 
-### React 19 `ref` prop and `<StrictMode>`-safe effect cleanup
+### React 19 `ref` prop
 
 ```tsx
-import { useEffect, type Ref } from 'react';
+import type { Ref } from 'react';
 
 interface FocusInputProps {
   ref?: Ref<HTMLInputElement>;
@@ -80,15 +82,46 @@ export function FocusInput({ ref, label }: FocusInputProps) {
     </label>
   );
 }
+```
 
-export function useWindowEscape(onEscape: () => void) {
+### Focused custom hooks (`useSyncExternalStore` and fresh callback refs)
+
+```ts
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+function subscribeOnline(onStoreChange: () => void) {
+  window.addEventListener('online', onStoreChange);
+  window.addEventListener('offline', onStoreChange);
+  return () => {
+    window.removeEventListener('online', onStoreChange);
+    window.removeEventListener('offline', onStoreChange);
+  };
+}
+
+export function useOnlineStatus(): boolean {
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true, // Deterministic SSR / hydration snapshot
+  );
+}
+
+// On React 19.2+, prefer `const handleEscape = useEffectEvent(onEscape);`
+// On earlier React versions, sync the latest callback ref in an effect (never during render):
+export function useWindowEscape(onEscape: () => void, enabled = true): void {
+  const onEscapeRef = useRef(onEscape);
   useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
+
+  useEffect(() => {
+    if (!enabled) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onEscape();
+      if (event.key === 'Escape') onEscapeRef.current();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onEscape]);
+  }, [enabled]);
 }
 ```
 
@@ -152,4 +185,4 @@ export function MetricsPanel({ endpoint }: { endpoint: string }) {
 - Run ESLint with `eslint-plugin-react-hooks` enabled and exercise UI interactions under `<StrictMode>` in development.
 - Profile slow renders with React DevTools Profiler or `<Profiler>` before memoizing or virtualizing.
 - Skill references: [React, Hooks, and Tailwind CSS](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React Web Performance](../../.agents/skills/react-web-performance/SKILL.md), [React Web Accessibility](../../.agents/skills/react-web-accessibility/SKILL.md), [React Web Security](../../.agents/skills/react-web-security/SKILL.md).
-- Maintainer docs: [Rules of React](https://react.dev/reference/rules), [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks), [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [React Compiler](https://react.dev/learn/react-compiler/introduction).
+- Maintainer docs: [Rules of React](https://react.dev/reference/rules), [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks), [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [React Compiler](https://react.dev/learn/react-compiler/introduction).

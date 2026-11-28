@@ -6,8 +6,8 @@ Actionable guardrails for React web applications built with Organic AI's default
 
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
-| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, barrel restraint, SSR/monorepo rules | [architecture.md](architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
-| React | Rendering, components, hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | [architecture.md](architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
+| React | Rendering, components, custom hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | TypeScript | Static types, strictness, file extensions, event/ref contracts | [typescript.md](typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [tailwind-css.md](tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
 | Zustand | Shared client-only UI/session state across independent consumers | [zustand.md](zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |

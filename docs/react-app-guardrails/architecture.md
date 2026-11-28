@@ -16,6 +16,7 @@ Architecture owns directory topology, module and feature boundaries, one-way dep
 - **Enforce a strict one-way dependency DAG (`app` / `routes` → `features` → `shared`).** Lower layers must never import from higher layers (`shared/` never imports `features/`, `routes/`, or `app/`; `features/` never imports `routes/` or `app/`), and circular module dependencies (`A → B → A`) are forbidden.
 - **Keep sibling features decoupled and compose upward in `routes/`.** A feature slice must not reach into another feature's internal folders (`features/billing` ↛ `features/inventory/*`). Coordinate sibling features in the owning route via props, render slots/`children`, or URL search params ([State and data ownership](README.md#state-and-data-ownership)). When 3+ features genuinely share a core read model (such as authenticated `SessionUser`), expose a minimal read-only contract module—or graduate to an `entities/` layer in Feature-Sliced Design.
 - **Keep routes and UI components free of raw transport and unvalidated boundary logic.** Place HTTP calls in `api/` ([Axios](axios.md) when used, or native fetch), cache keys/options in `queries/` ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md)), and runtime schemas in `schemas/` ([Zod](zod.md)). Scope React Context providers to the narrowest subtree that needs them rather than stacking feature state providers in `app/`.
+- **Keep `hooks/` scoped to stateful or effectful React composition—never pure helpers or disguised stores.** Place feature-specific `use*` hooks in `features/<feature>/hooks/` (colocated with `use*.test.ts`) and promote strictly domain-agnostic hooks (`useOnlineStatus.ts`, `useMediaQuery.ts`) to `shared/hooks/` only after **Rule of Three** reuse across independent features. Keep pure functions that call zero React hooks in `lib/` (`formatCurrency.ts`, never `useFormatCurrency.ts`), server-cache hooks/options in `queries/` ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md)), shared cross-feature client state in `stores/` ([Zustand](zustand.md) or optional [Redux Toolkit](redux-toolkit.md)), and JSX rendering in `components/*.tsx` ([React](react.md), [TypeScript](typescript.md)).
 - **Practice 2026 anti-barrel and path-alias discipline.** Configure one clear root alias (`@/*` → `./src/*` in both `tsconfig.json` and the bundler) for cross-layer imports while using short relative imports (`./*`, `../*`) inside the same feature slice—or preserve relative cross-layer paths when extending a project without `tsconfig.json` `paths` aliases. Avoid `index.ts` mega-barrels in `shared/` or internal feature subfolders (`shared/index.ts`, `shared/ui/index.ts`, `components/index.ts`), which bloat Vite cold starts, slow Vitest module transforms, hurt tree-shaking, and cause circular temporal-dead-zone (`ReferenceError`) failures. Import shared modules directly (`@/shared/ui/StatusBadge`); if a feature exposes `features/<feature>/index.ts`, export only route-facing entry symbols and never import that `index.ts` from inside the same feature.
 - **Guard Server / Client boundaries in SSR and RSC frameworks.** When using React Server Components, SSR, or framework server functions, guard server-only modules (DB clients, private credentials, internal SDKs) with `import 'server-only'`, push `'use client'` directives down to interactive leaf components rather than wrapping full route layouts, pass only serializable props across Server → Client boundaries, and isolate client stores ([Zustand](zustand.md) or optional [Redux Toolkit](redux-toolkit.md)) and `QueryClient` instances per request.
 - **Right-size architecture and enforce graduation rules when scale changes:**
@@ -32,6 +33,7 @@ Architecture owns directory topology, module and feature boundaries, one-way dep
 - **Never reach deep into another feature's internals** (`@/features/invoices/internal/invoiceStore` or `../../invoices/components/InternalRow`).
 - **Never create `shared/index.ts` or `shared/ui/index.ts` mega-barrels**, and never import a feature's own `index.ts` barrel from within that feature.
 - **Never leak domain-specific business logic or entity types** (`Invoice`, `Checkout`, `WorkspaceAccount`) into `shared/lib/` or `shared/ui/`—keep `shared/` reusable across any product domain.
+- **Never disguise pure utilities, raw data-fetching wrappers, or domain state inside `hooks/` or `shared/hooks/`**—do not prefix non-hook helpers with `use*`, build bespoke `useEffect` + `fetch` hooks where `queries/` owns server state, or place feature-coupled hooks (`useInvoiceFilters`) in `shared/hooks/`.
 - **Never embed raw `axios`/`fetch` transport calls, unvalidated `JSON.parse()` casts, or silent `catch {}` blocks directly inside route entry files** ([React](react.md); [Axios](axios.md) when used).
 - **Never stack feature-specific mutable state Context providers at `src/app/` ("Provider Hell")** or duplicate URL/server state across React Context, client stores, and query caches.
 - **Never disable architectural `no-restricted-imports` or `boundaries/*` lint rules** via `eslint-disable` comments or config overrides.
@@ -51,15 +53,17 @@ src/
 │   ├── account-switcher/
 │   │   └── components/AccountSwitcher.tsx
 │   └── invoices/
-│       ├── api/invoicesApi.ts        # Axios/fetch + Zod boundary parsing
+│       ├── api/invoicesApi.ts           # Axios/fetch + Zod boundary parsing
 │       ├── components/InvoicePanel.tsx
-│       ├── queries/invoiceQueries.ts # Query key factory + queryOptions
-│       ├── schemas/invoiceSchema.ts  # Zod contracts + z.infer types
-│       └── InvoicePanel.test.tsx     # Colocated feature integration test
+│       ├── hooks/useInvoiceSelection.ts # Feature-scoped stateful React hook (.ts)
+│       ├── queries/invoiceQueries.ts    # Query key factory + queryOptions
+│       ├── schemas/invoiceSchema.ts     # Zod contracts + z.infer types
+│       └── InvoicePanel.test.tsx        # Colocated feature integration test
 └── shared/                           # Domain-agnostic primitives (Rule of Three)
     ├── api/httpClient.ts
     ├── config/env.ts
-    ├── lib/formatCurrency.ts         # Pure generic helper (zero domain imports)
+    ├── hooks/useOnlineStatus.ts      # Domain-agnostic React hook (Rule of Three)
+    ├── lib/formatCurrency.ts         # Pure generic helper (zero React/domain imports)
     └── ui/
         ├── ErrorBoundary.tsx
         └── StatusBadge.tsx           # Direct import (@/shared/ui/StatusBadge, no mega-barrel)
