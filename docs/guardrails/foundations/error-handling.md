@@ -10,7 +10,7 @@ Non-overlapping rules live in sibling docs and skills: [Maintain quality](../../
 
 ### Do
 
-- **Scope Error Boundaries to routes and features with `resetKeys` and recovery UI:** isolate the class `Component` wrapper once in `shared/ui/ErrorBoundary.tsx`, compare `resetKeys` element-wise with `Object.is` in `componentDidUpdate`, and pass an `onError` reporting hook.
+- **Scope Error Boundaries to routes and features with `resetKeys` and recovery UI:** React still requires a class `Component` for `getDerivedStateFromError`/`componentDidCatch`, so isolate the wrapper once in `shared/ui/ErrorBoundary.tsx` (or use `react-error-boundary` if preferred), compare `resetKeys` element-wise with `Object.is` in `componentDidUpdate`, and pass an `onError` reporting hook.
 - **Handle event-handler and async callback errors explicitly:** wrap async handlers in `try/catch` (or `.catch`) and route failures into visible error state, because Error Boundaries only catch render, lifecycle, and constructor errors.
 - **Distinguish explicit cancellations from real failures:** check for `AbortError` (`DOMException` / `Error`) or `axios.isCancel` (`ERR_CANCELED`) so only intentional aborts exit quietly without surfacing an error or logging a defect.
 - **Normalize caught `unknown` errors at boundaries:** map failures into a typed `AppError` (or transport error such as `HttpClientError`) carrying a stable `code` and storing the sanitized user-facing string in `message`, while preserving raw details via `{ cause }` for internal diagnostics and telemetry.
