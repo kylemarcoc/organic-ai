@@ -55,6 +55,12 @@
   or within normal run-to-run variation.
 - Report what changed, the checks actually run and their results, and relevant
   limits. Reuse verified lessons through the [project learnings index](.agents/memory/README.md).
+- When a substantive change, investigation, or review reveals a high-value next
+  engineering step—such as an untested edge case, a verification gap, a targeted
+  cleanup, or a relevant skill or guardrail to apply next—include one brief,
+  concrete recommendation grounded in what you observed. Skip recommendations on
+  simple questions, clarifications, or routine turns where no meaningful
+  follow-up applies.
 
 ## Verify behavior
 
