@@ -43,7 +43,8 @@ workflows, existing conventions, and deployment constraints. Use the
 to compare the options that fit and verify the chosen approach.
 Follow the [tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/foundations/architecture.md),
-[security boundaries](docs/guardrails/foundations/security.md), and
+[security boundaries](docs/guardrails/foundations/security.md),
+[performance defaults](docs/guardrails/foundations/performance.md), and
 per-technology rules across React, TypeScript, Tailwind CSS, Zustand, TanStack
 Query, React Hook Form, Zod, and Axios (plus optional Redux Toolkit and RTK
 Query).
