@@ -46,6 +46,7 @@ Follow the [tech guardrails](docs/guardrails/README.md) for
 [security boundaries](docs/guardrails/foundations/security.md),
 [performance defaults](docs/guardrails/foundations/performance.md),
 [accessibility defaults](docs/guardrails/foundations/accessibility.md),
+[UI craft defaults](docs/guardrails/foundations/ui-craft.md),
 [testing defaults](docs/guardrails/foundations/testing.md),
 [error-handling defaults](docs/guardrails/foundations/error-handling.md), and
 per-technology rules across React, TypeScript, Tailwind CSS, Lucide React,

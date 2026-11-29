@@ -2,15 +2,15 @@
 
 ## Scope and ownership
 
-Tailwind CSS owns utility-based styling, design token mapping, typography/hierarchy, numeric alignment (`tabular-nums`), responsive breakpoints, and interaction states (`hover:`, `focus-visible:`, `motion-reduce:`). Semantic HTML structure belongs to React/DOM, and runtime application state belongs to React or state stores.
+Tailwind CSS owns utility-based styling, design token mapping (`@theme`), static class detection, numeric alignment (`tabular-nums`), responsive breakpoints, and interaction state utilities (`hover:`, `focus-visible:`, `motion-reduce:`). Cross-cutting visual hierarchy, spacing rhythm, UI state anatomy, action/copy honesty, and anti-AI-slop defaults live in [UI Craft](../foundations/ui-craft.md); semantic HTML belongs to [Accessibility](../foundations/accessibility.md); and runtime state belongs to React or state stores.
 
 ## Guardrails
 
 ### Do
 
 - **Check the installed Tailwind major and browser targets first.** For Tailwind v4+, use CSS-first `@import "tailwindcss";` and `@theme` tokens instead of legacy Tailwind v3 `@tailwind base`/`components`/`utilities` directives or `tailwind.config.*` scaffolding; preserve `tailwind.config.*` only when extending an existing unmigrated v3 codebase ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)).
-- **Reuse existing tokens/palette/typography and welcome cohesive visual craft.** When extending an app, follow its established design tokens and font hierarchy; for greenfield or brand surfaces, establish a deliberate `@theme` palette, typographic scale, clear focal point, and purposeful motion with `motion-reduce:`. Do **not** treat intentional gradients, subtle blur, shadows, or custom brand colors as defects—avoid blanket bans on expressive styling when it serves clarity and legibility.
-- **Enforce structural clarity, numeric alignment, and mobile fit:** keep at most one primary CTA emphasis per section or form, apply `tabular-nums` on dynamic metrics, prices, counters, and numeric table columns, wrap toolbars cleanly (`flex-wrap`, `min-w-0`), pair `min-w-0` with `truncate`/`wrap-break-word` (plus `overflow-x-auto` on wide tables) so long IDs/emails never overflow narrow mobile screens (`~390px`), and declare one explicit dark-mode strategy (`prefers-color-scheme` vs `@custom-variant dark`) rather than mixing both.
+- **Reuse existing tokens and express intentional craft via `@theme`:** follow existing design tokens when extending an app, or define deliberate `@theme` color/type tokens and `motion-reduce:` transitions on greenfield surfaces without blanket bans on gradients, blur, or shadows ([UI Craft](../foundations/ui-craft.md)).
+- **Enforce numeric alignment, overflow utilities, and one dark-mode strategy:** apply `tabular-nums` to aligned metrics and numeric columns, wrap toolbars cleanly (`flex-wrap`, `min-w-0`), pair `min-w-0` with `truncate`/`wrap-break-word` (plus `overflow-x-auto` on wide tables) for narrow mobile widths (`~390px`), and declare one explicit dark-mode strategy (`prefers-color-scheme` vs `@custom-variant dark`) rather than mixing both ([UI Craft](../foundations/ui-craft.md)).
 - **Keep every generated class name statically detectable.** Map finite variants (`tone`, `size`, `status`) to complete literal class strings in a lookup object.
 - **Use CSS custom properties or inline `style` for truly dynamic runtime values** (such as computed widths, percentages, or coordinates) when finite tokens do not fit.
 - **Register shared workspace source paths** (`@source` in v4 or `content` globs in v3) whenever UI packages outside the app directory contain Tailwind classes.
@@ -24,8 +24,7 @@ Tailwind CSS owns utility-based styling, design token mapping, typography/hierar
 - **Never concatenate dynamic class names** (`bg-${tone}-500` or `'text-' + size`)—Tailwind's scanner only detects complete class candidates in source text.
 - **Never fight Tailwind specificity with scattered `!important` (`!`) overrides** or arbitrary pixel values when a theme token exists.
 - **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` ring.**
-- **Never add card-in-card nesting clutter or unrequested decorative widgets** (fake sparklines, unrequested KPI strips, or decorative cards wrapping single rows)—prefer whitespace, `divide-y` list dividers, or a single flat bordered section where hierarchy is already clear.
-- **Never ship dead styled links (`href="#"`) or placeholder copy** (`Lorem ipsum`, `John Doe`, `Acme Corp`, marketing hype, or gratuitous UI emojis).
+- **Never add card-in-card utility clutter, unrequested decorative widgets, dead styled links (`href="#"`), or placeholder copy**—follow [UI Craft](../foundations/ui-craft.md) for surface restraint, CTA hierarchy, and domain copy defaults.
 
 ## Minimal patterns
 
@@ -130,5 +129,5 @@ export function InvoiceHeader({
 
 - Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
 - Verify production CSS bundles contain expected variant utilities and zero unused overrides.
-- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
+- Skill and sibling references: [UI Craft](../foundations/ui-craft.md), [Accessibility](../foundations/accessibility.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
 - Maintainer docs: [Tailwind theme variables](https://tailwindcss.com/docs/theme), [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Responsive design](https://tailwindcss.com/docs/responsive-design), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).
