@@ -42,6 +42,15 @@
   size of a fix by the behavior and complexity it changes. Do not create
   unsolicited summary docs, demo files, or speculative scaffolding outside the
   task.
+- Keep control flow shallow and readable with guard clauses or early returns,
+  avoid hidden side effects or boolean-flag sprawl in shared helpers, and
+  remove dead or commented-out code instead of leaving it behind. Reserve
+  comments for non-obvious invariants, tradeoffs, or workarounds—not restating
+  what the code already says.
+- Surface failures explicitly rather than swallowing them in empty `catch`
+  blocks or hiding parse, I/O, or validation errors behind silent fallbacks;
+  preserve underlying causes for diagnostics without exposing secrets or
+  internal details across trust boundaries.
 - Keep UI elements, motion, and copy purposeful. Fit the project's design system
   and domain tone so each element serves hierarchy, feedback, or clarity, and
   avoid generic filler copy or invented placeholder data.
