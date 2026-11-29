@@ -110,5 +110,5 @@ export function ProfileForm({
 ## Verification and references
 
 - Test invalid client input (verifying `aria-invalid`, visible message, and blocked submit), valid submission, and rejected server submission (verifying edited inputs remain intact and retry succeeds).
-- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form), [React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md).
+- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form), [React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md).
 - Maintainer docs: [useForm](https://react-hook-form.com/docs/useform), [Controller](https://react-hook-form.com/docs/usecontroller/controller), [useWatch](https://react-hook-form.com/docs/usewatch), [useFormState](https://react-hook-form.com/docs/useformstate).

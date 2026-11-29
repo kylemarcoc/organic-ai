@@ -21,3 +21,5 @@ description: Audit browser accessibility or implement complex keyboard, focus, a
 
 - Combine rendered inspection, keyboard checks, and targeted assistive technology checks with existing automation. If Playwright and axe are available, reach the intended state and wait for it before scanning. Review flagged elements and items needing manual review. Use focused interaction assertions for regressions such as keyboard activation and focus restoration. [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing)
 - Report the route and state, reproduction steps, user impact, evidence, and relevant criterion or design guidance for each finding. Repeat the same check after a fix. Record the browsers, assistive technologies, and states exercised, plus any gaps. Limit conclusions to the evidence. WCAG conformance requires evaluation of full pages and complete processes within the claim. [WCAG conformance requirements](https://www.w3.org/TR/WCAG22/#conformance-reqs)
+
+For baseline preventive rules and minimal safe patterns during routine React work, see [React accessibility guardrails](../../../docs/guardrails/foundations/accessibility.md).
