@@ -49,3 +49,5 @@ existing coverage when it already proves the outcome.
 Run the focused case first, then the relevant wider checks. Report the
 scenarios and commands run, results, and any missing runner, browser, service,
 or data. A manual check can provide evidence when automation is unavailable.
+
+For baseline preventive rules and minimal safe patterns during routine React work, see [React testing guardrails](../../../docs/guardrails/foundations/testing.md).

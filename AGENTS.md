@@ -45,7 +45,8 @@ Follow the [tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/foundations/architecture.md),
 [security boundaries](docs/guardrails/foundations/security.md),
 [performance defaults](docs/guardrails/foundations/performance.md),
-[accessibility defaults](docs/guardrails/foundations/accessibility.md), and
+[accessibility defaults](docs/guardrails/foundations/accessibility.md),
+[testing defaults](docs/guardrails/foundations/testing.md), and
 per-technology rules across React, TypeScript, Tailwind CSS, Zustand, TanStack
 Query, React Hook Form, Zod, and Axios (plus optional Redux Toolkit and RTK
 Query).
