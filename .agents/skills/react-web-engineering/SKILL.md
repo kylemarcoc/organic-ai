@@ -24,7 +24,7 @@ when present.
   adding dependencies, or migrating React, the framework, router, build tool,
   or another core dependency.
 - [React, Hooks, and Tailwind CSS](references/react-and-tailwind.md) for
-  components, effects, rendering, responsive styles, and accessibility.
+  components, effects, rendering, responsive styles, icons, and accessibility.
 - [State, requests, and forms](references/state-requests-and-forms.md) for
   integrating API-backed screens and deciding when to use Zustand, TanStack
   Query, React Hook Form, and Axios.

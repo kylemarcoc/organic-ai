@@ -47,9 +47,9 @@ Follow the [tech guardrails](docs/guardrails/README.md) for
 [performance defaults](docs/guardrails/foundations/performance.md),
 [accessibility defaults](docs/guardrails/foundations/accessibility.md),
 [testing defaults](docs/guardrails/foundations/testing.md), and
-per-technology rules across React, TypeScript, Tailwind CSS, Zustand, TanStack
-Query, React Hook Form, Zod, and Axios (plus optional Redux Toolkit and RTK
-Query).
+per-technology rules across React, TypeScript, Tailwind CSS, Lucide React,
+Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Redux
+Toolkit and RTK Query).
 
 - Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
   new app setup, prototype-to-React migration, architecture decisions,
@@ -79,8 +79,9 @@ Query).
 Use TypeScript and Tailwind CSS as defaults for new React projects. Prefer
 TypeScript for application code, tests, scripts, and configuration wherever the
 runtime and tooling support it. Follow the target project's language conventions
-when extending an existing codebase. Use Zustand, TanStack Query, React Hook
-Form, Zod, and Axios where their roles apply. Use Zod for runtime schema
+when extending an existing codebase. Use Lucide React for UI icons, and Zustand,
+TanStack Query, React Hook Form, Zod, and Axios where their roles apply. Use Zod
+for runtime schema
 validation where it fits the project's conventions. Resolve
 the latest compatible stable releases during setup or an authorized upgrade.
 Respect established dependency versions and the lockfile during routine changes.

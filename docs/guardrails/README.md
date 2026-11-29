@@ -19,6 +19,7 @@ Actionable guardrails organized into three folders so React-specific libraries a
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
 | React | Rendering, components, custom hooks, local UI state, error boundaries | [react-libraries/react.md](react-libraries/react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| Lucide React | UI iconography, tree-shakable icon imports, consistent sizing/stroke, accessible icon controls | [react-libraries/lucide-react.md](react-libraries/lucide-react.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
 | Zustand | Shared client-only UI/session state across independent consumers | [react-libraries/zustand.md](react-libraries/zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |
 | TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [react-libraries/tanstack-query.md](react-libraries/tanstack-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
 | React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | [react-libraries/react-hook-form.md](react-libraries/react-hook-form.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form) |

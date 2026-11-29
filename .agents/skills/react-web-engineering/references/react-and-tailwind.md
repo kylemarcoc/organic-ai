@@ -31,6 +31,10 @@
   names. Use CSS custom properties or inline styles for genuinely dynamic
   values when tokens or finite variants are insufficient. Check source
   detection when shared workspace packages contain classes.
+- Use `lucide-react` for UI icons when no existing icon library is established,
+  following the
+  [Lucide React guardrails](../../../../docs/guardrails/react-libraries/lucide-react.md)
+  for tree-shakable imports, sizing, and accessibility.
 - Start with semantic controls and labels. Provide visible focus and an
   accessible name for icon-only controls. Verify keyboard use, dialog focus
   management, text contrast, responsive overflow, and reduced-motion behavior
@@ -40,4 +44,5 @@
 [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files),
 [Responsive design](https://tailwindcss.com/docs/responsive-design),
 [Tailwind compatibility](https://tailwindcss.com/docs/compatibility),
+[Lucide React](https://lucide.dev/guide/packages/lucide-react),
 [WAI keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
