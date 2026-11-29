@@ -3,7 +3,7 @@
 | Value | Usual owner |
 | --- | --- |
 | State for one component or a closely related subtree | React component state or a reducer |
-| Filters or navigation state that needs a shareable URL | Router and URL search params |
+| Filters or navigation state that needs a shareable URL | [Router and URL search params](../../../../docs/guardrails/foundations/routing-and-url-state.md) |
 | Shared client state across independent consumers | Zustand when shared state is warranted (or Redux Toolkit when established) |
 | Remote reads, freshness, and mutation-related cache updates | TanStack Query, RTK Query when Redux is used, or the framework's established server-data mechanism |
 | Unsaved form inputs, validation, and submission state | React Hook Form |

@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeScript types** across untrusted or external inputs: API responses, form inputs, URL search params, `localStorage` data, and public runtime environment config. Keep schemas pure—never import React hooks, stores, or network clients inside schema modules.
+Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeScript types** across untrusted or external inputs: API responses, form inputs, URL search params ([Routing & URL State](../foundations/routing-and-url-state.md)), `localStorage` data, and public runtime environment config. Keep schemas pure—never import React hooks, stores, or network clients inside schema modules.
 
 ## Guardrails
 
@@ -114,5 +114,5 @@ export function writeValidatedStorage<T>(
 
 - Unit-test schema boundaries with valid inputs, edge lengths/formats, malformed API payloads, and unexpected types (`null`, missing required fields).
 - Verify form validation integration with [React Hook Form](../react-libraries/react-hook-form.md) and API response parsing ([Axios](axios.md) when used, or fetch).
-- Skill references: [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Skill and sibling references: [Routing & URL State](../foundations/routing-and-url-state.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Zod documentation](https://zod.dev/), [Zod releases](https://github.com/colinhacks/zod/releases).

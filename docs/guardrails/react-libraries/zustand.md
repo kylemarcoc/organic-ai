@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Zustand owns **shared client-only UI and session coordination** accessed by independent routes or components (such as sidebar state, active workspace selection, or multi-step client preferences). It must **not** duplicate remote server caches ([TanStack Query](tanstack-query.md)), shareable URL state (router search params), or active form drafts ([React Hook Form](react-hook-form.md)).
+Zustand owns **shared client-only UI and session coordination** accessed by independent routes or components (such as sidebar state, active workspace selection, or multi-step client preferences). It must **not** duplicate remote server caches ([TanStack Query](tanstack-query.md)), shareable URL state ([Routing & URL State](../foundations/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)).
 
 ## Guardrails
 

@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)), shareable URL state (router search params), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
+Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)), shareable URL state ([Routing & URL State](../foundations/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
 
 ## Guardrails
 
