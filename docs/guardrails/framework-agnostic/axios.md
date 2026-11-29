@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Axios owns **HTTP transport execution, shared client defaults (base URL, timeout, headers/CSRF), request cancellation (`AbortSignal`), and HTTP-to-domain error normalization**. Caching, retries, and stale-while-revalidate belong to [TanStack Query](tanstack-query.md); payload schema parsing belongs to [Zod](zod.md).
+Axios owns **HTTP transport execution, shared client defaults (base URL, timeout, headers/CSRF), request cancellation (`AbortSignal`), and HTTP-to-domain error normalization**. Caching, retries, and stale-while-revalidate belong to [TanStack Query](../react-libraries/tanstack-query.md); payload schema parsing belongs to [Zod](zod.md).
 
 ## Guardrails
 
@@ -14,7 +14,7 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 - **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (preserving HTTP status and machine code; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` so stack traces, internal SQL/service messages, URLs, tokens, or PII never reach UI alerts).
 - **Keep retry ownership in one place.** If TanStack Query owns retries, do not add a blind Axios retry interceptor underneath; verify idempotency before retrying non-GET requests. When implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, guard retried requests against infinite loops, and trigger sign-out/cache clear if refresh fails.
 - **Validate untrusted API payloads with [Zod](zod.md)** before returning data to UI or query caches.
-- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 
 ### Don't
 
@@ -111,5 +111,5 @@ export async function updateProfile(
 
 - Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
 - Verify cancelled requests during fast filter/route changes do not flash UI errors.
-- Skill references: [State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../.agents/skills/react-web-security/SKILL.md).
+- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).

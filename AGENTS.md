@@ -41,9 +41,9 @@ more specific instructions. Before changing project-wide structure, assess its
 workflows, existing conventions, and deployment constraints. Use the
 [architecture reference](.agents/skills/react-web-engineering/references/project-architecture.md)
 to compare the options that fit and verify the chosen approach.
-Follow the [React tech guardrails](docs/react-tech-guardrails/README.md) for
-[architecture boundaries](docs/react-tech-guardrails/architecture.md),
-[security boundaries](docs/react-tech-guardrails/security.md), and
+Follow the [tech guardrails](docs/guardrails/README.md) for
+[architecture boundaries](docs/guardrails/foundations/architecture.md),
+[security boundaries](docs/guardrails/foundations/security.md), and
 per-technology rules across React, TypeScript, Tailwind CSS, Zustand, TanStack
 Query, React Hook Form, Zod, and Axios (plus optional Redux Toolkit and RTK
 Query).

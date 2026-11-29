@@ -16,7 +16,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Inspect installed `.d.ts` files for `@deprecated` before adding or copying imports.** Check type definitions and typecheck/lint output whenever adding new symbols, and replace deprecated APIs with the installed major version's supported alternative.
 - **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint, and **never disable** those rules via `eslint-disable` comments or config overrides.
 - **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `SubmitEvent`, `ChangeEvent`, `InputEvent`, `SubmitEventHandler`, `ChangeEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `FormEvent`, `FormEventHandler`, `ElementRef`, and `MutableRefObject`.
-- **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
+- **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
 
 ### Don't
 
@@ -24,7 +24,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Never suppress `@typescript-eslint/no-deprecated` or `no-restricted-imports`** via inline disable comments or overrides to keep legacy imports compiling.
 - **Never cast unvalidated external JSON, URL params, or `localStorage` values with `as MyType`.**
 - **Never duplicate schema types by hand** when a Zod schema already owns the runtime contract (`z.infer<typeof Schema>`).
-- **Never reach around barrel/feature boundaries** via deep relative internal imports when a feature exposes a public entry point ([Navigate the codebase](../../RULES.md#navigate-the-codebase)).
+- **Never reach around barrel/feature boundaries** via deep relative internal imports when a feature exposes a public entry point ([Navigate the codebase](../../../RULES.md#navigate-the-codebase)).
 
 ## Minimal patterns
 
@@ -74,4 +74,4 @@ export type { ButtonProps };
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Skill references: [Dependency versions](../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../RULES.md#navigate-the-codebase).
+- Skill references: [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).

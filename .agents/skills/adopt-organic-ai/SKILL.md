@@ -24,7 +24,7 @@ editing.
   overwriting.
 - **Select the execution mode:** Read `AGENTS.md`, `RULES.md`, and
   `.agents/memory/README.md` (and inspect `.agents/skills/` and
-  `docs/react-tech-guardrails/`) at the resolved source commit, then check
+  `docs/guardrails/`) at the resolved source commit, then check
   `docs/organic-ai-adoption.md` in the target:
   - **Same-commit, same-scope rerun:** Verify that the recorded files, local
     links, and `.agents/memory/` compliance are intact, and leave a healthy
@@ -119,16 +119,19 @@ editing.
     Review existing skills with the same name before merging instead of
     overwriting them.
   - Omit React-only sections, greenfield stack defaults, `react-web-*` skills,
-    and `docs/react-tech-guardrails/` for non-React repositories. For React
+    `docs/guardrails/react-libraries/`, and React-only foundation rules for
+    non-React repositories (selectively adopting matching
+    `docs/guardrails/framework-agnostic/` guardrails when relevant). For React
     projects, keep the target's established framework, state/data libraries,
     styling setup, and lockfile authoritative instead of pasting mismatched
-    greenfield defaults, and selectively copy and adapt matching files from
-    `docs/react-tech-guardrails/` (pruning unused stack rows such as Redux/RTK
-    Query vs Zustand/TanStack Query, or Axios when unused, from
-    `docs/react-tech-guardrails/README.md` and adapting sibling cross-links in
-    retained guardrail and skill files).
+    greenfield defaults, and selectively copy and adapt matching files across
+    `docs/guardrails/` (`foundations/`, `react-libraries/`,
+    `framework-agnostic/`), pruning unused stack rows such as Redux/RTK Query
+    vs Zustand/TanStack Query, or Axios when unused, from
+    `docs/guardrails/README.md` and adapting cross-links in retained guardrail
+    and skill files.
 - Rewrite relative links across adapted `AGENTS.md`, `RULES.md`,
-  `.agents/memory/README.md`, copied skills, and `docs/react-tech-guardrails/*.md`
+  `.agents/memory/README.md`, copied skills, and `docs/guardrails/**/*.md`
   when target paths differ (such as `RULES.md` merged into `AGENTS.md` or custom
   skill and doc roots). Unlink or remove references to unselected skills,
   omitted guardrail docs, and source-only files so no dangling links enter the
@@ -178,7 +181,7 @@ editing.
   guidance, skills, memory, and docs.
 - Verify that every local markdown link and `#anchor` introduced or modified
   resolves inside the target across instruction files, `.agents/memory/`, copied
-  skills, `docs/react-tech-guardrails/`, and `docs/organic-ai-adoption.md`.
+  skills, `docs/guardrails/`, and `docs/organic-ai-adoption.md`.
 - Verify documented setup and verification commands against manifests, scripts,
   and CI configs. When the target's toolchain and dependencies are already
   installed locally, run a fast non-mutating check (such as unit tests,
@@ -200,7 +203,7 @@ editing.
     skill directory.
   - **Adapted guidance and guardrails:** `<source-rel-path> -> <target-rel-path>`
     for instruction files, `RULES.md` (or merged section),
-    `.agents/memory/README.md`, and adopted `docs/react-tech-guardrails/` files.
+    `.agents/memory/README.md`, and adopted `docs/guardrails/` files.
   - **Intentional omissions and open items:** stack-mismatched omissions that
     clarify target differences, plus any unresolved conflict paths (keeping the
     previous verified commit SHA whenever a requested change remains

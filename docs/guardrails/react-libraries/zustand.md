@@ -12,7 +12,7 @@ Zustand owns **shared client-only UI and session coordination** accessed by inde
 - **Wrap multi-field object or tuple selectors with `useShallow`** from `zustand/react/shallow` so unrelated store changes do not trigger re-renders.
 - **Keep store updates immutable** via `set((state) => ...)` and co-locate store actions alongside the state they mutate.
 - **Harden `persist` middleware when used:** declare explicit `version` + `migrate` handlers, handle SSR hydration safely (`skipHydration` or a hydration check), and **never** persist auth tokens, secrets, or PII in `localStorage`.
-- **Expose an explicit reset action** and clear user/session-scoped store slices on logout or account switch ([React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Expose an explicit reset action** and clear user/session-scoped store slices on logout or account switch ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 - **Isolate stores per request in SSR apps** by creating store instances with `createStore` + React Context rather than sharing a module-level singleton across requests.
 
 ### Don't
@@ -75,5 +75,5 @@ export function LayoutToolbar() {
 
 - Test store state transitions, reset behavior on sign-out, and selector render isolation (verifying unrelated updates do not re-render consumers).
 - In SSR setups, verify concurrent requests with different users do not leak store state across renders.
-- Skill references: [State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand), [React Web Security](../../.agents/skills/react-web-security/SKILL.md).
+- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Zustand documentation](https://zustand.docs.pmnd.rs/), [Prevent rerenders with useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow).

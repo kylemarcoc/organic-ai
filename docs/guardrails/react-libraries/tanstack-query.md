@@ -16,7 +16,7 @@ TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys,
 - **Use one retry owner and handle `mutate` vs `mutateAsync` intentionally.** Configure `retry` intentionally on TanStack Query (or at the transport layer, never silently stacked in both) and keep non-idempotent mutations at `retry: false` unless idempotency is guaranteed; guard concurrent writes with `mutation.isPending`, prefer `mutate` for fire-and-forget click handlers, and always wrap `mutateAsync` in `try/catch` to avoid unhandled promise rejections.
 - **Invalidate or update all affected queries on mutation `onSuccess`** (detail views, list views, and derived summaries).
 - **Preserve visible stale data on background refresh failures** while surfacing an error/retry affordance (`data !== undefined` + `isError`), and handle initial loading, empty, and sanitized error states explicitly (never mask API/parse failures with `catch { return [] }` or expose raw stacks, internal URLs, tokens, or PII).
-- **Clear or reset the `QueryClient` cache on logout or account switch** so cached records never leak across sessions ([React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Clear or reset the `QueryClient` cache on logout or account switch** so cached records never leak across sessions ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 - **Handle optimistic updates completely when used:** cancel outgoing queries, snapshot previous cache values in `onMutate`, roll back in `onError`, and re-sync in `onSettled`.
 
 ### Don't
@@ -91,6 +91,6 @@ return (
 ## Verification and references
 
 - Test initial loading, empty results, background refresh error recovery (stale data stays visible), and cross-view cache updates after a mutation.
-- Inspect request waterfalls and cache observers with Chrome DevTools Network and TanStack Query Devtools ([Web Vitals and profiling](../../.agents/skills/react-web-performance/references/measurement.md)).
-- Skill references: [State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md).
+- Inspect request waterfalls and cache observers with Chrome DevTools Network and TanStack Query Devtools ([Web Vitals and profiling](../../../.agents/skills/react-web-performance/references/measurement.md)).
+- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md).
 - Maintainer docs: [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys), [Disabling queries (`skipToken`)](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken), [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation), [Invalidations from mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations), [Advanced Server Rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr), [`stable-query-client` ESLint rule](https://tanstack.com/query/latest/docs/eslint/stable-query-client).

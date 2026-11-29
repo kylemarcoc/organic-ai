@@ -17,7 +17,7 @@ Tailwind CSS owns utility-based styling, design token mapping, typography/hierar
 - **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features.
 - **Give media and loading skeletons explicit dimensions or `aspect-*` utilities** (`aspect-video`, `aspect-square`, fixed `h-*`/`w-*`) so late-loading content does not trigger layout shift (`CLS <= 0.1`).
 - **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions.
-- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
+- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
 
 ### Don't
 
@@ -128,7 +128,7 @@ export function InvoiceHeader({
 
 ## Verification and references
 
-- Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings ([React UI Review](../../.agents/skills/react-web-ui-review/SKILL.md)).
+- Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
 - Verify production CSS bundles contain expected variant utilities and zero unused overrides.
-- Skill references: [React, Hooks, and Tailwind CSS](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../.agents/skills/react-web-ui-from-image/SKILL.md).
+- Skill references: [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
 - Maintainer docs: [Tailwind theme variables](https://tailwindcss.com/docs/theme), [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Responsive design](https://tailwindcss.com/docs/responsive-design), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).

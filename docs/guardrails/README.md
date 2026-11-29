@@ -1,30 +1,42 @@
-# React Tech Guardrails
+# Tech Guardrails
 
-Actionable guardrails for React web applications built with Organic AI's default stack. When extending an existing codebase, follow the target repository's established framework, tooling, conventions, and lockfile first ([AGENTS.md](../../AGENTS.md#react-projects)).
+Actionable guardrails organized into three folders so React-specific libraries are easy to distinguish from cross-cutting foundations and framework-agnostic tools: `foundations/`, `react-libraries/`, and `framework-agnostic/`. When extending an existing codebase, follow the target repository's established framework, tooling, conventions, and lockfile first ([AGENTS.md](../../AGENTS.md#react-projects)).
 
 ## Technology guardrails
 
+### Foundations (`foundations/`)
+
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
-| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | [architecture.md](architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
-| Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | [security.md](security.md) | [React Web Security](../../.agents/skills/react-web-security/SKILL.md) |
-| React | Rendering, components, custom hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
-| TypeScript | Static types, strictness, file extensions, event/ref contracts | [typescript.md](typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
-| Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [tailwind-css.md](tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
-| Zustand | Shared client-only UI/session state across independent consumers | [zustand.md](zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |
-| TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [tanstack-query.md](tanstack-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
-| React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | [react-hook-form.md](react-hook-form.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form) |
-| Zod | Runtime validation & type inference at untrusted/external boundaries | [zod.md](zod.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations) |
-| Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | [axios.md](axios.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
+| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | [foundations/architecture.md](foundations/architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
+| Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | [foundations/security.md](foundations/security.md) | [React Web Security](../../.agents/skills/react-web-security/SKILL.md) |
 
-### Optional state & server-cache alternatives
+### React libraries (`react-libraries/`)
+
+| Technology | Owns | Guardrail doc | Primary skill |
+| --- | --- | --- | --- |
+| React | Rendering, components, custom hooks, local UI state, error boundaries | [react-libraries/react.md](react-libraries/react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| Zustand | Shared client-only UI/session state across independent consumers | [react-libraries/zustand.md](react-libraries/zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |
+| TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [react-libraries/tanstack-query.md](react-libraries/tanstack-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
+| React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | [react-libraries/react-hook-form.md](react-libraries/react-hook-form.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form) |
+
+#### Optional state & server-cache alternatives
 
 When a target repository uses or selects Redux instead of Zustand + TanStack Query, apply these guardrails (choose **one** client store and **one** server-cache layer per app rather than mixing overlapping owners):
 
 | Technology | Owns (optional alternative) | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
-| Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | [redux-toolkit.md](redux-toolkit.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
-| RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | [rtk-query.md](rtk-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
+| Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | [react-libraries/redux-toolkit.md](react-libraries/redux-toolkit.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
+| RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | [react-libraries/rtk-query.md](react-libraries/rtk-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md) |
+
+### Framework-agnostic tools (`framework-agnostic/`)
+
+| Technology | Owns | Guardrail doc | Primary skill |
+| --- | --- | --- | --- |
+| TypeScript | Static types, strictness, file extensions, event/ref contracts | [framework-agnostic/typescript.md](framework-agnostic/typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [framework-agnostic/tailwind-css.md](framework-agnostic/tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
+| Zod | Runtime validation & type inference at untrusted/external boundaries | [framework-agnostic/zod.md](framework-agnostic/zod.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations) |
+| Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | [framework-agnostic/axios.md](framework-agnostic/axios.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
 
 ## State and data ownership
 
@@ -32,19 +44,19 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 | Value kind | Single owner |
 | --- | --- |
-| Ephemeral UI state for one component or subtree | Local [React](react.md) state (`useState` / `useReducer`) |
+| Ephemeral UI state for one component or subtree | Local [React](react-libraries/react.md) state (`useState` / `useReducer`) |
 | Shareable filters, pagination, or navigation state | Router and URL search params |
-| Shared client UI/session state across routes or features | [Zustand](zustand.md) store *(or optional [Redux Toolkit](redux-toolkit.md))* |
-| Remote server data, caching, and mutation invalidation | [TanStack Query](tanstack-query.md) *(or optional [RTK Query](rtk-query.md))* |
-| Unsaved form inputs, dirty state, and submit errors | [React Hook Form](react-hook-form.md) |
-| Runtime contract validation (API, forms, URL, storage, env) | [Zod](zod.md) schemas |
-| HTTP transport, headers, cancellation, and error normalization | [Axios](axios.md) instance *(when used, or native `fetch`)* |
+| Shared client UI/session state across routes or features | [Zustand](react-libraries/zustand.md) store *(or optional [Redux Toolkit](react-libraries/redux-toolkit.md))* |
+| Remote server data, caching, and mutation invalidation | [TanStack Query](react-libraries/tanstack-query.md) *(or optional [RTK Query](react-libraries/rtk-query.md))* |
+| Unsaved form inputs, dirty state, and submit errors | [React Hook Form](react-libraries/react-hook-form.md) |
+| Runtime contract validation (API, forms, URL, storage, env) | [Zod](framework-agnostic/zod.md) schemas |
+| HTTP transport, headers, cancellation, and error normalization | [Axios](framework-agnostic/axios.md) instance *(when used, or native `fetch`)* |
 
 ## Cross-cutting app guardrails
 
 ### Architecture and naming
 
-- **Enforce unidirectional feature-first boundaries (`app` / `routes` → `features` → `shared`).** Keep routes thin, isolate vertical business capabilities inside `features/<feature>/` (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`), keep `shared/` strictly domain-agnostic (Rule of Three), compose cross-feature workflows upward in `routes/`, avoid `shared/` `index.ts` mega-barrels, and enforce import boundaries in ESLint ([architecture.md](architecture.md), [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)).
+- **Enforce unidirectional feature-first boundaries (`app` / `routes` → `features` → `shared`).** Keep routes thin, isolate vertical business capabilities inside `features/<feature>/` (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`), keep `shared/` strictly domain-agnostic (Rule of Three), compose cross-feature workflows upward in `routes/`, avoid `shared/` `index.ts` mega-barrels, and enforce import boundaries in ESLint ([foundations/architecture.md](foundations/architecture.md), [Project architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)).
 - **Follow consistent naming:** `kebab-case` for route and feature directories, `PascalCase` for component files (`ProfileForm.tsx`), `use*` for custom hooks (`useOnlineStatus.ts`), `.tsx` only when JSX is present and `.ts` otherwise, `on*` for callback props, `handle*` for local handlers, and colocated tests matching their subject (`ProfileForm.test.tsx`).
 - **Verify cross-module blast radius** via `tsc --noEmit` and explicit import tracing rather than assuming text search caught every barrel or alias consumer ([Navigate the codebase](../../RULES.md#navigate-the-codebase)).
 
@@ -64,9 +76,9 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 ### Security, storage, and environment boundaries
 
-- **Prefer React text rendering.** Never inject raw HTML (`dangerouslySetInnerHTML`) or render untrusted Markdown without a verified sanitizer covering the final render sink ([security.md](security.md), [React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Prefer React text rendering.** Never inject raw HTML (`dangerouslySetInnerHTML`) or render untrusted Markdown without a verified sanitizer covering the final render sink ([foundations/security.md](foundations/security.md), [React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
 - **Validate navigation and redirects:** require `http:` / `https:` protocols (plus `rel="noopener noreferrer"` for untrusted external links) and restrict internal redirects or OAuth callbacks to an explicit allowed-origin list—always reject `javascript:` and `data:` URLs.
-- **Protect credentials, env config, and browser storage:** validate public client env vars (`import.meta.env` / `VITE_*`) once at startup with [Zod](zod.md) so missing public config fails fast, never expose server secrets in client bundles or public env prefixes, parse `localStorage`/`sessionStorage` via Zod `safeParse` with `DOMException` handling, enforce CSRF protections on cookie-authenticated writes, and reset client stores and query caches on logout or account switch.
+- **Protect credentials, env config, and browser storage:** validate public client env vars (`import.meta.env` / `VITE_*`) once at startup with [Zod](framework-agnostic/zod.md) so missing public config fails fast, never expose server secrets in client bundles or public env prefixes, parse `localStorage`/`sessionStorage` via Zod `safeParse` with `DOMException` handling, enforce CSRF protections on cookie-authenticated writes, and reset client stores and query caches on logout or account switch.
 
 ### No silent failures and honest UI states
 
