@@ -11,14 +11,14 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 - **Use one configured `axios.create(...)` client** at the API/infrastructure boundary (with explicit `timeout`, `baseURL`, and shared interceptors) rather than ad-hoc `axios.get()` calls inside components.
 - **Accept and forward `signal?: AbortSignal`** on API functions so TanStack Query or route unmounts can cancel in-flight requests cleanly.
 - **Handle cancellation explicitly** via `axios.isCancel(error)` so cancelled reads do not trigger false error banners or telemetry noise.
-- **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (preserving HTTP status and machine code; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` so stack traces, internal SQL/service messages, URLs, tokens, or PII never reach UI alerts).
+- **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (preserving HTTP status, machine code, and `{ cause }`; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` per [Error Handling](../foundations/error-handling.md)).
 - **Keep retry ownership in one place.** If TanStack Query owns retries, do not add a blind Axios retry interceptor underneath; verify idempotency before retrying non-GET requests. When implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, guard retried requests against infinite loops, and trigger sign-out/cache clear if refresh fails.
 - **Validate untrusted API payloads with [Zod](zod.md)** before returning data to UI or query caches.
 - **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 
 ### Don't
 
-- **Never swallow HTTP errors in empty `catch {}` blocks or return silent `[]`/mock fallbacks**—only explicit cancellations (`axios.isCancel`) may bypass error UI.
+- **Never swallow HTTP errors or mask them with `[]`/mock fallbacks**—only explicit cancellations (`axios.isCancel`) may bypass error UI ([Error Handling](../foundations/error-handling.md)).
 - **Never use deprecated `HttpStatusCode` aliases** (`PayloadTooLarge`, `UnprocessableEntity`)—prefer `ContentTooLarge` and `UnprocessableContent` when referencing Axios status enums.
 - **Never call `axios` directly inside React components or `useEffect`** when the feature uses API modules + TanStack Query.
 - **Never expose raw `AxiosError` stack/header objects directly in UI error state** or error telemetry without sanitization.
@@ -111,5 +111,5 @@ export async function updateProfile(
 
 - Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
 - Verify cancelled requests during fast filter/route changes do not flash UI errors.
-- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).

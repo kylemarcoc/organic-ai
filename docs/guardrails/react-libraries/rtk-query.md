@@ -14,7 +14,7 @@ RTK Query (`@reduxjs/toolkit/query/react`) is an **optional alternative to [TanS
 - **Use `skipToken` from `@reduxjs/toolkit/query/react`** (or `{ skip: !id }`) for conditional reads so hooks stay unconditional and strictly typed without unsafe casts; use `selectFromResult` when a component only needs a narrow slice or single record from a cached response so unrelated updates do not trigger re-renders.
 - **Configure lifecycle listeners and cache retention intentionally:** call `setupListeners(store.dispatch)` whenever enabling `refetchOnFocus` or `refetchOnReconnect` (otherwise those flags remain silently inactive), set `keepUnusedDataFor` deliberately, and use `usePrefetch` only when profiling justifies eliminating navigation waterfalls.
 - **Guard concurrent mutations and handle errors honestly:** disable/guard duplicate submits via `mutationState.isLoading`, keep non-idempotent mutations unretried (avoid stacking retry wrappers over retryable base queries), and unwrap mutation calls with `.unwrap()` inside `try/catch` to map sanitized errors without empty `catch {}` blocks.
-- **Render explicit loading, empty, error, and retry (`refetch`) states** using boolean flags (`isLoading`, `isFetching`, `isError`, `isSuccess`), keep visible stale `data` intact on background refresh failure (`isError && data === undefined` before full-screen error UI), and sanitize surfaced error messages (never expose raw stacks, internal URLs, tokens, or PII).
+- **Render explicit loading, empty, error, and retry (`refetch`) states** using boolean flags (`isLoading`, `isFetching`, `isError`, `isSuccess`), keep visible stale `data` intact on background refresh failure (`isError && data === undefined` before full-screen error UI), and sanitize surfaced error messages ([Error Handling](../foundations/error-handling.md)).
 - **Clear the entire RTK Query cache on logout or account switch** via `dispatch(api.util.resetApiState())` alongside clearing auth/account state (or unmounting authenticated routes) so mounted query hooks do not immediately re-fetch the cleared endpoint ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 - **Make optimistic updates reversible:** inside `onQueryStarted`, capture `const patch = dispatch(api.util.updateQueryData(...))`, await `queryFulfilled`, and call `patch.undo()` inside `catch`.
 
@@ -24,7 +24,7 @@ RTK Query (`@reduxjs/toolkit/query/react`) is an **optional alternative to [TanS
 - **Never omit `api.middleware` from `configureStore`**—omitting it silently disables caching lifetimes, tag invalidation, polling, and refetch-on-focus/reconnect behavior.
 - **Never create multiple separate `createApi` instances for the same backend origin**—split endpoints with `injectEndpoints` so tags invalidate cleanly across features.
 - **Never copy RTK Query `data` into a manual Redux slice via `useEffect`**—consume query hooks or endpoint selectors directly.
-- **Never swallow failed queries or mutations** with empty `catch {}` blocks or fallback defaults that disguise an API or Zod schema failure as an empty list.
+- **Never swallow failed queries or mutations** or disguise an API or Zod schema failure as an empty list ([Error Handling](../foundations/error-handling.md)).
 
 ## Minimal patterns
 
@@ -164,5 +164,5 @@ export function AccountInvoices({
 
 - Test initial loading, empty results, Zod `responseSchema` failure surfacing (never silently coerced to `[]`), `skipToken` skipping, tag invalidation after mutations, optimistic update rollback, and `dispatch(api.util.resetApiState())` on logout.
 - Inspect cache entries, subscriptions, and tag lifecycles with Redux DevTools and Chrome DevTools Network.
-- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md), [Web Vitals and profiling](../../../.agents/skills/react-web-performance/references/measurement.md).
+- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md), [Web Vitals and profiling](../../../.agents/skills/react-web-performance/references/measurement.md).
 - Maintainer docs: [RTK Query overview](https://redux-toolkit.js.org/rtk-query/overview), [Automated re-fetching & tags](https://redux-toolkit.js.org/rtk-query/usage/automated-refetching), [Schema validation](https://redux-toolkit.js.org/rtk-query/usage-with-typescript#schema-validation), [Conditional fetching with skipToken](https://redux-toolkit.js.org/rtk-query/usage/conditional-fetching).

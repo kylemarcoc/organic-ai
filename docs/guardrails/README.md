@@ -13,12 +13,13 @@ Actionable guardrails organized into three folders so React-specific libraries a
 | Performance | Preventive LCP/CLS/INP defaults, media & font loading, compositor animations, bundle/third-party hygiene, anti-premature optimization | [foundations/performance.md](foundations/performance.md) | [React Web Performance](../../.agents/skills/react-web-performance/SKILL.md) |
 | Accessibility | Semantic HTML, accessible names, keyboard/focus lifecycle, live regions, WCAG 2.2 AA defaults | [foundations/accessibility.md](foundations/accessibility.md) | [React Web Accessibility](../../.agents/skills/react-web-accessibility/SKILL.md) |
 | Testing | Layer selection, accessible locators, `userEvent`, MSW boundary mocks, per-test isolation, anti-flakiness defaults | [foundations/testing.md](foundations/testing.md) | [React Web Testing](../../.agents/skills/react-web-testing/SKILL.md) |
+| Error Handling | Route/feature Error Boundaries, async/event failure propagation, `AbortError` handling, `{ cause }` normalization & redaction, stale-chunk recovery | [foundations/error-handling.md](foundations/error-handling.md) | [React Production Debugging](../../.agents/skills/react-web-production-debugging/SKILL.md) |
 
 ### React libraries (`react-libraries/`)
 
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
-| React | Rendering, components, custom hooks, local UI state, error boundaries | [react-libraries/react.md](react-libraries/react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
+| React | Rendering, components, custom hooks, local UI state, suspense boundaries | [react-libraries/react.md](react-libraries/react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Lucide React | UI iconography, tree-shakable icon imports, consistent sizing/stroke, accessible icon controls | [react-libraries/lucide-react.md](react-libraries/lucide-react.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
 | Zustand | Shared client-only UI/session state across independent consumers | [react-libraries/zustand.md](react-libraries/zustand.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand) |
 | TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [react-libraries/tanstack-query.md](react-libraries/tanstack-query.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
@@ -54,7 +55,7 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 | Remote server data, caching, and mutation invalidation | [TanStack Query](react-libraries/tanstack-query.md) *(or optional [RTK Query](react-libraries/rtk-query.md))* |
 | Unsaved form inputs, dirty state, and submit errors | [React Hook Form](react-libraries/react-hook-form.md) |
 | Runtime contract validation (API, forms, URL, storage, env) | [Zod](framework-agnostic/zod.md) schemas |
-| HTTP transport, headers, cancellation, and error normalization | [Axios](framework-agnostic/axios.md) instance *(when used, or native `fetch`)* |
+| HTTP transport, headers, cancellation, and HTTP-to-app error mapping | [Axios](framework-agnostic/axios.md) instance *(when used, or native `fetch`)* |
 
 ## Cross-cutting app guardrails
 
@@ -86,9 +87,9 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 ### No silent failures and honest UI states
 
-- **Forbid empty `catch {}` blocks and silent fallback masking** (such as `?? []` or mock defaults hiding API or Zod parse failures); only explicit request cancellations (`axios.isCancel` / `AbortError`) may exit quietly without surfacing an error.
+- **Forbid empty `catch {}` blocks and silent fallback masking** (such as `?? []` or mock defaults hiding API or Zod parse failures); only explicit request cancellations (`axios.isCancel` / `AbortError`) may exit quietly without surfacing an error ([foundations/error-handling.md](foundations/error-handling.md)).
 - **Render explicit pending, empty, error, and recovery/retry states** for async workflows so users never mistake a failed load for empty data.
-- **Sanitize surfaced errors:** never expose raw stack traces, internal service URLs, tokens, cookies, or PII in UI error alerts or public telemetry (preserving the underlying error via `{ cause }` for internal diagnostics).
+- **Sanitize surfaced errors:** never expose raw stack traces, internal service URLs, tokens, cookies, or PII in UI error alerts or public telemetry (preserving the underlying error via `{ cause }` for internal diagnostics) ([foundations/error-handling.md](foundations/error-handling.md), [React Production Debugging](../../.agents/skills/react-web-production-debugging/SKILL.md)).
 
 ### Testing, performance, bundle, and release readiness
 
