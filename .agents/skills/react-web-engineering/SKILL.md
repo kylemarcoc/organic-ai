@@ -9,7 +9,7 @@ Inspect the target framework, dependency versions, existing integration
 points, and acceptance criteria. Choose the simplest implementation that
 preserves behavior and makes ownership of state, requests, and validation clear.
 Use the project's language, package manager, existing component and test
-conventions, and [React app guardrails](../../../docs/react-app-guardrails/README.md)
+conventions, and [React tech guardrails](../../../docs/react-tech-guardrails/README.md)
 when present.
 
 ## Choose the relevant reference

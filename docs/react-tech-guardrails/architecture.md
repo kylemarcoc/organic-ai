@@ -1,4 +1,4 @@
-# React App Architecture Guardrails
+# React Architecture Guardrails
 
 ## Scope and ownership
 

@@ -93,7 +93,7 @@ the framework supports it. [Creating a React App](https://react.dev/learn/creati
 [Building a React app from scratch](https://react.dev/learn/build-a-react-app-from-scratch)
 
 Keep route composition, feature behavior, and genuinely shared code in places
-that reflect their owners ([React app architecture guardrails](../../../../docs/react-app-guardrails/architecture.md)).
+that reflect their owners ([React architecture guardrails](../../../../docs/react-tech-guardrails/architecture.md)).
 Reuse shared UI and infrastructure without making them depend on feature
 internals. Keep server-only work behind the framework's server boundary. Trace
 data from source to owner to consumer and use the

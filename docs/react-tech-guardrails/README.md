@@ -1,4 +1,4 @@
-# React App Guardrails
+# React Tech Guardrails
 
 Actionable guardrails for React web applications built with Organic AI's default stack. When extending an existing codebase, follow the target repository's established framework, tooling, conventions, and lockfile first ([AGENTS.md](../../AGENTS.md#react-projects)).
 
