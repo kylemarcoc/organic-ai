@@ -7,6 +7,7 @@ Actionable guardrails for React web applications built with Organic AI's default
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
 | Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | [architecture.md](architecture.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md) |
+| Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | [security.md](security.md) | [React Web Security](../../.agents/skills/react-web-security/SKILL.md) |
 | React | Rendering, components, custom hooks, local UI state, error boundaries | [react.md](react.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | TypeScript | Static types, strictness, file extensions, event/ref contracts | [typescript.md](typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Tailwind CSS | Utility styling, design tokens, responsive rules, focus/motion styles | [tailwind-css.md](tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
@@ -63,7 +64,7 @@ Give every piece of state **one** clear owner. Never mirror the same source of t
 
 ### Security, storage, and environment boundaries
 
-- **Prefer React text rendering.** Never inject raw HTML (`dangerouslySetInnerHTML`) or render untrusted Markdown without a verified sanitizer covering the final render sink ([React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
+- **Prefer React text rendering.** Never inject raw HTML (`dangerouslySetInnerHTML`) or render untrusted Markdown without a verified sanitizer covering the final render sink ([security.md](security.md), [React Web Security](../../.agents/skills/react-web-security/SKILL.md)).
 - **Validate navigation and redirects:** require `http:` / `https:` protocols (plus `rel="noopener noreferrer"` for untrusted external links) and restrict internal redirects or OAuth callbacks to an explicit allowed-origin list—always reject `javascript:` and `data:` URLs.
 - **Protect credentials, env config, and browser storage:** validate public client env vars (`import.meta.env` / `VITE_*`) once at startup with [Zod](zod.md) so missing public config fails fast, never expose server secrets in client bundles or public env prefixes, parse `localStorage`/`sessionStorage` via Zod `safeParse` with `DOMException` handling, enforce CSRF protections on cookie-authenticated writes, and reset client stores and query caches on logout or account switch.
 

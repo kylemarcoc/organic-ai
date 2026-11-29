@@ -13,3 +13,5 @@ Start with the affected route or change. Trace relevant inputs from the URL, use
 - **Third-party code.** Review what scripts and embeds can access on the page. Check dependency findings against the installed version, affected code path, and deployment context before recommending an upgrade.
 
 For each finding, cite the affected code, explain the data or permission at risk, and describe the smallest fix that preserves intended behavior. State which controls you could verify when server or deployment evidence is missing. When implementing a fix, verify both the permitted behavior and the expected rejection or safe rendering with focused assertions and synthetic data.
+
+For baseline preventive rules and minimal safe patterns during routine React work, see [React security guardrails](../../../docs/react-tech-guardrails/security.md).

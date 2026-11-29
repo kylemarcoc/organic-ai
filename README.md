@@ -34,8 +34,8 @@ skill analyze the repository and initialize a root `AGENTS.md` directly.
 - [Project learnings](.agents/memory/README.md) enforces the project memory
   write gate and records verified lessons from prior work.
 - [React tech guardrails](docs/react-tech-guardrails/README.md) provides concise,
-  enforceable architecture and per-technology guardrails for the default React
-  stack (plus optional Redux Toolkit and RTK Query).
+  enforceable architecture, security, and per-technology guardrails for the
+  default React stack (plus optional Redux Toolkit and RTK Query).
 
 ## Skill catalog
 
