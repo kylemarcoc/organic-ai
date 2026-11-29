@@ -108,5 +108,5 @@ export const selectMatchingPinnedIds = createSelector(
 
 - Unit test slice reducers, logout reset behavior, memoized selector reference stability (`selectMatchingPinnedIds(state) === selectMatchingPinnedIds(state)`), and per-request store isolation in SSR or concurrent tests.
 - Check Redux DevTools action traces and verify zero serializability or selector-memoization warnings in development.
-- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Skill and sibling references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](rtk-query.md).
 - Maintainer docs: [Redux Toolkit documentation](https://redux-toolkit.js.org/), [Redux Style Guide](https://redux.js.org/style-guide/), [Usage with TypeScript](https://redux-toolkit.js.org/usage/usage-with-typescript), [React-Redux TypeScript hooks](https://react-redux.js.org/using-react-redux/usage-with-typescript).

@@ -29,41 +29,76 @@ Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns 
 
 ## Minimal patterns
 
-### Cohesive section header with single primary CTA, tabular numbers, and wrap-safe layout
+### Responsive toolbar and horizontal-scroll table containment
 
 ```tsx
-export function InvoiceHeader({
-  invoiceCount,
-  onExportCsv,
-  onCreateInvoice,
+type LedgerRow = {
+  id: string;
+  account: string;
+  reference: string;
+  amountFormatted: string;
+};
+
+export function LedgerTableSection({
+  totalCount,
+  query,
+  onQueryChange,
+  onCreateEntry,
+  rows,
 }: {
-  invoiceCount: number;
-  onExportCsv: () => void;
-  onCreateInvoice: () => void;
+  totalCount: number;
+  query: string;
+  onQueryChange: (nextQuery: string) => void;
+  onCreateEntry: () => void;
+  rows: readonly LedgerRow[];
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">Invoices</h1>
-        <p className="text-sm text-slate-600 tabular-nums">{invoiceCount} open records</p>
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-slate-900">Recent entries</h2>
+          <p className="text-sm text-slate-600 tabular-nums">{totalCount} posted items</p>
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <input
+            type="search"
+            aria-label="Filter entries"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Filter account or reference"
+            className="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+          />
+          <button
+            type="button"
+            onClick={onCreateEntry}
+            className="shrink-0 rounded-md bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            New entry
+          </button>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onExportCsv}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-        >
-          Export CSV
-        </button>
-        <button
-          type="button"
-          onClick={onCreateInvoice}
-          className="rounded-md bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-        >
-          New invoice
-        </button>
+
+      <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead className="bg-slate-50 text-slate-700">
+            <tr>
+              <th scope="col" className="px-4 py-2.5 font-medium">Account</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">Reference</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 text-slate-900">
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td className="max-w-xs truncate px-4 py-2.5 font-medium">{row.account}</td>
+                <td className="px-4 py-2.5 text-slate-600 break-all">{row.reference}</td>
+                <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{row.amountFormatted}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </header>
+    </section>
   );
 }
 ```
@@ -134,3 +169,4 @@ export function InvoiceListSection({
 - Inspect rendered routes across narrow (`~390px`) and wide desktop viewports with long realistic content and across loading, empty, and error states ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
 - Verify zero dead controls, at most one primary CTA emphasis per section or form, `tabular-nums` alignment, and no unintended horizontal page overflow.
 - Skill and sibling references: [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md), [Accessibility](accessibility.md), [Performance](performance.md), [Error Handling](error-handling.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React](../react-libraries/react.md).
+- Maintainer and standards docs: [WAI-ARIA Tables Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), [MDN `font-variant-numeric`](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric), [Tailwind Responsive Design](https://tailwindcss.com/docs/responsive-design).

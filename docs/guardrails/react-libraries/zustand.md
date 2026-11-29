@@ -75,5 +75,5 @@ export function LayoutToolbar() {
 
 - Test store state transitions, reset behavior on sign-out, and selector render isolation (verifying unrelated updates do not re-render consumers).
 - In SSR setups, verify concurrent requests with different users do not leak store state across renders.
-- Skill references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Skill and sibling references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#zustand), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [TanStack Query](tanstack-query.md).
 - Maintainer docs: [Zustand documentation](https://zustand.docs.pmnd.rs/), [Prevent rerenders with useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow).

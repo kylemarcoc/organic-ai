@@ -49,7 +49,8 @@ Follow the [tech guardrails](docs/guardrails/README.md) for
 [UI craft defaults](docs/guardrails/foundations/ui-craft.md),
 [testing defaults](docs/guardrails/foundations/testing.md),
 [error-handling defaults](docs/guardrails/foundations/error-handling.md),
-[routing and URL state defaults](docs/guardrails/foundations/routing-and-url-state.md), and
+[routing and URL state defaults](docs/guardrails/foundations/routing-and-url-state.md),
+[release and deployment defaults](docs/guardrails/foundations/release-and-deployment.md), and
 per-technology rules across React, TypeScript, Tailwind CSS, Lucide React,
 Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Redux
 Toolkit and RTK Query).

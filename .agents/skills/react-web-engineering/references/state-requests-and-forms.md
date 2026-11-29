@@ -2,13 +2,13 @@
 
 | Value | Usual owner |
 | --- | --- |
-| State for one component or a closely related subtree | React component state or a reducer |
+| State for one component or a closely related subtree | [React](../../../../docs/guardrails/react-libraries/react.md) component state or a reducer |
 | Filters or navigation state that needs a shareable URL | [Router and URL search params](../../../../docs/guardrails/foundations/routing-and-url-state.md) |
-| Shared client state across independent consumers | Zustand when shared state is warranted (or Redux Toolkit when established) |
-| Remote reads, freshness, and mutation-related cache updates | TanStack Query, RTK Query when Redux is used, or the framework's established server-data mechanism |
-| Unsaved form inputs, validation, and submission state | React Hook Form |
-| Runtime contract validation at untrusted boundaries | Zod when runtime schema validation fits the project |
-| Request execution, cancellation, and HTTP error mapping | Axios when used as the transport |
+| Shared client state across independent consumers | [Zustand](../../../../docs/guardrails/react-libraries/zustand.md) when shared state is warranted (or [Redux Toolkit](../../../../docs/guardrails/react-libraries/redux-toolkit.md) when established) |
+| Remote reads, freshness, and mutation-related cache updates | [TanStack Query](../../../../docs/guardrails/react-libraries/tanstack-query.md), [RTK Query](../../../../docs/guardrails/react-libraries/rtk-query.md) when Redux is used, or the framework's established server-data mechanism |
+| Unsaved form inputs, validation, and submission state | [React Hook Form](../../../../docs/guardrails/react-libraries/react-hook-form.md) |
+| Runtime contract validation at untrusted boundaries | [Zod](../../../../docs/guardrails/framework-agnostic/zod.md) when runtime schema validation fits the project |
+| Request execution, cancellation, and HTTP error mapping | [Axios](../../../../docs/guardrails/framework-agnostic/axios.md) when used as the transport |
 
 Give a value one owner. For example, an edit form can initialize from a query
 result, hold its own draft, then commit via a mutation. Decide how refetched

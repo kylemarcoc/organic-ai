@@ -16,7 +16,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Inspect installed `.d.ts` files for `@deprecated` before adding or copying imports.** Check type definitions and typecheck/lint output whenever adding new symbols, and replace deprecated APIs with the installed major version's supported alternative.
 - **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint, and **never disable** those rules via `eslint-disable` comments or config overrides.
 - **Enforce unused-code checks and narrow caught errors:** enable `noUnusedLocals` / `noUnusedParameters` (or `@typescript-eslint/no-unused-vars`) to keep dead code out, rely on `useUnknownInCatchVariables` (included in `strict: true`), and narrow `catch (error: unknown)` explicitly (e.g., `error instanceof Error`) before reading `.message` or rethrowing with `{ cause: error }`.
-- **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `SubmitEvent`, `ChangeEvent`, `InputEvent`, `SubmitEventHandler`, `ChangeEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `FormEvent`, `FormEventHandler`, `ElementRef`, and `MutableRefObject`.
+- **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` (plus `SubmitEvent` / `SubmitEventHandler` on `@types/react` 19.2+, or `FormEvent<HTMLFormElement>` / `FormEventHandler<HTMLFormElement>` on earlier releases) over deprecated `ElementRef`, `MutableRefObject`, and deprecated form aliases.
 - **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
 
 ### Don't
@@ -30,9 +30,10 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 
 ## Minimal patterns
 
-### Discriminated union state and modern React 19 event/ref types
+### Discriminated union state and React 19.2+ event/ref types
 
 ```tsx
+// `@types/react` 19.2+: use FormEvent<HTMLFormElement> on earlier versions.
 import type { ChangeEvent, ComponentProps, RefObject, SubmitEvent } from 'react';
 
 export type AsyncViewState<T> =
@@ -76,4 +77,5 @@ export type { ButtonProps };
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Skill references: [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Skill and sibling references: [Zod](zod.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Maintainer docs: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), [TSConfig Reference](https://www.typescriptlang.org/tsconfig/).

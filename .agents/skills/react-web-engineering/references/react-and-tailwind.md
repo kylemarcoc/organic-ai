@@ -2,7 +2,7 @@
 
 ## Components and Hooks
 
-- Keep rendering pure and props and state immutable. Call conventional
+- Keep rendering pure and props and state immutable ([React guardrails](../../../../docs/guardrails/react-libraries/react.md)). Call conventional
   Hooks unconditionally at the top level of a component or custom Hook. For
   APIs with special rules such as React's `use`, consult the version-matched
   reference. Keep the Hooks lint rules enabled where configured.
@@ -24,7 +24,7 @@
 
 ## Styling and interaction
 
-- Use the project's Tailwind integration and shared design tokens. Check the
+- Use the project's Tailwind integration and shared design tokens ([Tailwind CSS guardrails](../../../../docs/guardrails/framework-agnostic/tailwind-css.md)). Check the
   installed major and supported browsers before choosing theme or configuration
   syntax. Reuse components for repeated UI behavior or meaningful variants.
 - Keep generated class candidates detectable. Map variants to complete class

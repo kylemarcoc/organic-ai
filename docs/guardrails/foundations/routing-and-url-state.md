@@ -4,7 +4,7 @@
 
 Routing and URL state owns **shareable view state and navigation lifecycle**: treating the URL (path and search params) as the single source of truth for shareable filters, search queries, pagination, sorting, tabs, and selections; typed boundary parsing and canonical serialization of path and search params; intentional `push` vs. `replace` history semantics; preserving unrelated query parameters (`utm_*`, feature flags, return keys); deep-link, hard-reload, Back/Forward, and 404/not-found resilience; and transition lifecycle (`document.title`, scroll restoration, and unsaved-draft guards).
 
-Non-overlapping rules live in sibling docs and skills: [Architecture](architecture.md) owns `src/app/router.tsx` wiring and thin `src/routes/` composition; [Security](security.md) owns `toSafeInternalRedirect`, `http:`/`https:` allowlists, keeping PII/tokens out of URLs, and treating client route guards as UX-only; [Error Handling](error-handling.md) owns route `ErrorBoundary` `resetKeys` and guarded one-time stale-chunk reloads; [Performance](performance.md) owns route code splitting (`React.lazy` + `<Suspense>`) and fetch-waterfall prevention; [Accessibility](accessibility.md) owns landmarks, heading order, keyboard focus, and `aria-current="page"`; [Zod](../framework-agnostic/zod.md) owns runtime schema combinators (`z.stringbool()`, `safeParse`); [TanStack Query](../react-libraries/tanstack-query.md) and [RTK Query](../react-libraries/rtk-query.md) own server caches; [Zustand](../react-libraries/zustand.md) and [Redux Toolkit](../react-libraries/redux-toolkit.md) own non-shareable client state; [React Hook Form](../react-libraries/react-hook-form.md) owns local form drafts; and [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md) plus [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md) govern architectural route planning and deployed deep-link verification.
+Non-overlapping rules live in sibling docs and skills: [Architecture](architecture.md) owns `src/app/router.tsx` wiring and thin `src/routes/` composition; [Release & Deployment](release-and-deployment.md) owns host rewrite rules and `Cache-Control` headers for HTML entrypoints vs. hashed chunks; [Security](security.md) owns `toSafeInternalRedirect`, `http:`/`https:` allowlists, keeping PII/tokens out of URLs, and treating client route guards as UX-only; [Error Handling](error-handling.md) owns route `ErrorBoundary` `resetKeys` and guarded one-time stale-chunk reloads; [Performance](performance.md) owns route code splitting (`React.lazy` + `<Suspense>`) and fetch-waterfall prevention; [Accessibility](accessibility.md) owns landmarks, heading order, keyboard focus, and `aria-current="page"`; [Zod](../framework-agnostic/zod.md) owns runtime schema combinators (`z.stringbool()`, `safeParse`); [TanStack Query](../react-libraries/tanstack-query.md) and [RTK Query](../react-libraries/rtk-query.md) own server caches; [Zustand](../react-libraries/zustand.md) and [Redux Toolkit](../react-libraries/redux-toolkit.md) own non-shareable client state; [React Hook Form](../react-libraries/react-hook-form.md) owns local form drafts; and [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md) plus [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md) govern architectural route planning and deployed deep-link verification.
 
 ## Guardrails
 
@@ -39,7 +39,7 @@ Non-overlapping rules live in sibling docs and skills: [Architecture](architectu
 
 ## Minimal patterns
 
-### Zod v4 search-param parser and canonical serializer
+### Zod search-param parser and canonical serializer (Zod v4; note v3 fallback)
 
 ```ts
 import { z } from 'zod';
@@ -47,6 +47,7 @@ import { z } from 'zod';
 const catalogSearchSchema = z.object({
   q: z.string().max(100).catch(''),
   page: z.string().trim().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1)).catch(1),
+  // Zod v4+: z.stringbool(). On Zod v3, use z.enum(['true', 'false']).transform((v) => v === 'true').catch(false).
   archived: z.stringbool().catch(false),
   sort: z.enum(['updated', 'name']).catch('updated'),
 });
@@ -170,5 +171,5 @@ export function CatalogRoute({ searchString, onNavigateSearch }: CatalogRoutePro
 
 - Unit-test parser and serializer edge cases: `""`, `"false"`, `"0"`, `"-1"`, `"NaN"`, unknown enum values, default-key omission, `page` reset on filter changes, and preservation of unrelated query parameters.
 - Verify deep-link entry on nested routes, hard reload parity, Back/Forward stack behavior (`replace` vs. `push`), 404 rendering on unknown paths, and `aria-current="page"` on active navigation links in browser tests ([Testing](testing.md)).
-- Skill and sibling references: [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md), [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md), [Architecture](architecture.md), [Security](security.md), [Error Handling](error-handling.md), [Performance](performance.md), [Accessibility](accessibility.md), [Zod](../framework-agnostic/zod.md), [Zustand](../react-libraries/zustand.md), [TanStack Query](../react-libraries/tanstack-query.md).
+- Skill and sibling references: [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md), [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md), [Release & Deployment](release-and-deployment.md), [Architecture](architecture.md), [Security](security.md), [Error Handling](error-handling.md), [Performance](performance.md), [Accessibility](accessibility.md), [Zod](../framework-agnostic/zod.md), [Zustand](../react-libraries/zustand.md), [TanStack Query](../react-libraries/tanstack-query.md).
 - Maintainer and standards docs: [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams), [MDN History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API), [WAI-ARIA aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current).
