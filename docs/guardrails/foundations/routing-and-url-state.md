@@ -11,7 +11,7 @@ Non-overlapping rules live in sibling docs and skills: [Architecture](architectu
 ### Do
 
 - **Treat the URL as the single source of truth for shareable state:** read path and search params at the route boundary and derive query keys, child props, and UI state directly from parsed URL values ([State and data ownership](../README.md#state-and-data-ownership)).
-- **Validate and parse route and search params at the boundary:** parse untrusted URL strings through a runtime schema (`safeParse` with explicit fallback defaults) so malformed, missing, or out-of-range params degrade cleanly rather than crashing; see [Zod](../framework-agnostic/zod.md) for safe boolean and numeric combinators.
+- **Validate and parse route and search params at the boundary:** parse untrusted URL strings—including dynamic path params (`/:id`) guarded against `URIError` from malformed `%`-encoding on decode—through a runtime schema (`safeParse` with explicit fallback defaults for search params, or a not-found transition for invalid path params) so malformed, missing, or out-of-range params degrade cleanly rather than crashing; see [Zod](../framework-agnostic/zod.md) for safe boolean and numeric combinators.
 - **Serialize URL updates canonically while preserving unrelated keys:** clone existing `URLSearchParams` before setting or deleting route-owned keys so external params (`utm_*`, experiment flags, callback params) survive, omit empty or default values, and reset dependent params (such as `page`) when filter or sort inputs change.
 - **Choose `replace` vs. `push` history semantics intentionally:** use `replace` for incremental typing/filters, slider scrubs, and automatic canonicalization; use `push` for discrete navigation steps (page changes, tab switches, detail routes).
 - **Use router `<Link>` / `<a href>` controls for route transitions:** preserve native browser behavior (middle-click, open-in-new-tab, URL preview) and active-route state (`aria-current`, see [Accessibility](accessibility.md)).
@@ -35,7 +35,7 @@ Non-overlapping rules live in sibling docs and skills: [Architecture](architectu
 | `push` vs. `replace` | `setSearchParams(next, { replace })` / `navigate(..., { replace })` | `navigate({ search: (prev) => ..., replace })` | `router.push(...)` vs. `router.replace(...)` |
 | Active link / `aria-current` | `<NavLink>` (applies `aria-current="page"`) | `<Link activeProps={{ 'aria-current': 'page' }}>` | `<Link>` with `aria-current={isActive ? 'page' : undefined}` |
 | Unsaved-changes guard | `useBlocker(isDirty)` + `beforeunload` | `useBlocker({ shouldBlockFn })` + `enableBeforeUnload` | `beforeunload` + guarded link/navigation handler |
-| 404 / not-found boundary | Catch-all `path: '*'` route (`errorElement` for thrown 404s) | `notFoundComponent` + `notFound()` | Sibling `not-found.tsx` + `notFound()` |
+| 404 / not-found boundary | Catch-all `path: '*'` route (`errorElement` in Data/Framework mode via `createBrowserRouter` / RR v7 for thrown 404s) | `notFoundComponent` + `notFound()` | Sibling `not-found.tsx` + `notFound()` |
 
 ## Minimal patterns
 
@@ -124,7 +124,7 @@ export function updateCatalogSearch(
 ### Thin route deriving query state, `ErrorBoundary` reset keys, and `document.title`
 
 ```tsx
-import { useEffect } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { CatalogResults } from '@/features/catalog/components/CatalogResults';
 import {
@@ -142,23 +142,38 @@ interface CatalogRouteProps {
 export function CatalogRoute({ searchString, onNavigateSearch }: CatalogRouteProps) {
   const search = parseCatalogSearch(searchString);
   const canonicalKey = serializeCatalogSearch(search);
+  const [draftQuery, setDraftQuery] = useState(search.q);
+  const [syncedQuery, setSyncedQuery] = useState(search.q);
+
+  // Resync draft input on external URL transitions (e.g. Back/Forward or Clear filters) without useEffect loops.
+  if (search.q !== syncedQuery) {
+    setSyncedQuery(search.q);
+    setDraftQuery(search.q);
+  }
 
   useEffect(() => {
     const trimmed = search.q.trim();
     document.title = trimmed ? `Search: ${trimmed} - Product Catalog` : 'Product Catalog';
   }, [search.q]);
 
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    // If debouncing live search instead of form submit, guard `event.nativeEvent.isComposing` for IME input.
+    updateCatalogSearch(searchString, { q: draftQuery }, onNavigateSearch);
+  };
+
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
       <h1 className="text-xl font-semibold">Product Catalog</h1>
-      <input
-        type="search"
-        aria-label="Search catalog"
-        value={search.q}
-        onChange={(event) =>
-          updateCatalogSearch(searchString, { q: event.target.value }, onNavigateSearch)
-        }
-      />
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <input
+          type="search"
+          aria-label="Search catalog"
+          value={draftQuery}
+          onChange={(event) => setDraftQuery(event.target.value)}
+        />
+        <button type="submit">Search</button>
+      </form>
       <ErrorBoundary resetKeys={[canonicalKey]}>
         <CatalogResults search={search} />
       </ErrorBoundary>
@@ -171,5 +186,5 @@ export function CatalogRoute({ searchString, onNavigateSearch }: CatalogRoutePro
 
 - Unit-test parser and serializer edge cases: `""`, `"false"`, `"0"`, `"-1"`, `"NaN"`, unknown enum values, default-key omission, `page` reset on filter changes, and preservation of unrelated query parameters.
 - Verify deep-link entry on nested routes, hard reload parity, Back/Forward stack behavior (`replace` vs. `push`), 404 rendering on unknown paths, and `aria-current="page"` on active navigation links in browser tests ([Testing](testing.md)).
-- Skill and sibling references: [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md), [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md), [Release & Deployment](release-and-deployment.md), [Architecture](architecture.md), [Security](security.md), [Error Handling](error-handling.md), [Performance](performance.md), [Accessibility](accessibility.md), [Zod](../framework-agnostic/zod.md), [Zustand](../react-libraries/zustand.md), [TanStack Query](../react-libraries/tanstack-query.md).
+- Skill and sibling references: [React Web Engineering](../../../.agents/skills/react-web-engineering/SKILL.md), [React Release Verification](../../../.agents/skills/react-web-release-verification/SKILL.md), [Release & Deployment](release-and-deployment.md), [Architecture](architecture.md), [Security](security.md), [Error Handling](error-handling.md), [Performance](performance.md), [Accessibility](accessibility.md), [Zod](../framework-agnostic/zod.md), [Zustand](../react-libraries/zustand.md), [TanStack Query](../react-libraries/tanstack-query.md), [Redux Toolkit](../react-libraries/redux-toolkit.md), [RTK Query](../react-libraries/rtk-query.md).
 - Maintainer and standards docs: [MDN URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams), [MDN History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API), [WAI-ARIA aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current).

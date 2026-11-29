@@ -8,7 +8,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 
 ### Do
 
-- **Enable `strict` mode** (`strict: true`, `noUncheckedIndexedAccess` where adopted) in `tsconfig.json` and run `tsc --noEmit` in every verification pass. Include bundler client types (e.g., `/// <reference types="vite/client" />` in `vite-env.d.ts`) so side-effect CSS/asset imports typecheck cleanly.
+- **Enable `strict` mode and aligned module/transpile settings** (`strict: true`, `isolatedModules: true`, matching `moduleResolution` such as `"bundler"` for Vite/Next apps vs. `"nodenext"` for Node ESM packages, and `noUncheckedIndexedAccess` where adopted) in `tsconfig.json`, and run `tsc --noEmit` in every verification pass. Include bundler client types (e.g., `/// <reference types="vite/client" />` in `vite-env.d.ts`) so side-effect CSS/asset imports typecheck cleanly, and expect `Object.keys` / `Object.entries` to widen keys to `string` (iterate typed `const` tuples or `satisfies` lookup maps instead of unsafe `as` casts).
 - **Enforce `.tsx` vs `.ts` boundaries:** use `.tsx` strictly for files containing JSX (components and JSX tests) and `.ts` for hooks, schemas, API modules, stores, scripts, and non-JSX tests.
 - **Type untrusted boundaries as `unknown`** (including `JSON.parse()` results via `const parsed: unknown = JSON.parse(raw)`) and narrow them via [Zod](zod.md) `safeParse`/`parse` before downstream code consumes them.
 - **Model mutually exclusive states with discriminated unions and exhaustiveness checks** (e.g., `{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: User }` with a `const _exhaustive: never = state` fallback) rather than bags of optional booleans.
@@ -77,5 +77,5 @@ export type { ButtonProps };
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Skill and sibling references: [Zod](zod.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Skill and sibling references: [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
 - Maintainer docs: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), [TSConfig Reference](https://www.typescriptlang.org/tsconfig/).

@@ -8,15 +8,15 @@ Tailwind CSS owns utility-based styling, design token mapping (`@theme`), static
 
 ### Do
 
-- **Check the installed Tailwind major and browser targets first.** For Tailwind v4+, use CSS-first `@import "tailwindcss";` and `@theme` tokens instead of legacy Tailwind v3 `@tailwind base`/`components`/`utilities` directives or `tailwind.config.*` scaffolding; preserve `tailwind.config.*` only when extending an existing unmigrated v3 codebase ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)).
+- **Check the installed Tailwind major and browser targets first.** For Tailwind v4+, use CSS-first `@import "tailwindcss";` and `@theme` tokens instead of legacy Tailwind v3 `@tailwind base`/`components`/`utilities` directives or `tailwind.config.*` scaffolding; preserve `tailwind.config.*` (plus v3 utilities such as `bg-gradient-to-r` and `break-words`) only when extending an existing unmigrated v3 codebase ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)).
 - **Reuse existing tokens and express intentional craft via `@theme`:** follow existing design tokens when extending an app, or define deliberate `@theme` color/type tokens and `motion-reduce:` transitions on greenfield surfaces without blanket bans on gradients, blur, or shadows ([UI Craft](../foundations/ui-craft.md)).
-- **Enforce numeric alignment, overflow utilities, and one dark-mode strategy:** apply `tabular-nums` to aligned metrics and numeric columns, wrap toolbars cleanly (`flex-wrap`, `min-w-0`), pair `min-w-0` with `truncate`/`wrap-break-word` (plus `overflow-x-auto` on wide tables) for narrow mobile widths (`~390px`), and declare one explicit dark-mode strategy (`prefers-color-scheme` vs `@custom-variant dark`) rather than mixing both ([UI Craft](../foundations/ui-craft.md)).
+- **Enforce numeric alignment, overflow utilities, and one dark-mode strategy:** apply `tabular-nums` to aligned metrics and numeric columns, wrap toolbars cleanly (`flex-wrap`, `min-w-0`), pair `min-w-0` with `truncate` / v4 `wrap-break-word` (v3: `break-words`) plus `overflow-x-auto` on wide tables for narrow mobile widths (`~390px`), and declare one explicit dark-mode strategy (`prefers-color-scheme` vs. v4 `@custom-variant dark` / v3 `darkMode: 'class'`) rather than mixing both ([UI Craft](../foundations/ui-craft.md)).
 - **Keep every generated class name statically detectable.** Map finite variants (`tone`, `size`, `status`) to complete literal class strings in a lookup object.
 - **Use CSS custom properties or inline `style` for truly dynamic runtime values** (such as computed widths, percentages, or coordinates) when finite tokens do not fit.
-- **Register shared workspace source paths** (`@source` in v4 or `content` globs in v3) whenever UI packages outside the app directory contain Tailwind classes.
-- **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features.
+- **Register shared workspace source paths in monorepos:** in Tailwind v4+, paths in `@source "../packages/ui/src";` resolve relative to the CSS file declaring them and explicitly pull in paths otherwise skipped by `.gitignore` (such as built package outputs); in Tailwind v3, list package globs in `content`.
+- **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features, and use `tailwind-merge` (e.g., a `cn` helper) when reusable primitives accept caller `className` overrides so utility conflicts resolve deterministically.
 - **Give media and loading skeletons explicit dimensions or `aspect-*` utilities** (`aspect-video`, `aspect-square`, fixed `h-*`/`w-*`) so late-loading content does not trigger layout shift (`CLS <= 0.1`).
-- **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions.
+- **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions (note: Tailwind v4 sets `--tw-outline-style: solid` for `focus-visible:outline-2`, whereas Tailwind v3 requires pairing `focus-visible:outline` with `focus-visible:outline-2`).
 - **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
 
 ### Don't
@@ -59,6 +59,7 @@ export function ProgressBanner({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{message}</p>
         {onDismiss && (
+          /* On Tailwind v3, also add focus-visible:outline so outline-style is not none */
           <button
             type="button"
             onClick={onDismiss}
@@ -105,6 +106,7 @@ export function InvoiceHeader({
         <p className="text-sm text-slate-600 tabular-nums">{invoiceCount} open records</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
         <button
           type="button"
           onClick={onExportCsv}
@@ -112,6 +114,7 @@ export function InvoiceHeader({
         >
           Export CSV
         </button>
+        {/* `bg-linear-to-r` requires Tailwind v4+ (use `bg-gradient-to-r` + `focus-visible:outline` on v3) */}
         <button
           type="button"
           onClick={onCreateInvoice}

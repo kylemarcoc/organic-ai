@@ -9,11 +9,11 @@ Lucide React owns **UI iconography** in React apps (action icons, navigation gly
 ### Do
 
 - **Use static named imports** (`import { Search, X } from 'lucide-react'`) so ESM bundlers tree-shake unused icons out of production bundles (or direct subpath imports if a specific bundler configuration requires it).
-- **Prefer a finite typed `Record<Key, LucideIcon>` lookup map for data-driven icons** (type-safe, tree-shakable, zero hydration flash); reserve `DynamicIcon` from `lucide-react/dynamic` strictly for genuinely unbounded runtime icon names (such as CMS or database-driven catalogs) while accounting for bundle and SSR loading tradeoffs.
+- **Prefer a finite typed `Record<Key, LucideIcon>` lookup map for data-driven icons** (type-safe, tree-shakable, zero hydration flash); reserve `DynamicIcon` from `lucide-react/dynamic` (`lucide-react >= 0.471.0`) strictly for genuinely unbounded runtime icon names (such as CMS or database-driven catalogs) while accounting for bundle and SSR loading tradeoffs.
 - **Type icon props and wrappers with `LucideIcon` and `LucideProps`** from `lucide-react` rather than loose component types (`React.ComponentType<any>`).
 - **Keep icon styling consistent with `currentColor`, Tailwind `size-* shrink-0`, and shared defaults:** inherit color from surrounding text (`currentColor`), size consistently via Tailwind `size-*` + `shrink-0` in flex layouts (or a consistent `size` prop without mixing conflicting `size` and `w-*`/`h-*` utilities), and use `LucideProvider` (available in `lucide-react` v1+) when setting app- or subtree-wide defaults (`strokeWidth`, `size`, `color`) rather than repeating props at every call site.
 - **Pair icons with semantic controls and accessible names:** wrap clickable icons in `<button type="button">` or `<a href>`, give icon-only controls an `aria-label` (or `sr-only` label), keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit when supporting older versions or custom SVGs), and never rely on an icon or color alone to convey critical status or errors ([Accessibility](../foundations/accessibility.md)).
-- **Avoid deprecated Lucide APIs and icon aliases:** check installed `.d.ts` definitions and `@typescript-eslint/no-deprecated` to avoid deprecated icon aliases or removed v0.x props (such as `absoluteStrokeWidth`, replaced by `nonScalingStroke` in v1+).
+- **Avoid deprecated or removed Lucide APIs across versions:** inspect installed `.d.ts` definitions and `@typescript-eslint/no-deprecated` before importing aliases, and match stroke scaling to your installed major (`nonScalingStroke` on `v1.0+` vs. `absoluteStrokeWidth` on pinned `v0.x` releases where `nonScalingStroke` does not yet exist).
 
 ### Don't
 
@@ -38,6 +38,7 @@ export function ToolbarActions({
 }) {
   return (
     <div className="flex items-center gap-2">
+      {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
       <button
         type="button"
         onClick={onCreate}
@@ -46,6 +47,7 @@ export function ToolbarActions({
         <Plus className="size-4 shrink-0" aria-hidden="true" />
         <span>New item</span>
       </button>
+      {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
       <button
         type="button"
         aria-label="Close panel"

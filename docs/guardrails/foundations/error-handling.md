@@ -12,15 +12,16 @@ Non-overlapping rules live in sibling docs and skills: [Maintain quality](../../
 
 - **Scope Error Boundaries to routes and features with `resetKeys` and recovery UI:** React still requires a class `Component` for `getDerivedStateFromError`/`componentDidCatch`, so isolate the wrapper once in `shared/ui/ErrorBoundary.tsx` (or use `react-error-boundary` if preferred), compare `resetKeys` element-wise with `Object.is` in `componentDidUpdate`, and pass an `onError` reporting hook.
 - **Handle event-handler and async callback errors explicitly:** wrap async handlers in `try/catch` (or `.catch`) and route failures into visible error state, because Error Boundaries only catch render, lifecycle, and constructor errors.
+- **Wire React 19 root and global error hooks in `app/`:** configure `createRoot` `onCaughtError`, `onUncaughtError`, and `onRecoverableError` callbacks alongside `window` `'error'` and `'unhandledrejection'` listeners (skipping intentional cancellations) so unexpected failures outside local boundaries still reach sanitized telemetry and recovery paths.
 - **Distinguish explicit cancellations from real failures:** check for `AbortError` (`DOMException` / `Error`) or `axios.isCancel` (`ERR_CANCELED`) so only intentional aborts exit quietly without surfacing an error or logging a defect.
 - **Normalize caught `unknown` errors at boundaries:** map failures into a typed `AppError` (or transport error such as `HttpClientError`) carrying a stable `code` and storing the sanitized user-facing string in `message`, while preserving raw details via `{ cause }` for internal diagnostics and telemetry.
 - **Render explicit, distinguishable async states:** separate pending, empty, error, and retry states, keep visible stale data during background refresh failures, and preserve unsaved form edits when a save fails.
-- **Guard post-deploy stale-chunk recovery:** gate automatic reloads behind a one-time `sessionStorage` flag inside `try/catch`, falling back to a manual reload prompt if recovery already ran or storage is blocked.
+- **Guard post-deploy stale-chunk recovery:** verify the failure is actually a chunk/dynamic-import load error (`ChunkLoadError`, `vite:preloadError`, or dynamic-import fetch failure), gate automatic reloads behind a one-time `sessionStorage` flag inside `try/catch`, and fall back to a manual reload prompt if recovery already ran or storage is blocked.
 - **Emit structured, sanitized boundary diagnostics:** include route or feature context, normalized error code, and build/release identifier when configured—never tokens, cookies, or PII.
 
 ### Don't
 
-- **Never leave empty `catch {}` blocks or silent fallback masking** (such as `catch { return [] }`, `?? []`, or mock defaults) that disguise API, storage, or Zod parse failures as empty data.
+- **Never leave empty `catch {}` blocks or silent fallback masking** (such as `catch { return [] }`, `?? []`, or mock defaults) that disguise authoritative/server data or API parse failures as empty data; explicit safe fallbacks to defaults belong only on untrusted URL search params ([Routing & URL State](routing-and-url-state.md)) or invalid/corrupt local browser storage ([Zod](../framework-agnostic/zod.md)).
 - **Never rely solely on a single sticky root-only Error Boundary** without route or feature isolation and a reset or retry path.
 - **Never ignore unhandled promise rejections** in event handlers, effects, or awaited async callbacks.
 - **Never expose unnormalized raw `error.message`, stack traces, internal URLs/hostnames, tokens, or PII** in UI alerts or public telemetry.
@@ -149,10 +150,45 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 ### Guarded one-time stale-chunk recovery
 
 ```ts
-export function reloadOnceOnChunkError(
-  storageKey = 'app:chunk-reload-attempted',
-): boolean {
+const DEFAULT_CHUNK_RELOAD_KEY = 'app:chunk-reload-attempted';
+
+export function isChunkLoadError(error: unknown): boolean {
+  if (typeof Event !== 'undefined' && error instanceof Event && error.type === 'vite:preloadError') {
+    return true;
+  }
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  if (error.name === 'ChunkLoadError') {
+    return true;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('failed to fetch dynamically imported module') ||
+    message.includes('importing a module script failed') ||
+    message.includes('loading chunk') ||
+    message.includes('loading css chunk')
+  );
+}
+
+export function clearChunkReloadGuard(storageKey = DEFAULT_CHUNK_RELOAD_KEY): void {
   try {
+    window.sessionStorage.removeItem(storageKey);
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+}
+
+export function reloadOnceOnChunkError(
+  error: unknown,
+  storageKey = DEFAULT_CHUNK_RELOAD_KEY,
+): boolean {
+  if (!isChunkLoadError(error)) {
+    return false;
+  }
+  try {
+    // Key by release ID (e.g. `app:chunk-reload:${RELEASE_ID}`) or call clearChunkReloadGuard() on healthy boot
+    // so long-lived tabs can recover across subsequent deploys.
     if (window.sessionStorage.getItem(storageKey) === '1') {
       return false;
     }
@@ -169,5 +205,5 @@ export function reloadOnceOnChunkError(
 ## Verification and references
 
 - Exercise error and recovery paths in component/integration tests (Vitest + Testing Library + MSW) and critical journeys (Playwright), confirm `role="alert"` and preserved user state on failure, and verify stale-chunk fallback in a production preview.
-- Skill and sibling references: [React Production Debugging](../../../.agents/skills/react-web-production-debugging/SKILL.md), [Release & Deployment](release-and-deployment.md), [Maintain quality](../../../RULES.md#maintain-quality), [Security](security.md), [Accessibility](accessibility.md), [Testing](testing.md), [React](../react-libraries/react.md), [Axios](../framework-agnostic/axios.md), [TypeScript](../framework-agnostic/typescript.md).
+- Skill and sibling references: [React Production Debugging](../../../.agents/skills/react-web-production-debugging/SKILL.md), [Release & Deployment](release-and-deployment.md), [Maintain quality](../../../RULES.md#maintain-quality), [Security](security.md), [Accessibility](accessibility.md), [Routing & URL State](routing-and-url-state.md), [Testing](testing.md), [React](../react-libraries/react.md), [TanStack Query](../react-libraries/tanstack-query.md), [RTK Query](../react-libraries/rtk-query.md), [React Hook Form](../react-libraries/react-hook-form.md), [Axios](../framework-agnostic/axios.md), [Zod](../framework-agnostic/zod.md), [TypeScript](../framework-agnostic/typescript.md).
 - Maintainer docs: [React Error Boundaries](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary), [MDN Error cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause), [MDN AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal).

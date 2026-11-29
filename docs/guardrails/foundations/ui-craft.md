@@ -68,6 +68,7 @@ export function LedgerTableSection({
             placeholder="Filter account or reference"
             className="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
           />
+          {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
           <button
             type="button"
             onClick={onCreateEntry}
@@ -111,13 +112,17 @@ type InvoiceItem = { id: string; customer: string; totalFormatted: string };
 export function InvoiceListSection({
   status,
   items,
+  hasActiveFilters = false,
   onRetry,
   onCreate,
+  onClearFilters,
 }: {
   status: 'loading' | 'error' | 'ready';
   items: readonly InvoiceItem[];
+  hasActiveFilters?: boolean;
   onRetry: () => void;
   onCreate: () => void;
+  onClearFilters?: () => void;
 }) {
   if (status === 'loading') {
     return (
@@ -135,6 +140,20 @@ export function InvoiceListSection({
         <button type="button" onClick={onRetry} className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-900">
           Retry
         </button>
+      </div>
+    );
+  }
+
+  if (items.length === 0 && hasActiveFilters) {
+    return (
+      <div className="rounded-md border border-dashed border-slate-300 p-6 text-center">
+        <p className="text-sm font-medium text-slate-900">No matching invoices</p>
+        <p className="mt-1 text-sm text-slate-600">Try adjusting or clearing your active filters.</p>
+        {onClearFilters && (
+          <button type="button" onClick={onClearFilters} className="mt-4 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-900">
+            Clear filters
+          </button>
+        )}
       </div>
     );
   }
@@ -168,5 +187,5 @@ export function InvoiceListSection({
 
 - Inspect rendered routes across narrow (`~390px`) and wide desktop viewports with long realistic content and across loading, empty, and error states ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
 - Verify zero dead controls, at most one primary CTA emphasis per section or form, `tabular-nums` alignment, and no unintended horizontal page overflow.
-- Skill and sibling references: [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md), [Accessibility](accessibility.md), [Performance](performance.md), [Error Handling](error-handling.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React](../react-libraries/react.md).
+- Skill and sibling references: [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md), [Accessibility](accessibility.md), [Routing & URL State](routing-and-url-state.md), [Performance](performance.md), [Error Handling](error-handling.md), [Testing](testing.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React](../react-libraries/react.md).
 - Maintainer and standards docs: [WAI-ARIA Tables Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), [MDN `font-variant-numeric`](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric), [Tailwind Responsive Design](https://tailwindcss.com/docs/responsive-design).

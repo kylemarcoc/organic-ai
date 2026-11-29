@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Axios owns **HTTP transport execution, shared client defaults (base URL, timeout, headers/CSRF), request cancellation (`AbortSignal`), and HTTP-to-domain error normalization**. Caching, retries, and stale-while-revalidate belong to [TanStack Query](../react-libraries/tanstack-query.md); payload schema parsing belongs to [Zod](zod.md).
+Axios owns **HTTP transport execution, shared client defaults (base URL, timeout, headers/CSRF), request cancellation (`AbortSignal`), and HTTP-to-domain error normalization**. Caching, retries, and stale-while-revalidate belong to [TanStack Query](../react-libraries/tanstack-query.md) (or optional [RTK Query](../react-libraries/rtk-query.md)); payload schema parsing belongs to [Zod](zod.md).
 
 ## Guardrails
 
@@ -11,10 +11,10 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 - **Use one configured `axios.create(...)` client** at the API/infrastructure boundary (with explicit `timeout`, `baseURL`, and shared interceptors) rather than ad-hoc `axios.get()` calls inside components.
 - **Accept and forward `signal?: AbortSignal`** on API functions so TanStack Query or route unmounts can cancel in-flight requests cleanly.
 - **Handle cancellation explicitly** via `axios.isCancel(error)` so cancelled reads do not trigger false error banners or telemetry noise.
-- **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (preserving HTTP status, machine code, and `{ cause }`; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` per [Error Handling](../foundations/error-handling.md)).
-- **Keep retry ownership in one place.** If TanStack Query owns retries, do not add a blind Axios retry interceptor underneath; verify idempotency before retrying non-GET requests. When implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, guard retried requests against infinite loops, and trigger sign-out/cache clear if refresh fails.
+- **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (`HttpClientError extends AppError`, preserving HTTP status, `AppErrorCode`, and `{ cause }`; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` per [Error Handling](../foundations/error-handling.md)).
+- **Keep retry ownership in one place.** If TanStack Query owns retries, do not add a blind Axios retry interceptor underneath; verify idempotency before retrying non-GET requests. When implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, guard retried requests against infinite loops (skip the `/refresh` endpoint itself and mark retried configs with a guard flag such as `_retry = true`), and trigger sign-out/cache clear if refresh fails.
 - **Validate untrusted API payloads with [Zod](zod.md)** before returning data to UI or query caches.
-- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
+- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([Security](../foundations/security.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 
 ### Don't
 
@@ -30,31 +30,40 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 
 ```ts
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
+import { AppError, type AppErrorCode } from '../errors/appError';
 import { parseProfileResponse, type Profile, type ProfileFormValues } from '../schemas/profileSchema';
 
-export class HttpClientError extends Error {
+export class HttpClientError extends AppError {
   readonly status: number | undefined;
-  readonly code: string;
 
-  constructor(message: string, status?: number, code = 'HTTP_ERROR', options?: ErrorOptions) {
-    super(message, options);
+  constructor(code: AppErrorCode, message: string, status?: number, options?: ErrorOptions) {
+    super(code, message, options);
     this.name = 'HttpClientError';
     this.status = status;
-    this.code = code;
   }
 }
 
+function toAppErrorCode(status?: number): AppErrorCode {
+  if (status === undefined) return 'NETWORK';
+  if (status === 401) return 'UNAUTHORIZED';
+  if (status === 403) return 'FORBIDDEN';
+  if (status === 404) return 'NOT_FOUND';
+  if (status === 400 || status === 422) return 'VALIDATION';
+  return 'UNKNOWN';
+}
+
+// Omit a global Content-Type header so Axios sets application/json for objects
+// while preserving browser-generated multipart boundaries for FormData uploads.
 export const httpClient = axios.create({
   baseURL: '/api',
   timeout: 10_000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 export function normalizeHttpError(error: unknown): never {
   if (axios.isCancel(error) || (error instanceof Error && error.name === 'AbortError')) {
     throw error;
   }
-  if (error instanceof HttpClientError) {
+  if (error instanceof AppError) {
     throw error;
   }
   if (error instanceof AxiosError) {
@@ -70,9 +79,9 @@ export function normalizeHttpError(error: unknown): never {
       raw.message.trim().length > 0
         ? raw.message
         : 'Request failed. Please try again.';
-    throw new HttpClientError(message, status, error.code ?? 'HTTP_ERROR', { cause: error });
+    throw new HttpClientError(toAppErrorCode(status), message, status, { cause: error });
   }
-  throw new HttpClientError('Request failed. Please try again.', undefined, 'UNEXPECTED_ERROR', {
+  throw new HttpClientError('UNKNOWN', 'Request failed. Please try again.', undefined, {
     cause: error,
   });
 }
@@ -81,29 +90,33 @@ export async function fetchProfile(
   userId: string,
   config?: Pick<AxiosRequestConfig, 'signal'>,
 ): Promise<Profile> {
+  let responseData: unknown;
   try {
     const response = await httpClient.get<unknown>(`/users/${encodeURIComponent(userId)}`, {
       signal: config?.signal,
     });
-    return parseProfileResponse(response.data);
+    responseData = response.data;
   } catch (error) {
     return normalizeHttpError(error);
   }
+  return parseProfileResponse(responseData);
 }
 
 export async function updateProfile(
   userId: string,
   input: ProfileFormValues,
 ): Promise<Profile> {
+  let responseData: unknown;
   try {
     const response = await httpClient.patch<unknown>(
       `/users/${encodeURIComponent(userId)}`,
       input,
     );
-    return parseProfileResponse(response.data);
+    responseData = response.data;
   } catch (error) {
     return normalizeHttpError(error);
   }
+  return parseProfileResponse(responseData);
 }
 ```
 
@@ -111,5 +124,5 @@ export async function updateProfile(
 
 - Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
 - Verify cancelled requests during fast filter/route changes do not flash UI errors.
-- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [Security](../foundations/security.md), [Zod](zod.md), [TanStack Query](../react-libraries/tanstack-query.md), [RTK Query](../react-libraries/rtk-query.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
 - Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).
