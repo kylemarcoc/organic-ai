@@ -10,7 +10,7 @@ Non-overlapping rules live in sibling docs and skills: [Routing & URL State](rou
 
 ### Do
 
-- **Separate `Cache-Control` policies between entrypoints and content-hashed bundles:** serve `index.html`, SSR HTML documents, and service worker scripts (`sw.js`) with `Cache-Control: no-cache` (revalidating with the origin on each navigation), while serving content-hashed JS, CSS, font, and image assets with `public, max-age=31536000, immutable`.
+- **Separate `Cache-Control` policies between entrypoints and content-hashed bundles:** serve `index.html`, public/unauthenticated SSR HTML documents, and service worker scripts (`sw.js`) with `Cache-Control: no-cache` (revalidating with the origin on each navigation; serve user-specific/authenticated SSR HTML with `Cache-Control: private, no-store` per [Security](security.md#guardrails)), while serving content-hashed JS, CSS, font, and image assets with `public, max-age=31536000, immutable`.
 - **Enforce strict SPA and SSR rewrite boundaries:** configure static hosts and proxies to rewrite unknown navigation routes to the app shell only for HTML page requests—return genuine `404` responses (never `200 text/html`) for missing `.js`, `.css`, `.map`, media, or `/api/*` paths, and keep router `base` paths aligned with the host path.
 - **Separate public build-time env from runtime/server configuration:** validate public build inputs (`VITE_*`, `NEXT_PUBLIC_*`) with [Zod](../framework-agnostic/zod.md) at startup, keep private credentials server-only ([Security](security.md)), and load mutable per-environment settings at runtime (or build per target) when one artifact promotes across environments.
 - **Stamp every deployed artifact with a traceable release identifier:** embed the commit SHA or release version at build time (`VITE_APP_RELEASE` / meta tag / response header) so live checks, telemetry, and error logs identify the serving revision unambiguously.
@@ -21,7 +21,7 @@ Non-overlapping rules live in sibling docs and skills: [Routing & URL State](rou
 
 - **Never serve `index.html`, SSR entry responses, or `sw.js` with `immutable` or long `max-age` caching**, which traps returning sessions on stale asset manifests after a deploy.
 - **Never rewrite all paths (`/* -> /index.html`) indiscriminately**, because returning `200 text/html` for missing `/assets/*.js` or `/api/*` requests breaks ES module loading and masks backend failures.
-- **Never bake secrets into `VITE_*` / `NEXT_PUBLIC_*` variables**, and never promote a single build with hardcoded staging/production endpoints across stages.
+- **Never expose secrets in public build env vars** ([Security](security.md#guardrails)), and never promote a single build with hardcoded staging/production endpoints across stages.
 - **Never expose unauthenticated `.map` files alongside confidential source code** or upload source maps without matching release tags.
 - **Never trigger unconditional mid-session page reloads** via blind `skipWaiting()` + `clients.claim()` + `window.location.reload()`, which discards unsaved user work.
 - **Never purge previous-release hashed chunks immediately on rollout** while active sessions still reference the prior entry document.
@@ -32,7 +32,7 @@ Non-overlapping rules live in sibling docs and skills: [Routing & URL State](rou
 
 | Request / resource | `Cache-Control` header | Missing-path / rewrite behavior |
 | --- | --- | --- |
-| Entry document (`index.html`, SSR HTML) | `no-cache` | Serve fresh document; resolve app routes here |
+| Entry document (`index.html`, public SSR HTML) | `no-cache` (`private, no-store` for user-specific SSR HTML per [Security](security.md#guardrails)) | Serve fresh document; resolve app routes here |
 | Service worker (`sw.js`) | `no-cache` (never `immutable`) | Exact file or `404`; never rewrite to HTML |
 | Hashed assets (`/assets/*-[hash].js`, `.css`) | `public, max-age=31536000, immutable` | Return `404` when absent—never `200 text/html` |
 | Missing static or map paths (`*.js`, `*.css`, `*.map`) | No cache (or short error cache) | Genuine `404`; keep `.map` private by default |

@@ -3,18 +3,19 @@
 Assign each value one clear owner per
 [State and data ownership](../../../../docs/guardrails/README.md#state-and-data-ownership).
 For example, an edit form can initialize from a query result, hold its own
-draft, then commit via a mutation. Decide how refetched defaults interact with
-dirty fields before adding a reset. Update the query cache or invalidate the
-affected keys after success.
+draft, then commit via a mutation—handling refetched defaults vs. dirty edits per
+[React Hook Form guardrails](../../../../docs/guardrails/react-libraries/react-hook-form.md#do).
 
 ## Integrate an API-backed screen
 
 1. Check the endpoint contract against the schema, generated client, or server
    handler. Confirm request shapes, successful responses, and errors the UI can
    act on. Reuse the app's request client and error mapping.
-2. Identify which screens read the data before wiring a mutation. Use the
-   established query keys to update data the response supplies or invalidate
-   affected queries, including lists or summaries that depend on the change.
+2. Identify which screens read the data before wiring a mutation, then update
+   or invalidate affected queries via established query keys or cache tags per
+   [TanStack Query guardrails](../../../../docs/guardrails/react-libraries/tanstack-query.md#do)
+   (or [RTK Query](../../../../docs/guardrails/react-libraries/rtk-query.md#do)
+   when Redux is used).
 3. Verify initial loading, empty results, and recovery from a failed read.
    Where the app keeps data visible during a background refresh, check that a
    failed refresh preserves that data and surfaces the failure as intended.

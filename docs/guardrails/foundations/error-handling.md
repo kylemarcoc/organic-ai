@@ -15,16 +15,16 @@ Non-overlapping rules live in sibling docs and skills: [Maintain quality](../../
 - **Wire React 19 root and global error hooks in `app/`:** configure `createRoot` `onCaughtError`, `onUncaughtError`, and `onRecoverableError` callbacks alongside `window` `'error'` and `'unhandledrejection'` listeners (skipping intentional cancellations) so unexpected failures outside local boundaries still reach sanitized telemetry and recovery paths.
 - **Distinguish explicit cancellations from real failures:** check for `AbortError` (`DOMException` / `Error`) or `axios.isCancel` (`ERR_CANCELED`) so only intentional aborts exit quietly without surfacing an error or logging a defect.
 - **Normalize caught `unknown` errors at boundaries:** map failures into a typed `AppError` (or transport error such as `HttpClientError`) carrying a stable `code` and storing the sanitized user-facing string in `message`, while preserving raw details via `{ cause }` for internal diagnostics and telemetry.
-- **Render explicit, distinguishable async states:** separate pending, empty, error, and retry states, keep visible stale data during background refresh failures, and preserve unsaved form edits when a save fails.
+- **Render explicit, distinguishable failure and recovery states:** follow [UI Craft](ui-craft.md#do) for general loading and empty UI anatomy while keeping error and retry states distinct, preserving visible stale data during background refresh failures, and keeping unsaved form edits intact when a save fails.
 - **Guard post-deploy stale-chunk recovery:** verify the failure is actually a chunk/dynamic-import load error (`ChunkLoadError`, `vite:preloadError`, or dynamic-import fetch failure), gate automatic reloads behind a one-time `sessionStorage` flag inside `try/catch`, and fall back to a manual reload prompt if recovery already ran or storage is blocked.
-- **Emit structured, sanitized boundary diagnostics:** include route or feature context, normalized error code, and build/release identifier when configured—never tokens, cookies, or PII.
+- **Emit structured, sanitized boundary diagnostics:** include route or feature context, normalized error code, and build/release identifier when configured.
 
 ### Don't
 
 - **Never leave empty `catch {}` blocks or silent fallback masking** (such as `catch { return [] }`, `?? []`, or mock defaults) that disguise authoritative/server data or API parse failures as empty data; explicit safe fallbacks to defaults belong only on untrusted URL search params ([Routing & URL State](routing-and-url-state.md)) or invalid/corrupt local browser storage ([Zod](../framework-agnostic/zod.md)).
 - **Never rely solely on a single sticky root-only Error Boundary** without route or feature isolation and a reset or retry path.
 - **Never ignore unhandled promise rejections** in event handlers, effects, or awaited async callbacks.
-- **Never expose unnormalized raw `error.message`, stack traces, internal URLs/hostnames, tokens, or PII** in UI alerts or public telemetry.
+- **Never expose unnormalized raw `error.message`, stack traces, internal URLs/hostnames, tokens, cookies, or PII** in UI alerts or public telemetry.
 - **Never call `window.location.reload()` unconditionally** on dynamic-import or chunk-load errors.
 - **Never stack conflicting retry loops** across transport and query layers, especially on non-idempotent mutations.
 

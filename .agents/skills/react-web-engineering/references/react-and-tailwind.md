@@ -4,7 +4,7 @@
 
 Follow [React guardrails](../../../../docs/guardrails/react-libraries/react.md)
 for pure rendering, Hook rules, render-time derivations, effect synchronization,
-cleanup, list keys, and compiler-aware memoization.
+cleanup, list keys, and ref cleanup.
 
 [Rules of React](https://react.dev/reference/rules),
 [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks),

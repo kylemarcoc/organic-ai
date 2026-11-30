@@ -77,7 +77,7 @@ src/
 | The initial response needs request-specific HTML or server-only data | Evaluate server rendering for those routes. Verify the deployment runtime, auth and cache isolation, and the cost of server work and hydration. |
 | Authenticated, interaction-heavy UI with an existing API and static hosting | Evaluate client rendering. Verify direct navigation and refresh, initial loading, and request waterfalls. |
 | A small app or a single workflow | Colocate route UI, logic, and tests in the project's existing layout. Extract shared modules when consumers demonstrate a common need. |
-| Multiple independently changing workflows | Group code by route or business capability. Keep feature internals local and expose a small entry point when another feature needs them. |
+| Multiple independently changing workflows | Group code by route or business capability. Keep feature internals local, coordinate sibling features upward in `routes/` (or via a minimal read-only contract / FSD `entities/` when 3+ features share a read model), and expose only route-facing entry points per [React architecture guardrails](../../../../docs/guardrails/foundations/architecture.md#do). |
 | Multiple teams need consistent import rules across features and shared business entities | Evaluate Feature-Sliced Design when explicit layers and slice boundaries address that coordination need. |
 | Complex business rules must run independently of React or a particular API | Evaluate ports and adapters within the affected feature so the domain can be tested and reused independently. |
 | One app can release its workflows together | Start with one deployable app. |

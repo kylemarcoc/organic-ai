@@ -10,7 +10,7 @@ Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns 
 
 ### Do
 
-- **Match existing systems first; welcome intentional craft on greenfield screens:** reuse existing design tokens, typography, and component primitives when extending an app; on greenfield or brand screens, establish a deliberate palette, typographic scale, clear focal point, and purposeful motion (`prefers-reduced-motion`). Do **not** impose blanket bans on gradients, subtle blur, shadows, or brand color when they reinforce hierarchy and legibility.
+- **Match existing systems first; welcome intentional craft on greenfield screens:** reuse existing design tokens, typography, and component primitives when extending an app; on greenfield or brand screens, establish a deliberate palette, typographic scale, clear focal point, and purposeful motion (`prefers-reduced-motion`).
 - **Establish clear visual hierarchy and readable typography:** use a restrained scale with clear primary/secondary/muted contrast, constrain long-form prose to a comfortable reading measure (`~45–75ch`), align labels and values consistently, and apply `tabular-nums` (`font-variant-numeric: tabular-nums`) to dynamic counters, prices, and numeric table columns.
 - **Use consistent, parent-owned spacing rhythm and flat surface layering:** let parent layout containers own inter-item spacing (such as CSS `gap`) rather than baking outer margins onto reusable components; space elements on a consistent scale so related items group closer than separate sections, and prefer whitespace, subtle borders, or dividers over nested card-in-card wrappers.
 - **Design layouts to survive real content and narrow viewports:** handle long names, emails, and IDs cleanly (wrapping, intentional truncation, and flex/grid shrink bounds), wrap toolbars cleanly across narrow mobile widths (`~390px`), contain wide tables and scrollable panes cleanly without shrinking fixed-size controls, and prevent clipped or overlapping elements.
@@ -20,12 +20,12 @@ Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns 
 
 ### Don't
 
-- **Never ship structural or decorative AI-slop:** omit unrequested KPI summary strips, fake sparklines/charts, redundant metric cards, card-in-card nesting clutter, or decorative placeholder widgets on functional screens.
+- **Never ship structural or decorative AI-slop:** omit unrequested KPI summary strips, fake sparklines/charts, redundant metric cards, card-in-card nesting clutter, unrequested decorative motion, or decorative placeholder widgets on functional screens.
 - **Never ship dead or deceptive controls:** forbid no-op buttons (`onClick={() => {}}`), dead links (`href="#"`), non-working filter/search inputs, or fake status badges detached from real state.
 - **Never ship placeholder copy or marketing hype:** forbid `Lorem ipsum`, `John Doe`, `Acme Corp`, generic hype (`"Supercharge your workflow"`, `"Seamless"`, `"Unlock the power of"`), or gratuitous UI emojis unless domain-requested.
 - **Never compete with multiple primary CTAs in the same section or form** or style destructive actions identically to safe primary actions.
 - **Never rely on fixed widths or unbreakable strings** that trigger unintended horizontal page overflow on narrow viewports.
-- **Never impose blanket aesthetic bans** that strip intentional brand craft, contrast, or focal polish when it aids clarity.
+- **Never impose blanket aesthetic bans** on gradients, subtle blur, shadows, or brand color when they reinforce hierarchy, legibility, contrast, or intentional focal polish.
 
 ## Minimal patterns
 

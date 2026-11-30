@@ -129,8 +129,7 @@ editing.
     `docs/guardrails/` (`foundations/`, `react-libraries/`,
     `framework-agnostic/`), pruning unused stack rows such as Redux/RTK Query
     vs Zustand/TanStack Query, or Axios when unused, from
-    `docs/guardrails/README.md` and adapting cross-links in retained guardrail
-    and skill files.
+    `docs/guardrails/README.md`.
 - Rewrite relative links across adapted `AGENTS.md`, `RULES.md`,
   `.agents/memory/README.md`, copied skills, and `docs/guardrails/**/*.md`
   when target paths differ (such as `RULES.md` merged into `AGENTS.md` or custom

@@ -112,8 +112,8 @@ both `.agents/memory/` and any coding-agent local or auto-memory:
 1. Before choosing an approach, consult `.agents/memory/README.md` (and any
    relevant local agent memory) per
    [Read and trust rules](.agents/memory/README.md#read-and-trust-rules).
-2. When live evidence conflicts or `Reassess when` fires, follow current
-   evidence and update or retire the stale entry in the same task.
+2. When live evidence conflicts or `Reassess when` fires, reconcile the stale
+   entry per [Read and trust rules](.agents/memory/README.md#read-and-trust-rules).
 3. Before closing, put durable fixes in code, tests, or canonical docs first,
    then record remaining lessons only if they pass the
    [Write gate and boundaries](.agents/memory/README.md#write-gate-and-boundaries)

@@ -9,7 +9,7 @@ Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), 
 ### Do
 
 - **Use Tailwind CSS v4+ CSS-first setup, verify browser targets, and reuse design tokens:** configure entry CSS with `@import "tailwindcss";` and `@theme` tokens, confirm browser compatibility ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)), and follow existing tokens when extending an app or define `@theme` color/type tokens on greenfield surfaces ([UI Craft](../foundations/ui-craft.md)).
-- **Own sibling spacing from the parent with `flex`/`grid` + `gap-*`:** prefer `gap-*` (`gap-x-*`, `gap-y-*`) over `space-x-*`/`space-y-*` (whose child-combinator margins break when flex items wrap, reorder via `order-*`, or render conditionally), and keep reusable component roots free of hardcoded outer margins (`mt-*`, `mb-*`, `mx-*`).
+- **Own sibling spacing from the parent with `flex`/`grid` + `gap-*`:** prefer `gap-*` (`gap-x-*`, `gap-y-*`) over `space-x-*`/`space-y-*` (whose child-combinator margins break when flex items wrap, reorder via `order-*`, or render conditionally), keeping reusable component roots free of outer margins per [UI Craft](../foundations/ui-craft.md#do).
 - **Keep custom CSS inside `@layer`:** place custom resets and element defaults inside `@layer base` and reusable custom classes inside `@layer components` so unlayered CSS never outranks `@layer utilities` (`p-*`, `m-*`, `gap-*`) ([Adding custom styles](https://tailwindcss.com/docs/adding-custom-styles)).
 - **Apply utility safeguards for numeric alignment, flex/grid sizing, dynamic viewport height, and theming:** use `tabular-nums` for aligned numbers; `flex-wrap`, `min-w-0` with `truncate` / `wrap-break-word`, and `overflow-x-auto` for responsive reflow; `min-h-0` on flex/grid parents wrapping `overflow-y-auto` panes; `shrink-0` on fixed-size controls in flex rows; `aspect-*` or explicit `h-*`/`w-*` sizing on media and skeletons ([Performance](../foundations/performance.md)); `min-h-dvh` / `h-dvh` over `100vh`; and one dark-mode strategy (`prefers-color-scheme` vs. `@custom-variant dark`).
 - **Keep every generated class name statically detectable.** Map finite variants (`tone`, `size`, `status`) to complete literal class strings in a lookup object.
@@ -26,7 +26,7 @@ Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), 
 - **Never fight Tailwind specificity with scattered `!important` (`!`) overrides** or arbitrary pixel values when a theme token exists.
 - **Never hardcode outer margins (`mt-*`, `mb-*`, `mx-*`) on reusable component roots or use `space-x-*` on wrapping flex rows**—let the parent layout container space siblings with `gap-*`.
 - **Never write unlayered custom CSS resets or overrides alongside Tailwind v4 utilities, legacy `@tailwind` directives / `tailwind.config.*`, or arbitrary `z-[9999]` overrides**—use `@layer base`/`@layer components` and `isolate`.
-- **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` ring.**
+- **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` outline (or `outline-hidden` / `outline-transparent` alongside `ring-*` for `forced-colors`).**
 
 ## Minimal patterns
 
