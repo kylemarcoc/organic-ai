@@ -21,18 +21,17 @@ defaults to the workflows that use them.
 - Follow the [codebase navigation rules](RULES.md#navigate-the-codebase) when
   locating owners, tracing consumers across barrels or aliases, or checking the
   blast radius of a change.
-- Check the [project learnings index](.agents/memory/README.md) (and any
-  relevant local agent memory) before choosing an approach, and verify every
-  applicable entry against live code, versions, and checks rather than treating
-  memory as ground truth. Before closing each task, follow the
-  [memory guardrails and workflow](RULES.md#learn-from-mistakes) to update or
-  retire contradicted entries and record only verified, secret-free lessons that
-  pass the write gate.
+- Follow the [project learnings index](.agents/memory/README.md) and
+  [memory workflow](RULES.md#learn-from-mistakes) across both git-tracked and
+  local agent memory before starting and before closing a task.
 - Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)
   when asked to stage, commit, push, or open a pull request for the current
   task's changes.
 - Use [Adopt Organic AI](.agents/skills/adopt-organic-ai/SKILL.md) when adopting
   or upgrading Organic AI rules, guardrails, and skills in a target repository.
+- When editing this repository's guidance, guardrails, or skills, follow
+  [docs/maintenance.md](docs/maintenance.md) to keep ownership single-sourced
+  and links verified.
 
 ## React projects
 
@@ -80,12 +79,8 @@ Toolkit and RTK Query).
   when preparing a release, verifying a deployment, or validating deployed
   changes to CI, hosting, routing, or environment configuration.
 
-Use TypeScript and Tailwind CSS as defaults for new React projects. Prefer
-TypeScript for application code, tests, scripts, and configuration wherever the
-runtime and tooling support it. Follow the target project's language conventions
-when extending an existing codebase. Use Lucide React for UI icons, and Zustand,
-TanStack Query, React Hook Form, Zod, and Axios where their roles apply. Use Zod
-for runtime schema
-validation where it fits the project's conventions. Resolve
-the latest compatible stable releases during setup or an authorized upgrade.
-Respect established dependency versions and the lockfile during routine changes.
+Use TypeScript (including application code, tests, scripts, and config where
+the runtime supports it) and Tailwind CSS as defaults for new React projects,
+following the target repository's established conventions and lockfile when
+extending an existing codebase. For setup or authorized upgrades, follow
+[dependency version guidance](.agents/skills/react-web-engineering/references/dependency-versions.md).

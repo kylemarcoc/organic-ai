@@ -47,9 +47,9 @@ release independence, or business logic shared beyond the UI. Use the
 [state, requests, and forms guide](state-requests-and-forms.md) to assign owners
 for local UI state, shared client state, server data, and form drafts.
 
-Record the recommended pattern, the evidence and assumptions behind it, the
-tradeoff that drove the decision, and what would trigger a revisit. Include a
-small folder tree or route-to-feature mapping when it clarifies ownership.
+Record the decision in the format defined in
+[Recommend an architecture from a prompt](project-architecture.md#recommend-an-architecture-from-a-prompt),
+including a route-to-feature mapping when it clarifies ownership.
 
 ## Convert an HTML template
 

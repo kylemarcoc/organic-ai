@@ -2,31 +2,55 @@
 
 ## Scope and ownership
 
-Tailwind CSS owns utility-based styling, design token mapping (`@theme`), static class detection, numeric alignment (`tabular-nums`), responsive breakpoints, and interaction state utilities (`hover:`, `focus-visible:`, `motion-reduce:`). Cross-cutting visual hierarchy, spacing rhythm, UI state anatomy, action/copy honesty, and anti-AI-slop defaults live in [UI Craft](../foundations/ui-craft.md); semantic HTML belongs to [Accessibility](../foundations/accessibility.md); and runtime state belongs to React or state stores.
+Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), layout spacing (`gap-*`), cascade layers (`@layer`), stacking contexts (`isolate`, `z-*`), static class detection, numeric alignment (`tabular-nums`), responsive breakpoints, and interaction state utilities (`hover:`, `focus-visible:`, `motion-reduce:`). Cross-cutting visual hierarchy, spacing rhythm, UI state anatomy, action/copy honesty, and anti-AI-slop defaults live in [UI Craft](../foundations/ui-craft.md); semantic HTML belongs to [Accessibility](../foundations/accessibility.md); and runtime state belongs to React or state stores.
 
 ## Guardrails
 
 ### Do
 
-- **Check the installed Tailwind major and browser targets first.** For Tailwind v4+, use CSS-first `@import "tailwindcss";` and `@theme` tokens instead of legacy Tailwind v3 `@tailwind base`/`components`/`utilities` directives or `tailwind.config.*` scaffolding; preserve `tailwind.config.*` (plus v3 utilities such as `bg-gradient-to-r` and `break-words`) only when extending an existing unmigrated v3 codebase ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)).
-- **Reuse existing tokens and express intentional craft via `@theme`:** follow existing design tokens when extending an app, or define deliberate `@theme` color/type tokens and `motion-reduce:` transitions on greenfield surfaces without blanket bans on gradients, blur, or shadows ([UI Craft](../foundations/ui-craft.md)).
-- **Enforce numeric alignment, overflow utilities, and one dark-mode strategy:** apply `tabular-nums` to aligned metrics and numeric columns, wrap toolbars cleanly (`flex-wrap`, `min-w-0`), pair `min-w-0` with `truncate` / v4 `wrap-break-word` (v3: `break-words`) plus `overflow-x-auto` on wide tables for narrow mobile widths (`~390px`), and declare one explicit dark-mode strategy (`prefers-color-scheme` vs. v4 `@custom-variant dark` / v3 `darkMode: 'class'`) rather than mixing both ([UI Craft](../foundations/ui-craft.md)).
+- **Use Tailwind CSS v4+ CSS-first setup, verify browser targets, and reuse design tokens:** configure entry CSS with `@import "tailwindcss";` and `@theme` tokens, confirm browser compatibility ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)), and follow existing tokens when extending an app or define `@theme` color/type tokens on greenfield surfaces ([UI Craft](../foundations/ui-craft.md)).
+- **Own sibling spacing from the parent with `flex`/`grid` + `gap-*`:** prefer `gap-*` (`gap-x-*`, `gap-y-*`) over `space-x-*`/`space-y-*` (whose child-combinator margins break when flex items wrap, reorder via `order-*`, or render conditionally), and keep reusable component roots free of hardcoded outer margins (`mt-*`, `mb-*`, `mx-*`).
+- **Keep custom CSS inside `@layer`:** place custom resets and element defaults inside `@layer base` and reusable custom classes inside `@layer components` so unlayered CSS never outranks `@layer utilities` (`p-*`, `m-*`, `gap-*`) ([Adding custom styles](https://tailwindcss.com/docs/adding-custom-styles)).
+- **Apply utility safeguards for numeric alignment, flex/grid sizing, dynamic viewport height, and theming:** use `tabular-nums` for aligned numbers; `flex-wrap`, `min-w-0` with `truncate` / `wrap-break-word`, and `overflow-x-auto` for responsive reflow; `min-h-0` on flex/grid parents wrapping `overflow-y-auto` panes; `shrink-0` on fixed-size controls in flex rows; `aspect-*` or explicit `h-*`/`w-*` sizing on media and skeletons ([Performance](../foundations/performance.md)); `min-h-dvh` / `h-dvh` over `100vh`; and one dark-mode strategy (`prefers-color-scheme` vs. `@custom-variant dark`).
 - **Keep every generated class name statically detectable.** Map finite variants (`tone`, `size`, `status`) to complete literal class strings in a lookup object.
 - **Use CSS custom properties or inline `style` for truly dynamic runtime values** (such as computed widths, percentages, or coordinates) when finite tokens do not fit.
-- **Register shared workspace source paths in monorepos:** in Tailwind v4+, paths in `@source "../packages/ui/src";` resolve relative to the CSS file declaring them and explicitly pull in paths otherwise skipped by `.gitignore` (such as built package outputs); in Tailwind v3, list package globs in `content`.
+- **Register shared workspace source paths in monorepos:** declare `@source "../packages/ui/src";` relative to the CSS file importing Tailwind so shared workspace packages and outputs otherwise skipped by `.gitignore` are scanned.
 - **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features, and use `tailwind-merge` (e.g., a `cn` helper) when reusable primitives accept caller `className` overrides so utility conflicts resolve deterministically.
-- **Give media and loading skeletons explicit dimensions or `aspect-*` utilities** (`aspect-video`, `aspect-square`, fixed `h-*`/`w-*`) so late-loading content does not trigger layout shift (`CLS <= 0.1`).
-- **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions (note: Tailwind v4 sets `--tw-outline-style: solid` for `focus-visible:outline-2`, whereas Tailwind v3 requires pairing `focus-visible:outline` with `focus-visible:outline-2`).
+- **Scope stacking contexts with `isolate` and a small `z-*` scale:** apply `isolate` (`isolation: isolate`) to composite overlays, sticky headers, and cards to contain internal layering, and use a small documented z-index scale (`z-10`–`z-50`) instead of escalating arbitrary overrides.
+- **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions (e.g., `focus-visible:outline-2 focus-visible:outline-offset-2` and `motion-reduce:transition-none`).
 - **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
 
 ### Don't
 
 - **Never concatenate dynamic class names** (`bg-${tone}-500` or `'text-' + size`)—Tailwind's scanner only detects complete class candidates in source text.
 - **Never fight Tailwind specificity with scattered `!important` (`!`) overrides** or arbitrary pixel values when a theme token exists.
+- **Never hardcode outer margins (`mt-*`, `mb-*`, `mx-*`) on reusable component roots or use `space-x-*` on wrapping flex rows**—let the parent layout container space siblings with `gap-*`.
+- **Never write unlayered custom CSS resets or overrides alongside Tailwind v4 utilities, legacy `@tailwind` directives / `tailwind.config.*`, or arbitrary `z-[9999]` overrides**—use `@layer base`/`@layer components` and `isolate`.
 - **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` ring.**
-- **Never add card-in-card utility clutter, unrequested decorative widgets, dead styled links (`href="#"`), or placeholder copy**—follow [UI Craft](../foundations/ui-craft.md) for surface restraint, CTA hierarchy, and domain copy defaults.
 
 ## Minimal patterns
+
+### CSS entry with `@theme` and layered custom base rules
+
+```css
+/* src/index.css */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: oklch(0.54 0.21 264);
+}
+
+@layer base {
+  /* Keep element defaults in @layer base so @layer utilities (p-*, m-*, gap-*) still win */
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+  }
+}
+```
 
 ### Complete class lookup map + CSS custom property for dynamic width
 
@@ -59,7 +83,6 @@ export function ProgressBanner({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{message}</p>
         {onDismiss && (
-          /* On Tailwind v3, also add focus-visible:outline so outline-style is not none */
           <button
             type="button"
             onClick={onDismiss}
@@ -106,7 +129,6 @@ export function InvoiceHeader({
         <p className="text-sm text-slate-600 tabular-nums">{invoiceCount} open records</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
         <button
           type="button"
           onClick={onExportCsv}
@@ -114,7 +136,6 @@ export function InvoiceHeader({
         >
           Export CSV
         </button>
-        {/* `bg-linear-to-r` requires Tailwind v4+ (use `bg-gradient-to-r` + `focus-visible:outline` on v3) */}
         <button
           type="button"
           onClick={onCreateInvoice}
@@ -133,4 +154,4 @@ export function InvoiceHeader({
 - Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
 - Verify production CSS bundles contain expected variant utilities and zero unused overrides.
 - Skill and sibling references: [UI Craft](../foundations/ui-craft.md), [Accessibility](../foundations/accessibility.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
-- Maintainer docs: [Tailwind theme variables](https://tailwindcss.com/docs/theme), [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Responsive design](https://tailwindcss.com/docs/responsive-design), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).
+- Maintainer docs: [Tailwind theme variables](https://tailwindcss.com/docs/theme), [Adding custom styles (`@layer`)](https://tailwindcss.com/docs/adding-custom-styles), [Tailwind `gap`](https://tailwindcss.com/docs/gap), [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Responsive design](https://tailwindcss.com/docs/responsive-design), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).

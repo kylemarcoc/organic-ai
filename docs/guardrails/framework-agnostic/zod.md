@@ -18,8 +18,8 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 
 ### Don't
 
-- **Never use deprecated Zod v3 string-method or v4-compat APIs when targeting Zod v4+:** prefer top-level `z.email()`, `z.url()`, `z.jwt()`, `z.base64()` over `@deprecated` `.string().email()` / `.string().url()`, use `z.treeifyError(err)` over `@deprecated` `err.format()` / `err.flatten()`, and use `z.ZodType` over `@deprecated` `z.ZodSchema` / `z.Schema` (keep Zod v3's `z.string().email()`, `z.string().url()`, and `error.flatten()` only on projects pinned to v3).
-- **Never use `z.coerce.boolean()` on string env vars or URL params** (`Boolean("false")` evaluates to `true`—use Zod v4's `z.stringbool()`, or a strict `'true' | 'false'` enum/literal transform when `'1'`/`'yes'`/`'on'` should fail).
+- **Never mix Zod v3 deprecated/compat APIs into Zod v4+ codebases** (such as `.string().email()`, `err.flatten()`, or `z.ZodSchema`); match the installed major version.
+- **Never use `z.coerce.boolean()` on string env vars or URL params.**
 - **Never use `.passthrough()` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
 - **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
 - **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).

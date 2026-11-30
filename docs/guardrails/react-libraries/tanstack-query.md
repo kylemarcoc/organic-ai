@@ -22,7 +22,7 @@ TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys,
 ### Don't
 
 - **Never use deprecated or removed TanStack Query v4 APIs on v5+:** use object syntax `useQuery({ queryKey, queryFn })`, `queryOptions(...)`, and `placeholderData: keepPreviousData` instead of positional `useQuery(key, fn)`, removed `keepPreviousData: true`, or removed query-level `onSuccess`/`onError`/`onSettled` callbacks; replace `@deprecated` `isInitialLoading` with `isLoading` and `isCancelledError(err)` with `err instanceof CancelledError`.
-- **Never construct `new QueryClient()` directly inside a component render body**—recreating it wipes the cache on every render. Avoid `useState(() => new QueryClient())` in SSR/streaming providers if children can suspend on the initial render without a `<Suspense>` boundary below the provider (React discards the client and cache if the initial render suspends); use the `isServer`-based `getQueryClient()` pattern instead.
+- **Never construct `new QueryClient()` inside render**—or rely on `useState` without a child `<Suspense>` boundary in streaming SSR.
 - **Never rely on `enabled: Boolean(id)` paired with `id!` non-null assertions or placeholder `id ?? ''` values** when `skipToken` narrows the parameter safely at compile time.
 - **Never put sensitive secrets or non-serializable objects (functions, class instances) inside `queryKey`.**
 - **Never swallow or display false error UI for aborted requests** when `signal` cancels an in-flight read—TanStack Query suppresses standard `AbortError`/`CanceledError` rejections tied to `signal`, and UI error checks can additionally guard `axios.isCancel(query.error)` when custom wrappers wrap cancellations.

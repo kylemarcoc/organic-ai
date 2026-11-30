@@ -4,7 +4,7 @@
 
 UI Craft owns styling-agnostic visual hierarchy, typography and spacing rhythm, surface restraint, responsive layout resilience, complete interactive and async UI state anatomy, action hierarchy, honest domain copy, and anti-AI-slop defaults.
 
-Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; and [React](../react-libraries/react.md) owns pure rendering and state ownership. For rendered visual QA across viewports, follow [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md); for reference-driven component creation, follow [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
+Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, layout spacing/cascade layers, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; and [React](../react-libraries/react.md) owns pure rendering and state ownership. For rendered visual QA across viewports, follow [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md); for reference-driven component creation, follow [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
 
 ## Guardrails
 
@@ -12,8 +12,8 @@ Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns 
 
 - **Match existing systems first; welcome intentional craft on greenfield screens:** reuse existing design tokens, typography, and component primitives when extending an app; on greenfield or brand screens, establish a deliberate palette, typographic scale, clear focal point, and purposeful motion (`prefers-reduced-motion`). Do **not** impose blanket bans on gradients, subtle blur, shadows, or brand color when they reinforce hierarchy and legibility.
 - **Establish clear visual hierarchy and readable typography:** use a restrained scale with clear primary/secondary/muted contrast, constrain long-form prose to a comfortable reading measure (`~45–75ch`), align labels and values consistently, and apply `tabular-nums` (`font-variant-numeric: tabular-nums`) to dynamic counters, prices, and numeric table columns.
-- **Use consistent spacing rhythm and flat surface layering:** space elements on a consistent scale so related items group closer than separate sections; prefer whitespace, subtle borders, or dividers over nested card-in-card wrappers.
-- **Design layouts to survive real content and narrow viewports:** handle long names, emails, and IDs cleanly (`min-w-0`, wrapping or intentional truncation), wrap toolbars cleanly across narrow mobile widths (`~390px`), contain wide tables in an explicit horizontal scroll container, and prevent clipped or overlapping controls.
+- **Use consistent, parent-owned spacing rhythm and flat surface layering:** let parent layout containers own inter-item spacing (such as CSS `gap`) rather than baking outer margins onto reusable components; space elements on a consistent scale so related items group closer than separate sections, and prefer whitespace, subtle borders, or dividers over nested card-in-card wrappers.
+- **Design layouts to survive real content and narrow viewports:** handle long names, emails, and IDs cleanly (wrapping, intentional truncation, and flex/grid shrink bounds), wrap toolbars cleanly across narrow mobile widths (`~390px`), contain wide tables and scrollable panes cleanly without shrinking fixed-size controls, and prevent clipped or overlapping elements.
 - **Complete the full UI state anatomy:** cover default, hover/active/focus, disabled, loading (dimension-matched skeletons/pending cues), empty (clear message + next action), and error (recoverable retry/guidance) states so interfaces stay coherent beyond the happy path.
 - **Maintain clear action hierarchy and theme coherence:** keep at most one primary CTA emphasis per section or form, visually distinguish destructive actions from primary actions, wire every rendered control to real behavior, and declare one consistent light/dark theme strategy with cohesive surface/border/text pairings.
 - **Write concise, realistic domain copy:** use domain-grounded labels, helper text, and sample data that clarify what the user can do next.
@@ -53,7 +53,7 @@ export function LedgerTableSection({
   rows: readonly LedgerRow[];
 }) {
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-slate-900">Recent entries</h2>
@@ -68,7 +68,6 @@ export function LedgerTableSection({
             placeholder="Filter account or reference"
             className="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
           />
-          {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
           <button
             type="button"
             onClick={onCreateEntry}
@@ -126,7 +125,7 @@ export function InvoiceListSection({
 }) {
   if (status === 'loading') {
     return (
-      <div aria-busy="true" className="space-y-2">
+      <div aria-busy="true" className="flex flex-col gap-2">
         <div className="h-12 rounded-md bg-slate-100" />
         <div className="h-12 rounded-md bg-slate-100" />
       </div>

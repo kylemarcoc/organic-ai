@@ -31,13 +31,9 @@ when present.
 
 ## Deliver the change
 
-1. Determine who owns each value. Use local React state for local interaction,
-   Zustand (or Redux Toolkit when established) for shared client state when
-   warranted, and the framework's data layer or TanStack Query (or RTK Query
-   when established) for remote data as appropriate. Let React Hook Form own the
-   draft when used, Zod validate untrusted runtime contracts where it fits the
-   project, and Axios handle the HTTP boundary when it is the project's
-   transport.
+1. Assign each value a single owner per
+   [State and data ownership](../../../docs/guardrails/README.md#state-and-data-ownership)
+   and the [state, requests, and forms guide](references/state-requests-and-forms.md).
 2. Implement through the feature's existing entry point. Handle relevant
    loading, empty, error, submission, and recovery paths. Explain material
    tradeoffs with code, measurements, or version-matched primary sources.

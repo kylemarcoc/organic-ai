@@ -38,7 +38,6 @@ export function ToolbarActions({
 }) {
   return (
     <div className="flex items-center gap-2">
-      {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
       <button
         type="button"
         onClick={onCreate}
@@ -47,7 +46,6 @@ export function ToolbarActions({
         <Plus className="size-4 shrink-0" aria-hidden="true" />
         <span>New item</span>
       </button>
-      {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
       <button
         type="button"
         aria-label="Close panel"

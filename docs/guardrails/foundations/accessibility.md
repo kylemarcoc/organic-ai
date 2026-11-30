@@ -12,7 +12,7 @@ Library-specific enforcement remains in sibling guardrails: [React Hook Form](..
 
 - **Use semantic HTML, landmarks, and ordered headings:** use `<button type="button">` for actions (`type="submit"` inside forms), `<a href>` for navigation, `<header>`/`<nav>`/`<main>`/`<footer>` landmarks, one logical `<h1>`–`<h6>` hierarchy without skipping heading levels for visual sizing, and `<table>` with `<thead>`/`<th scope>` for tabular data.
 - **Give every interactive control and informative image an accurate accessible name:** pair visible `<label htmlFor>` elements with form inputs (see [React Hook Form](../react-libraries/react-hook-form.md)), provide `aria-label` on icon-only buttons with decorative SVGs marked `aria-hidden="true"`, include visible button/link text inside any `aria-label` (WCAG 2.5.3 Label in Name), and write meaningful `alt` text (`alt=""` for decorative images).
-- **Preserve keyboard operability, forced-colors visibility, and unobscured focus:** keep DOM order aligned with visual Tab order, apply high-contrast `focus-visible:` outlines (preserve Windows High Contrast / `forced-colors` mode via CSS `outline` or `outline-transparent`, and pair `focus-visible:outline` with `focus-visible:outline-2` when targeting Tailwind CSS v3; see [Tailwind CSS](../framework-agnostic/tailwind-css.md)), offset sticky headers with `scroll-mt-*` (`scroll-margin-top`) so focused elements remain unobscured, and follow ARIA Authoring Practices (APG) keyboard contracts or vetted headless primitives for composite widgets (menus, tabs, comboboxes).
+- **Preserve keyboard operability, forced-colors visibility, and unobscured focus:** keep DOM order aligned with visual Tab order, apply high-contrast `focus-visible:` outlines (preserve Windows High Contrast / `forced-colors` mode via CSS `outline` or `outline-transparent`; see [Tailwind CSS](../framework-agnostic/tailwind-css.md)), offset sticky headers with `scroll-mt-*` (`scroll-margin-top`) so focused elements remain unobscured, and follow ARIA Authoring Practices (APG) keyboard contracts or vetted headless primitives for composite widgets (menus, tabs, comboboxes).
 - **Manage modal and overlay focus lifecycles completely:** prefer native `<dialog>` (`.showModal()`) or a vetted dialog primitive; move initial focus to a meaningful element inside, wrap Tab/Shift+Tab, support `Escape` and a visible close control, keep background content `inert`, and restore focus to the triggering element (or a logical fallback if removed) on close.
 - **Announce dynamic status updates without stealing focus:** keep `role="status"` / `aria-live="polite"` containers mounted persistently and update their text content when state changes (reserve `role="alert"` for urgent or form-level failures); never move focus unexpectedly on passive background updates.
 - **Meet WCAG 2.2 AA visual and pointer thresholds:** maintain text contrast `>= 4.5:1` (`>= 3:1` for large text, UI components, and focus indicators), never convey errors or state by color alone (pair with text or icon), keep pointer targets `>= 24x24` CSS px (preferring `44x44` for primary touch controls), and honor `prefers-reduced-motion` ([Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](performance.md)).
@@ -41,7 +41,6 @@ export function IconActionButton({
   onClick: () => void;
 }) {
   return (
-    /* On Tailwind v3, also add focus-visible:outline so outline-style is not none */
     <button
       type="button"
       aria-label={label}
@@ -112,7 +111,6 @@ export function ConfirmDialog({
         <h2 id={titleId} className="text-lg font-semibold text-slate-900">
           {title}
         </h2>
-        {/* On Tailwind v3, also add focus-visible:outline so outline-style is not none */}
         <button
           type="button"
           aria-label="Close dialog"

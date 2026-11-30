@@ -1,19 +1,11 @@
 # State, requests, and forms
 
-| Value | Usual owner |
-| --- | --- |
-| State for one component or a closely related subtree | [React](../../../../docs/guardrails/react-libraries/react.md) component state or a reducer |
-| Filters or navigation state that needs a shareable URL | [Router and URL search params](../../../../docs/guardrails/foundations/routing-and-url-state.md) |
-| Shared client state across independent consumers | [Zustand](../../../../docs/guardrails/react-libraries/zustand.md) when shared state is warranted (or [Redux Toolkit](../../../../docs/guardrails/react-libraries/redux-toolkit.md) when established) |
-| Remote reads, freshness, and mutation-related cache updates | [TanStack Query](../../../../docs/guardrails/react-libraries/tanstack-query.md), [RTK Query](../../../../docs/guardrails/react-libraries/rtk-query.md) when Redux is used, or the framework's established server-data mechanism |
-| Unsaved form inputs, validation, and submission state | [React Hook Form](../../../../docs/guardrails/react-libraries/react-hook-form.md) |
-| Runtime contract validation at untrusted boundaries | [Zod](../../../../docs/guardrails/framework-agnostic/zod.md) when runtime schema validation fits the project |
-| Request execution, cancellation, and HTTP error mapping | [Axios](../../../../docs/guardrails/framework-agnostic/axios.md) when used as the transport |
-
-Give a value one owner. For example, an edit form can initialize from a query
-result, hold its own draft, then commit via a mutation. Decide how refetched
-defaults interact with dirty fields before adding a reset. Update the query
-cache or invalidate the affected keys after success.
+Assign each value one clear owner per
+[State and data ownership](../../../../docs/guardrails/README.md#state-and-data-ownership).
+For example, an edit form can initialize from a query result, hold its own
+draft, then commit via a mutation. Decide how refetched defaults interact with
+dirty fields before adding a reset. Update the query cache or invalidate the
+affected keys after success.
 
 ## Integrate an API-backed screen
 
@@ -35,27 +27,19 @@ name in the form and shows the server error in the appropriate place.
 
 ## Zustand
 
-Subscribe to the specific values and actions a component uses. When combining
-values, use `useShallow` only where shallow equality represents the intended
-change boundary. Keep store updates immutable and avoid mirroring query caches
-or form drafts. For SSR, verify per-request store isolation and consistent
-hydration using the chosen framework's integration.
+Follow [Zustand guardrails](../../../../docs/guardrails/react-libraries/zustand.md)
+(or [Redux Toolkit](../../../../docs/guardrails/react-libraries/redux-toolkit.md)
+when established) for granular selectors, `useShallow`, immutable updates, and
+per-request SSR store isolation.
 [Zustand selectors and useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow)
 
 ## TanStack Query and Axios
 
-- Include serializable, non-sensitive inputs that identify the result in the
-  query key, such as resource ID, tenant, filters, and pagination. Reuse key
-  conventions so reads and invalidations target the same resources. Set
-  freshness and retry behavior according to the endpoint and product needs.
-- Forward the query function's `AbortSignal` to Axios for cancellable reads.
-  Account for cancellation in error handling. Use the existing configured
-  Axios instance, keep transport details at the request boundary, and give retry
-  policy a single owner. Verify idempotency before retrying writes.
-- Handle loading, background refresh, empty results, and failure according to
-  the user's journey. Invalidate scoped keys or update the cache after a
-  successful mutation. If optimistic updates are worthwhile, handle rollback
-  and overlapping updates explicitly.
+Follow [TanStack Query guardrails](../../../../docs/guardrails/react-libraries/tanstack-query.md)
+(or [RTK Query](../../../../docs/guardrails/react-libraries/rtk-query.md) when
+Redux is used) and [Axios guardrails](../../../../docs/guardrails/framework-agnostic/axios.md)
+for query key factories, `AbortSignal` cancellation, single-owner retries,
+background-refresh errors, and cache invalidation or optimistic rollback.
 
 [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys),
 [Important defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults),
@@ -66,14 +50,9 @@ hydration using the chosen framework's integration.
 
 ## React Hook Form
 
-- Supply deliberate `defaultValues` and use `register` for native inputs.
-  Use `Controller` or `useController` for controlled components that need
-  an adapter. Use scoped subscriptions such as `useWatch` or `useFormState`
-  where they keep changes local.
-- Use the project's validation conventions. Keep server validation
-  authoritative and surface field errors and form-level failures accessibly.
-  Preserve input on recoverable errors and prevent duplicate submissions where
-  repeated writes would have side effects.
+Follow [React Hook Form guardrails](../../../../docs/guardrails/react-libraries/react-hook-form.md)
+for `defaultValues`, `register` vs. `Controller`, scoped `useWatch` / `useFormState`
+subscriptions, server error mapping, and duplicate-submit protection.
 
 [useForm](https://react-hook-form.com/docs/useform),
 [Controller](https://react-hook-form.com/docs/usecontroller/controller),

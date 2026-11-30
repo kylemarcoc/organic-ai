@@ -14,7 +14,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Model mutually exclusive states with discriminated unions and exhaustiveness checks** (e.g., `{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: User }` with a `const _exhaustive: never = state` fallback) rather than bags of optional booleans.
 - **Keep types erased and immutable where helpful:** use `import type` (with `verbatimModuleSyntax` when enabled) so type-only imports never pull runtime code into client bundles, use `satisfies` to validate lookup/config maps without widening literal types, and mark collection props `readonly` (`readonly Item[]`) to catch accidental in-place mutations at compile time.
 - **Inspect installed `.d.ts` files for `@deprecated` before adding or copying imports.** Check type definitions and typecheck/lint output whenever adding new symbols, and replace deprecated APIs with the installed major version's supported alternative.
-- **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint, and **never disable** those rules via `eslint-disable` comments or config overrides.
+- **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint.
 - **Enforce unused-code checks and narrow caught errors:** enable `noUnusedLocals` / `noUnusedParameters` (or `@typescript-eslint/no-unused-vars`) to keep dead code out, rely on `useUnknownInCatchVariables` (included in `strict: true`), and narrow `catch (error: unknown)` explicitly (e.g., `error instanceof Error`) before reading `.message` or rethrowing with `{ cause: error }`.
 - **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` (plus `SubmitEvent` / `SubmitEventHandler` on `@types/react` 19.2+, or `FormEvent<HTMLFormElement>` / `FormEventHandler<HTMLFormElement>` on earlier releases) over deprecated `ElementRef`, `MutableRefObject`, and deprecated form aliases.
 - **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
@@ -24,9 +24,8 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Never use `any` or `@ts-ignore`** (`@ts-expect-error` only with a brief explanatory comment when an upstream typing bug leaves no clean fix).
 - **Never suppress `@typescript-eslint/no-deprecated` or `no-restricted-imports`** via inline disable comments or overrides to keep legacy imports compiling.
 - **Never cast unvalidated external JSON, URL params, or `localStorage` values with `as MyType`.**
-- **Never cast caught errors with `as Error` or leave empty `catch {}` blocks**—narrow `unknown` errors explicitly and handle or propagate them.
+- **Never cast caught errors with `as Error`**—narrow `unknown` errors explicitly before reading `.message` (see [Error Handling](../foundations/error-handling.md) for catch propagation rules).
 - **Never duplicate schema types by hand** when a Zod schema already owns the runtime contract (`z.infer<typeof Schema>`).
-- **Never reach around barrel/feature boundaries** via deep relative internal imports when a feature exposes a public entry point ([Navigate the codebase](../../../RULES.md#navigate-the-codebase)).
 
 ## Minimal patterns
 
