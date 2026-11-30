@@ -26,17 +26,19 @@ editing.
   `.agents/memory/README.md` (and inspect `.agents/skills/` and
   `docs/guardrails/`) at the resolved source commit, then check
   `docs/organic-ai-adoption.md` in the target:
-  - **Same-commit, same-scope rerun:** Verify that the recorded files, local
-    links, and `.agents/memory/` compliance are intact, and leave a healthy
-    adoption untouched (`git status` unchanged) without re-merging instructions
-    or re-mining Git history. Apply explicit requests to add or remove scope
-    separately.
+  - **Same-commit, same-scope rerun:** Verify that the recorded files and local
+    links are intact without re-merging instructions, and run
+    [Build project memory from Git history](#build-project-memory-from-git-history)
+    even if `.agents/memory/` is already initialized. Leave healthy guidance and
+    valid memory entries untouched (`git status` unchanged when no new durable
+    lessons or stale entries are found). Apply explicit requests to add or
+    remove scope separately.
   - **Upgrade:** When `docs/organic-ai-adoption.md` (or target Git history)
     records a prior adoption at a different revision or scope, follow
-    [Upgrade existing guidance](#upgrade-existing-guidance) and
-    [Check the adoption](#check-the-adoption). Skip full Git-history mining
-    unless `.agents/memory/` has not been initialized yet or the user explicitly
-    requests a history re-audit.
+    [Upgrade existing guidance](#upgrade-existing-guidance),
+    [Build project memory from Git history](#build-project-memory-from-git-history),
+    and [Check the adoption](#check-the-adoption). Do not skip memory even if
+    `.agents/memory/` is already initialized.
   - **Initial adoption:** When the target has no prior adoption, follow
     [Fit the guidance to the target](#fit-the-guidance-to-the-target),
     [Build project memory from Git history](#build-project-memory-from-git-history),
@@ -67,10 +69,9 @@ editing.
     requested, while updating files within an already-adopted directory scope
     that matches the target stack.
 - If the target still uses a legacy Organic AI `.auto-memory/` directory,
-  migrate it to `.agents/memory/`, audit entries against current guardrails, and
-  update references across target docs. Where `.agents/memory/` already exists,
-  audit existing entries only if memory guardrails changed upstream or an entry
-  fails compliance—do not churn valid entries or dates.
+  migrate it to `.agents/memory/` and update references across target docs
+  before running
+  [Build project memory from Git history](#build-project-memory-from-git-history).
 - If the adoption record or previous commit is missing, check target Git history
   (`git log -- docs/organic-ai-adoption.md AGENTS.md .agents/`) for a verifiable
   baseline. Without one, compare the requested source files against target files
@@ -141,14 +142,15 @@ editing.
 
 ## Build project memory from Git history
 
-- Run this workflow when initializing `.agents/memory/` on initial adoption,
-  when `.agents/memory/` is missing, or when the user explicitly requests a
-  history audit.
-- Initialize `.agents/memory/README.md` adapted from the source template
-  (preserving read/trust rules, the write gate, entry fields, and `## Topics`,
-  with its rules link pointed to the target's `RULES.md` or `AGENTS.md`
-  section). Never copy Organic AI's own topic files under `.agents/memory/`
-  (adapt only `README.md`) into the target.
+- Run this workflow on every adoption run (initial adoption, upgrade, and
+  same-commit rerun)—do not skip it even when `.agents/memory/` is already
+  initialized.
+- Initialize or update `.agents/memory/README.md` adapted from the source
+  template (preserving read/trust rules, the write gate, entry fields, and
+  `## Topics`, with its rules link pointed to the target's `RULES.md` or
+  `AGENTS.md` section, and preserving existing valid topic links). Never copy
+  Organic AI's own topic files under `.agents/memory/` (adapt only `README.md`)
+  into the target.
 - Check repository history state (`git rev-parse --verify HEAD`,
   `git rev-parse --is-shallow-repository`) before mining:
   - If the repository has no commits yet, keep `## Topics` empty and note unborn
@@ -167,8 +169,8 @@ editing.
   history yields no durable lessons.
 - Audit existing target `.agents/memory/` entries against the
   [maintenance limits](../../memory/README.md#format-and-maintenance-limits):
-  reconcile or retire stale entries, scrub disallowed entries, and prune dead
-  links or empty topic files.
+  reconcile or retire stale entries, scrub disallowed entries, prune dead links
+  or empty topic files, and avoid churning valid entries or dates.
 
 ## Check the adoption
 
