@@ -13,12 +13,12 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 - **Place schemas in their owning boundary:** form validation schemas in `features/<feature>/schemas/` (or slice `model/`), and API response schemas in `api/schemas/` or `features/<feature>/schemas/` ([Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)). When a tiny standalone module co-locates its schema and client, keep the schema definition itself free of side effects.
 - **Handle parse failures explicitly** by rejecting malformed API responses with typed boundary errors (`AppError`) rather than masking failures ([Error Handling](../foundations/error-handling.md#dont)).
 - **Validate public client env vars and browser storage at boundaries:** parse public client env vars (`import.meta.env` / `VITE_*`) once at startup so missing public config fails fast (never declare server secrets in client schemas), and parse `localStorage`/`sessionStorage` via `safeParse` wrapped in `try/catch` to handle `DOMException` (quota exceeded or restricted storage) safely.
-- **Use precise schema combinators, bounds, and safe coercions:** bound untrusted strings and arrays with `.max()` to prevent oversized payloads, prefer `z.discriminatedUnion` over `z.union` for tagged variants, and use `z.strictObject(...)` when unknown keys must be rejected. Guard empty/whitespace strings (`""`, `" "`) before `z.coerce.number()` (which coerces both to `0`). On Zod v4+, use `z.stringbool()` for permissive env/query booleans (`'1'`, `'yes'`, `'on'`, `'true'`/`'false'`) instead of `z.coerce.boolean()` (which coerces `"false"` to `true`), or `z.enum(['true', 'false']).transform(...)` when only `'true' | 'false'` should be valid (on Zod v3, use explicit literal/enum transforms).
-- **Match the installed Zod major version** in the repository's lockfile (e.g., Zod v4+ top-level `z.email()`, `z.url()`, `z.treeifyError()`, `z.stringbool()`, `z.ZodType` vs. Zod v3 `z.string().email()`, `z.string().url()`, `error.flatten()`, `z.ZodSchema`, and literal transforms).
+- **Use precise schema combinators, bounds, and safe coercions:** bound untrusted strings and arrays with `.max()` to prevent oversized payloads, prefer `z.discriminatedUnion` over `z.union` for tagged variants, and use `z.strictObject(...)` when unknown keys must be rejected. Guard empty/whitespace strings (`""`, `" "`) before `z.coerce.number()` (which coerces both to `0`). Use `z.stringbool()` for permissive env/query booleans (`'1'`, `'yes'`, `'on'`, `'true'`/`'false'`) instead of `z.coerce.boolean()` (which coerces `"false"` to `true`), or `z.enum(['true', 'false']).transform(...)` when only `'true' | 'false'` should be valid.
+- **Use Zod v4+ top-level formats and helpers** (`z.email()`, `z.url()`, `z.treeifyError()`, `z.stringbool()`, `z.ZodType`) matching the repository's lockfile.
 
 ### Don't
 
-- **Never mix deprecated Zod v3 APIs into Zod v4+ codebases.**
+- **Never use deprecated Zod v3 APIs** (`z.string().email()`, `z.string().url()`, `error.flatten()`, `z.ZodSchema`) in Zod v4+ codebases.
 - **Never use `z.coerce.boolean()` on string env vars or URL params.**
 - **Never use `.passthrough()` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
 - **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
@@ -35,7 +35,7 @@ import { AppError } from '../errors/appError';
 export const profileResponseSchema = z.object({
   id: z.string().min(1).max(128),
   displayName: z.string().trim().min(2).max(80),
-  email: z.email(), // Zod v4+ (v3: z.string().email())
+  email: z.email(),
   marketingOptIn: z.boolean(),
 });
 
@@ -63,7 +63,7 @@ export function parseProfileResponse(payload: unknown): Profile {
 import { z } from 'zod';
 
 const publicEnvSchema = z.object({
-  VITE_API_BASE_URL: z.url(), // Zod v4+ (v3: z.string().url())
+  VITE_API_BASE_URL: z.url(),
 });
 
 export function parsePublicEnv(rawEnv: unknown) {

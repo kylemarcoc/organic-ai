@@ -12,15 +12,15 @@ Lucide React owns **UI iconography** in React apps (action icons, navigation gly
 - **Prefer a finite typed `Record<Key, LucideIcon>` lookup map for data-driven icons** (type-safe, tree-shakable, zero hydration flash); reserve `DynamicIcon` from `lucide-react/dynamic` (`lucide-react >= 0.471.0`) strictly for genuinely unbounded runtime icon names (such as CMS or database-driven catalogs) while accounting for bundle and SSR loading tradeoffs.
 - **Type icon props and wrappers with `LucideIcon` and `LucideProps`** from `lucide-react` rather than loose component types (`React.ComponentType<any>`).
 - **Keep icon styling consistent with `currentColor`, Tailwind `size-* shrink-0`, and shared defaults:** inherit color from surrounding text (`currentColor`), size consistently via Tailwind `size-*` + `shrink-0` in flex layouts (or a consistent `size` prop without mixing conflicting `size` and `w-*`/`h-*` utilities), and use `LucideProvider` (available in `lucide-react` v1+) when setting app- or subtree-wide defaults (`strokeWidth`, `size`, `color`) rather than repeating props at every call site.
-- **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../foundations/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit when supporting older versions or custom SVGs).
-- **Avoid deprecated or removed Lucide APIs across versions:** inspect installed `.d.ts` definitions and `@typescript-eslint/no-deprecated` before importing aliases, and match stroke scaling to your installed major (`nonScalingStroke` on `v1.0+` vs. `absoluteStrokeWidth` on pinned `v0.x` releases where `nonScalingStroke` does not yet exist).
+- **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../foundations/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit on custom SVGs).
+- **Avoid deprecated or removed Lucide APIs:** inspect installed `.d.ts` definitions and `@typescript-eslint/no-deprecated` before importing icon names, and use `nonScalingStroke` (v1.0+) instead of removed v0.x `absoluteStrokeWidth`.
 
 ### Don't
 
 - **Never use namespace or full-catalog imports** (`import * as Icons from 'lucide-react'` or `import { icons } from 'lucide-react'`)—they defeat tree-shaking and bundle thousands of unused icons.
 - **Never attach `onClick` directly to a Lucide icon** (`<Trash2 onClick={...} />`) instead of wrapping it in a native `<button>` or `<a href>`.
 - **Never mix mismatched icon sets or inconsistent stroke weights** on the same screen.
-- **Never import trademarked third-party brand logos from `lucide-react`** (removed in Lucide v1.0—use dedicated brand SVGs such as Simple Icons instead) or use Lucide for complex multi-color illustrations.
+- **Never import trademarked third-party brand logos from `lucide-react`** (removed in Lucide v1.0—use dedicated brand SVGs such as Simple Icons instead), removed v0.x icon aliases (`AlertTriangle`, `CheckCircle2`), or removed `absoluteStrokeWidth`—and never use Lucide for complex multi-color illustrations.
 
 ## Minimal patterns
 
@@ -62,13 +62,13 @@ export function ToolbarActions({
 ### Typed `LucideIcon` prop and tree-shakable lookup map
 
 ```tsx
-import { AlertTriangle, CheckCircle2, Info, type LucideIcon } from 'lucide-react';
+import { CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 
 type StatusTone = 'success' | 'warning' | 'info';
 
 const STATUS_ICONS: Record<StatusTone, LucideIcon> = {
-  success: CheckCircle2,
-  warning: AlertTriangle,
+  success: CircleCheck,
+  warning: TriangleAlert,
   info: Info,
 };
 

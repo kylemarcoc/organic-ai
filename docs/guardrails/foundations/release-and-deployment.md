@@ -10,8 +10,8 @@ Non-overlapping rules live in sibling docs and skills: [Routing & URL State](rou
 
 ### Do
 
-- **Separate `Cache-Control` policies between entrypoints and content-hashed bundles:** serve `index.html`, public/unauthenticated SSR HTML documents, and service worker scripts (`sw.js`) with `Cache-Control: no-cache` (revalidating with the origin on each navigation; serve user-specific/authenticated SSR HTML with `Cache-Control: private, no-store` per [Security](security.md#guardrails)), while serving content-hashed JS, CSS, font, and image assets with `public, max-age=31536000, immutable`.
-- **Enforce strict SPA and SSR rewrite boundaries:** configure static hosts and proxies to rewrite unknown navigation routes to the app shell only for HTML page requests—return genuine `404` responses (never `200 text/html`) for missing `.js`, `.css`, `.map`, media, or `/api/*` paths, and keep router `base` paths aligned with the host path.
+- **Separate `Cache-Control` policies between entrypoints, APIs, and content-hashed bundles:** serve `index.html`, public/unauthenticated SSR HTML documents, and service worker scripts (`sw.js`) with `Cache-Control: no-cache` (revalidating with the origin on each navigation; serve user-specific/authenticated SSR HTML with `Cache-Control: private, no-store` per [Security](security.md#guardrails)), set endpoint-specific caching on `/api/*` (`no-store` for private data), and serve content-hashed JS, CSS, font, and image assets with `public, max-age=31536000, immutable`.
+- **Enforce strict SPA and SSR rewrite boundaries:** configure static hosts and proxies to rewrite unknown navigation routes to the app shell only for HTML page requests—proxy `/api/*` to the backend or return genuine `404` responses (JSON `404` for `/api/*`, never `200 text/html`) for missing `.js`, `.css`, `.map`, media, or `/api/*` paths, and keep router `base` paths aligned with the host path.
 - **Separate public build-time env from runtime/server configuration:** validate public build inputs (`VITE_*`, `NEXT_PUBLIC_*`) with [Zod](../framework-agnostic/zod.md) at startup, keep private credentials server-only ([Security](security.md)), and load mutable per-environment settings at runtime (or build per target) when one artifact promotes across environments.
 - **Stamp every deployed artifact with a traceable release identifier:** embed the commit SHA or release version at build time (`VITE_APP_RELEASE` / meta tag / response header) so live checks, telemetry, and error logs identify the serving revision unambiguously.
 - **Keep production source maps off public static paths when code is private:** emit hidden source maps (`sourcemap: 'hidden'` or equivalent), upload them to telemetry/artifact storage keyed by the release identifier, and block public `.map` delivery unless source visibility is intentional.
@@ -27,17 +27,6 @@ Non-overlapping rules live in sibling docs and skills: [Routing & URL State](rou
 - **Never purge previous-release hashed chunks immediately on rollout** while active sessions still reference the prior entry document.
 
 ## Minimal patterns
-
-### Host-agnostic HTTP cache and rewrite policy
-
-| Request / resource | `Cache-Control` header | Missing-path / rewrite behavior |
-| --- | --- | --- |
-| Entry document (`index.html`, public SSR HTML) | `no-cache` (`private, no-store` for user-specific SSR HTML per [Security](security.md#guardrails)) | Serve fresh document; resolve app routes here |
-| Service worker (`sw.js`) | `no-cache` (never `immutable`) | Exact file or `404`; never rewrite to HTML |
-| Hashed assets (`/assets/*-[hash].js`, `.css`) | `public, max-age=31536000, immutable` | Return `404` when absent—never `200 text/html` |
-| Missing static or map paths (`*.js`, `*.css`, `*.map`) | No cache (or short error cache) | Genuine `404`; keep `.map` private by default |
-| API endpoints (`/api/*`) | Endpoint-specific (`no-store` for private data) | Proxy to backend / return JSON `404`—never SPA HTML |
-| Unknown app route (`/orders/42`) | Inherits entry HTML (`no-cache`) | Rewrite HTML navigations to SPA shell (or SSR handler) |
 
 ### Traceable public release metadata at startup
 

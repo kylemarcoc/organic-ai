@@ -57,6 +57,7 @@ requirements, or behavior that the app relies on.
 | Zod | `zod` | [Releases](https://github.com/colinhacks/zod/releases), [Documentation](https://zod.dev/) |
 | Axios | `axios` | [Releases](https://github.com/axios/axios/releases), [Documentation](https://axios-http.com/) |
 | Redux Toolkit & RTK Query *(optional)* | `@reduxjs/toolkit`, `react-redux` | [Releases](https://github.com/reduxjs/redux-toolkit/releases), [Documentation](https://redux-toolkit.js.org/) |
+| Storybook *(optional)* | `storybook`, framework adapter (e.g., `@storybook/react-vite`), and active addons | [Releases](https://github.com/storybookjs/storybook/releases), [Migration guide](https://storybook.js.org/docs/migration-guide) |
 
 Hooks come with React. If TypeScript, linting, DevTools, or a Tailwind
 integration is needed, check its compatibility as part of the relevant task.

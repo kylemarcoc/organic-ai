@@ -39,7 +39,7 @@ Non-overlapping rules live in sibling docs and skills: [Architecture](architectu
 
 ## Minimal patterns
 
-### Zod search-param parser and canonical serializer (Zod v4; note v3 fallback)
+### Zod search-param parser and canonical serializer
 
 ```ts
 import { z } from 'zod';
@@ -47,7 +47,6 @@ import { z } from 'zod';
 const catalogSearchSchema = z.object({
   q: z.string().max(100).catch(''),
   page: z.string().trim().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1)).catch(1),
-  // Zod v4+: z.stringbool(). On Zod v3, use z.enum(['true', 'false']).transform((v) => v === 'true').catch(false).
   archived: z.stringbool().catch(false),
   sort: z.enum(['updated', 'name']).catch('updated'),
 });

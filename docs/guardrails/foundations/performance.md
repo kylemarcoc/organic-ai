@@ -43,7 +43,6 @@ export function MediaShowcase() {
         alt="Workspace overview"
         width={1600}
         height={900}
-        // `fetchPriority` requires React 19+ / `@types/react >= 18.3`
         fetchPriority="high"
         className="aspect-video w-full rounded-lg object-cover"
       />
@@ -99,7 +98,6 @@ export function DrawerPanel({ open, children }: { open: boolean; children: React
   return (
     <aside
       aria-hidden={!open}
-      // Boolean `inert={!open}` requires React 19+ (on React 18, pass `inert={open ? undefined : ''}`).
       inert={!open}
       className={`fixed inset-y-0 right-0 w-80 bg-white shadow-lg transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${
         open ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'

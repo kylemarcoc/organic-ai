@@ -48,6 +48,14 @@ When a target repository uses or selects Redux instead of Zustand + TanStack Que
 | Zod | Runtime validation & type inference at untrusted/external boundaries | [framework-agnostic/zod.md](framework-agnostic/zod.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations) |
 | Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | [framework-agnostic/axios.md](framework-agnostic/axios.md) | [State, Requests & Forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios) |
 
+#### Optional tooling
+
+When a target repository uses or adopts a component workshop, apply these guardrails (omit when unused):
+
+| Technology | Owns (optional) | Guardrail doc | Primary skill |
+| --- | --- | --- | --- |
+| Storybook | Component workshop ESM config, typed CSF3/CSF Factories stories, per-story provider/mock isolation, `fn()` & `play` checks, `@storybook/addon-vitest` & `@storybook/addon-a11y` | [framework-agnostic/storybook.md](framework-agnostic/storybook.md) | [React UI Review](../../.agents/skills/react-web-ui-review/SKILL.md) |
+
 ## State and data ownership
 
 Give every piece of state **one** clear owner. Never mirror the same source of truth across two layers unless initializing an editable draft from fetched defaults ([State, requests, and forms](../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md)).

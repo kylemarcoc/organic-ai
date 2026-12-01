@@ -47,7 +47,7 @@ export function IconActionButton({
       onClick={onClick}
       className="inline-flex size-10 scroll-mt-16 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
     >
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" className="size-5 fill-current">
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 fill-current">
         <path d="M4 10h12v1.5H4V10z" />
       </svg>
     </button>
@@ -143,5 +143,5 @@ export function SaveStatusRegion({ statusMessage }: { statusMessage: string }) {
 
 - Complete affected user flows with keyboard only (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`), verifying logical Tab order, visible unobscured focus, and focus restoration after closing dialogs or deleting items.
 - Run Playwright + `@axe-core/playwright` scans after reaching each relevant interactive state (and optionally enable `eslint-plugin-jsx-a11y` for static JSX checks).
-- Skill and sibling references: [React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md), [UI Craft](ui-craft.md), [Testing](testing.md), [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Internationalization (i18n)](i18n.md), [React](../react-libraries/react.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React Hook Form](../react-libraries/react-hook-form.md), [Performance](performance.md).
+- Skill and sibling references: [React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md), [UI Craft](ui-craft.md), [Testing](testing.md), [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Internationalization (i18n)](i18n.md), [React](../react-libraries/react.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React Hook Form](../react-libraries/react-hook-form.md), [Performance](performance.md), [Storybook](../framework-agnostic/storybook.md).
 - Maintainer and standards docs: [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/), [MDN `<dialog>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog), [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing).

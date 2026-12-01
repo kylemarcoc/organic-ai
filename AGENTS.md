@@ -53,7 +53,7 @@ Follow the [tech guardrails](docs/guardrails/README.md) for
 [internationalization (i18n) defaults](docs/guardrails/foundations/i18n.md), and
 per-technology rules across React, JavaScript, TypeScript, Tailwind CSS, Lucide React,
 Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Redux
-Toolkit and RTK Query).
+Toolkit, RTK Query, and Storybook).
 
 - Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
   new app setup, prototype-to-React migration, architecture decisions,

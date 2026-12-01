@@ -16,7 +16,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Inspect installed `.d.ts` files for `@deprecated` before adding or copying imports.** Check type definitions and typecheck/lint output whenever adding new symbols, and replace deprecated APIs with the installed major version's supported alternative.
 - **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint.
 - **Enforce unused-code checks and narrow caught errors:** enable `noUnusedLocals` / `noUnusedParameters` (or `@typescript-eslint/no-unused-vars`) to keep dead code out, rely on `useUnknownInCatchVariables` (included in `strict: true`), and narrow `catch (error: unknown)` explicitly (e.g., `error instanceof Error`) before reading `.message` or rethrowing with `{ cause: error }`.
-- **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` (plus `SubmitEvent` / `SubmitEventHandler` on `@types/react` 19.2+, or `FormEvent<HTMLFormElement>` / `FormEventHandler<HTMLFormElement>` on earlier releases) over deprecated `ElementRef`, `MutableRefObject`, and deprecated form aliases.
+- **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `SubmitEvent`, `SubmitEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `ElementRef`, `MutableRefObject`, `FormEvent`, and `FormEventHandler` (`@types/react` 19.2+).
 - **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
 
 ### Don't
@@ -32,7 +32,6 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 ### Discriminated union state and React 19.2+ event/ref types
 
 ```tsx
-// `@types/react` 19.2+: use FormEvent<HTMLFormElement> on earlier versions.
 import type { ChangeEvent, ComponentProps, RefObject, SubmitEvent } from 'react';
 
 export type AsyncViewState<T> =
