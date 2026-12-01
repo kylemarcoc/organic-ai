@@ -36,7 +36,7 @@ skill analyze the repository and initialize a root `AGENTS.md` directly.
 - [Tech guardrails](docs/guardrails/README.md) organizes concise, enforceable
   guardrails into `foundations/`, `react-libraries/`, and `framework-agnostic/`
   for the default React stack (plus optional Redux Toolkit and RTK Query) and
-  reusable TypeScript/web tools.
+  reusable JavaScript/TypeScript/web tools.
 
 ## Skill catalog
 

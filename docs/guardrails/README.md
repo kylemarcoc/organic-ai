@@ -41,6 +41,7 @@ When a target repository uses or selects Redux instead of Zustand + TanStack Que
 
 | Technology | Owns | Guardrail doc | Primary skill |
 | --- | --- | --- | --- |
+| JavaScript | Modern ECMAScript runtime semantics (ES2015–ES2026), ESM hygiene, async/cancellation, immutability, collections, target/Baseline compatibility | [framework-agnostic/javascript.md](framework-agnostic/javascript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | TypeScript | Static types, strictness, file extensions, event/ref contracts | [framework-agnostic/typescript.md](framework-agnostic/typescript.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Tailwind CSS | Utility styling, design tokens, layout spacing/cascade layers, responsive rules, focus/motion styles | [framework-agnostic/tailwind-css.md](framework-agnostic/tailwind-css.md) | [React & Tailwind](../../.agents/skills/react-web-engineering/references/react-and-tailwind.md) |
 | Zod | Runtime validation & type inference at untrusted/external boundaries | [framework-agnostic/zod.md](framework-agnostic/zod.md) | [Project Architecture](../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations) |

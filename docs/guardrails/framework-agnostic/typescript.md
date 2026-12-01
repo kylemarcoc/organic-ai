@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-TypeScript owns compile-time contracts across React components, hooks, schemas, API clients, tests, and config files. Compile-time types complement—but never replace—runtime validation at untrusted boundaries ([Zod](zod.md)).
+TypeScript owns compile-time contracts across React components, hooks, schemas, API clients, tests, and config files. Compile-time types complement—but never replace—runtime ECMAScript semantics ([JavaScript](javascript.md)) or runtime validation at untrusted boundaries ([Zod](zod.md)).
 
 ## Guardrails
 
@@ -76,5 +76,5 @@ export type { ButtonProps };
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Skill and sibling references: [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Skill and sibling references: [JavaScript](javascript.md), [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
 - Maintainer docs: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), [TSConfig Reference](https://www.typescriptlang.org/tsconfig/).
