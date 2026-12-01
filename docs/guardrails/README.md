@@ -17,6 +17,7 @@ Actionable guardrails organized into three folders so React-specific libraries a
 | Error Handling | Route/feature Error Boundaries, async/event failure propagation, `AbortError` handling, `{ cause }` normalization & redaction, stale-chunk recovery | [foundations/error-handling.md](foundations/error-handling.md) | [React Production Debugging](../../.agents/skills/react-web-production-debugging/SKILL.md) |
 | Routing & URL State | URL as shareable state owner, typed search-param validation & serialization, `push` vs. `replace`, unrelated-param preservation, deep-link/404 parity, transition lifecycle | [foundations/routing-and-url-state.md](foundations/routing-and-url-state.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 | Release & Deployment | `Cache-Control` headers, SPA/SSR rewrites, build vs. runtime public env, release SHA tags, source-map exposure, SW & asset rollouts | [foundations/release-and-deployment.md](foundations/release-and-deployment.md) | [React Release Verification](../../.agents/skills/react-web-release-verification/SKILL.md) |
+| Internationalization (i18n) | BCP 47 locale & IANA time-zone pinning, `Intl.*` formatting, `<html lang>`/`dir`, externalized ICU catalogs, lazy locale loading, RTL/bidi & logical CSS, IME hygiene | [foundations/i18n.md](foundations/i18n.md) | [React Web Engineering](../../.agents/skills/react-web-engineering/SKILL.md) |
 
 ### React libraries (`react-libraries/`)
 

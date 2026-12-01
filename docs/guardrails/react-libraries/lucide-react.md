@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Lucide React owns **UI iconography** in React apps (action icons, navigation glyphs, status indicators) when the target repository has not standardized on another icon library. It must **not** own interactive button or link semantics ([Accessibility](../foundations/accessibility.md)), layout, sizing, or color tokens ([Tailwind CSS](../framework-agnostic/tailwind-css.md)), or third-party brand logos and complex illustrations.
+Lucide React owns **UI iconography** in React apps (action icons, navigation glyphs, status indicators) when the target repository has not standardized on another icon library. It must **not** own interactive button or link semantics ([Accessibility](../foundations/accessibility.md)), layout, sizing, or color tokens ([Tailwind CSS](../framework-agnostic/tailwind-css.md)), RTL directional icon mirroring ([Internationalization (i18n)](../foundations/i18n.md)), or third-party brand logos and complex illustrations.
 
 ## Guardrails
 
@@ -88,5 +88,5 @@ export function StatusBadge({ tone, label }: { tone: StatusTone; label: string }
 
 - Inspect production build output (`vite build` or equivalent) to confirm only imported icons are bundled rather than the full `lucide-react` catalog.
 - Verify icon-only controls pass keyboard navigation and `@axe-core/playwright` accessible-name checks ([Accessibility](../foundations/accessibility.md)).
-- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](../foundations/performance.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md).
+- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](../foundations/performance.md), [Internationalization (i18n)](../foundations/i18n.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md).
 - Maintainer docs: [Lucide React guide](https://lucide.dev/guide/packages/lucide-react), [Lucide DynamicIcon](https://lucide.dev/guide/packages/lucide-react#dynamic-icon), [Lucide releases](https://github.com/lucide-icons/lucide/releases).

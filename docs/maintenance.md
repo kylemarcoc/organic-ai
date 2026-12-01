@@ -38,7 +38,7 @@ Inspect files pairwise across all 5 high-overlap seams rather than skimming line
 
 1. **Root co-loaded seam:** `AGENTS.md` ↔ `RULES.md` ↔ `README.md` ↔ `.agents/memory/README.md`.
 2. **Guardrail ↔ Primary Skill / `references/` seam:** Every row in [Technology guardrails](guardrails/README.md#technology-guardrails) compared against its paired primary skill and `references/`.
-3. **Guardrail ↔ Guardrail cross-cutting seam:** High-overlap clusters (`javascript` / `typescript` / `architecture` / `error-handling`; `accessibility` / `ui-craft` / `tailwind-css` / `lucide-react`; `error-handling` / `axios` / `tanstack-query` / `react`; `routing-and-url-state` / `security` / `release-and-deployment`; `zustand` / `redux-toolkit`; `tanstack-query` / `rtk-query`).
+3. **Guardrail ↔ Guardrail cross-cutting seam:** High-overlap clusters (`javascript` / `typescript` / `architecture` / `error-handling`; `accessibility` / `ui-craft` / `tailwind-css` / `lucide-react` / `i18n`; `error-handling` / `axios` / `tanstack-query` / `react`; `routing-and-url-state` / `security` / `release-and-deployment` / `i18n`; `zustand` / `redux-toolkit`; `tanstack-query` / `rtk-query`).
 4. **Intra-file seam:** `Do` vs. `Don't` rationales, summary vs. detail blocks, and repeated checklists or tables within each file.
 5. **Adoption & selective-stack slice seam:** `.agents/skills/adopt-organic-ai/SKILL.md` exclusion of `docs/maintenance.md` and selective-stack slicing without leaving dangling links or copied greenfield defaults.
 
