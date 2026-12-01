@@ -86,7 +86,7 @@ export function ProgressBanner({
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            className="rounded-sm px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
           >
             Dismiss
           </button>

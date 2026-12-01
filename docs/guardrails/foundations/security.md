@@ -83,7 +83,7 @@ export function SafeHtml({ html, className }: SafeHtmlProps) {
 ### Origin-checked `postMessage` listener with Zod validation
 
 ```ts
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import type { z } from 'zod';
 
 export function useTrustedOriginMessage<T>(
@@ -91,17 +91,14 @@ export function useTrustedOriginMessage<T>(
   schema: z.ZodType<T>,
   onMessage: (payload: T, origin: string) => void,
 ): void {
-  const onMessageRef = useRef(onMessage);
-  useEffect(() => {
-    onMessageRef.current = onMessage;
-  }, [onMessage]);
+  const handleTrustedMessage = useEffectEvent(onMessage);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<unknown>) => {
       if (!allowedOrigins.includes(event.origin)) return;
       const parsed = schema.safeParse(event.data);
       if (!parsed.success) return;
-      onMessageRef.current(parsed.data, event.origin);
+      handleTrustedMessage(parsed.data, event.origin);
     };
 
     window.addEventListener('message', handleMessage);

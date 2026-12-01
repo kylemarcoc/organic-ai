@@ -18,9 +18,9 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 
 ### Don't
 
-- **Never use deprecated Zod v3 APIs** (`z.string().email()`, `z.string().url()`, `error.flatten()`, `z.ZodSchema`) in Zod v4+ codebases.
+- **Never use deprecated Zod v3 APIs** (`z.string().email()`, `z.string().url()`, `.strict()`, `.passthrough()`, `error.flatten()`, `z.ZodSchema`) in Zod v4+ codebases.
 - **Never use `z.coerce.boolean()` on string env vars or URL params.**
-- **Never use `.passthrough()` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
+- **Never use `z.looseObject(...)` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
 - **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
 - **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 

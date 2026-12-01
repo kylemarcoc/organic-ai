@@ -164,7 +164,7 @@ export function MetricsPanel({ endpoint }: { endpoint: string }) {
     <ErrorBoundary resetKeys={[endpoint]}>
       <Suspense
         fallback={
-          <div className="h-48 w-full animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+          <div className="h-48 w-full animate-pulse rounded-sm bg-slate-100 motion-reduce:animate-none" />
         }
       >
         <HeavyChart refreshCount={ticks} />
