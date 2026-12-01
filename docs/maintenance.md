@@ -66,3 +66,28 @@ All exit gates must pass on the final working tree before finishing:
 - **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill and guardrail files on disk with zero stale or missing entries.
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
 - **Hygiene & adoption isolation:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md`, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.
+
+## Adoption compatibility
+
+When a change renames, removes, or consolidates an adoptable skill or guardrail,
+exercise the upgrade in a disposable Git repository that adopted the affected
+guidance at the previous source revision. Use the [adoption upgrade workflow](../.agents/skills/adopt-organic-ai/SKILL.md#upgrade-existing-guidance)
+and verify the expected additions and removals and the preservation of local
+guidance. Check links, anchors, and mappings after the adoption record is
+written. Commit the verified result in the fixture, repeat adoption with the
+same revision and scope, and confirm `git status --porcelain` is empty.
+
+### Release verification consolidation fixture
+
+1. Create a disposable React repository with an `AGENTS.md` instruction that
+   release approvals require a second reviewer. Adopt only the
+   `react-web-release-verification` skill at source commit
+   `0fcef579f1d61e38c0c3131e0e692675648ab2f9`, using `engineering/skills/`
+   as the target skill root. Keep the link to the adopted skill in `AGENTS.md`
+   and commit the baseline with its adoption record. Include only the shared
+   guidance required by adoption and prune links to omitted guidance.
+2. Upgrade to `8dcbe29` with the same scope. Confirm
+   `engineering/skills/react-web-production-debugging/SKILL.md` exists, the
+   old skill directory is retired, and the local release approval rule is
+   preserved. Confirm the target's link reaches the replacement and the
+   adoption record points to the new source revision and skill mapping.
