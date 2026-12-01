@@ -9,7 +9,12 @@ Read the behavior contract, feature entry point, nearby tests, runner config,
 and CI checks. Use the app's package manager, runners, and fixtures. Apply
 [React testing guardrails](../../../docs/guardrails/foundations/testing.md) for
 layer selection, accessible locators, `userEvent`, MSW boundary mocks, retrying
-assertions, per-test isolation, and trace diagnostics.
+assertions, per-test isolation, and trace diagnostics. When Storybook is
+configured, apply
+[Storybook guardrails](../../../docs/guardrails/framework-agnostic/storybook.md)
+for `@storybook/addon-vitest` and component `play` checks; for localized apps,
+include pseudo-localization, `dir="rtl"`, IME, and SSR hydration checks per
+[Internationalization (i18n) guardrails](../../../docs/guardrails/foundations/i18n.md).
 
 ## Browser end-to-end
 

@@ -23,7 +23,7 @@ Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), 
 ### Don't
 
 - **Never concatenate dynamic class names** (`bg-${tone}-500` or `'text-' + size`)—Tailwind's scanner only detects complete class candidates in source text.
-- **Never fight Tailwind specificity with scattered `!important` (`!`) overrides** or arbitrary pixel values when a theme token exists.
+- **Never fight Tailwind specificity with scattered `!important` trailing `!` overrides (such as `mt-4!`)** or arbitrary pixel values when a theme token exists.
 - **Never hardcode outer margins (`mt-*`, `mb-*`, `mx-*`) on reusable component roots or use `space-x-*` on wrapping flex rows**—let the parent layout container space siblings with `gap-*`.
 - **Never write unlayered custom CSS resets or overrides alongside Tailwind v4 utilities, legacy `@tailwind` directives / `tailwind.config.*`, or arbitrary `z-[9999]` overrides**—use `@layer base`/`@layer components` and `isolate`.
 - **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` outline (or `outline-hidden` / `outline-transparent` alongside `ring-*` for `forced-colors`).**
@@ -101,8 +101,8 @@ export function ProgressBanner({
         aria-valuenow={clamped}
       >
         <div
-          className="h-full bg-current transition-[width] motion-reduce:transition-none"
-          style={{ width: `${clamped}%` } satisfies CSSProperties}
+          className="h-full w-full origin-left bg-current transition-transform motion-reduce:transition-none rtl:origin-right"
+          style={{ transform: `scaleX(${clamped / 100})` } satisfies CSSProperties}
         />
       </div>
     </div>

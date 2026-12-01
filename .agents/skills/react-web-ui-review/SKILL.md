@@ -20,7 +20,12 @@ loading, empty, and error states where they affect the layout.
 Verify visual craft and restraint against that baseline and the
 [UI Craft guardrails](../../../docs/guardrails/foundations/ui-craft.md#guardrails),
 flagging visual regressions or decorative clutter that does not serve clarity or
-feedback.
+feedback. When the app supports multiple locales or RTL layouts, check text
+expansion and `dir="rtl"` alignment per
+[Internationalization (i18n) guardrails](../../../docs/guardrails/foundations/i18n.md).
+When Storybook is configured, verify component stories and isolated state
+coverage against optional
+[Storybook guardrails](../../../docs/guardrails/framework-agnostic/storybook.md#guardrails).
 
 For visual fixes, capture before-and-after screenshots when browser tooling
 allows. Keep viewport, theme, data, and state comparable, and verify the change

@@ -39,8 +39,9 @@ per-request SSR store isolation.
 Follow [TanStack Query guardrails](../../../../docs/guardrails/react-libraries/tanstack-query.md)
 (or [RTK Query](../../../../docs/guardrails/react-libraries/rtk-query.md) when
 Redux is used) and [Axios guardrails](../../../../docs/guardrails/framework-agnostic/axios.md)
-for query key factories, `AbortSignal` cancellation, single-owner retries,
-background-refresh errors, and cache invalidation or optimistic rollback.
+(when used, or native `fetch`) for query key factories, `AbortSignal`
+cancellation, single-owner retries, background-refresh errors, and cache
+invalidation or optimistic rollback.
 
 [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys),
 [Important defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults),

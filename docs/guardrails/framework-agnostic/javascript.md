@@ -18,7 +18,7 @@ Adjacent domains belong to sibling guardrails: [TypeScript](typescript.md) owns 
 - **Copy before sorting or mutating shared arrays and objects:** prefer non-mutating array methods (`toSorted()`, `toReversed()`, `toSpliced()`, `with()`) when the project's `tsconfig` `lib` and runtime targets include ES2023+, or shallow copies (`[...items].sort(...)`) on older targets; use `structuredClone()` over lossy `JSON.parse(JSON.stringify(...))` when deep-cloning data (noting functions, DOM nodes, and Symbols are not cloneable).
 - **Use prototype-safe property checks and collections:** check own properties with `Object.hasOwn(obj, key)` (ES2022+); store arbitrary or untrusted dynamic string keys (including prototype keys such as `constructor`, `toString`, or `__proto__`) in a `Map` or `Object.create(null)` dictionary; and use `Set` for repeated dynamic membership lookups inside loops.
 - **Keep equality, fallback, and numeric math explicit:** compare with `===`/`!==` (and `Object.is` when `NaN` or `-0` matters); prefer `??` over `||` whenever `0`, `""`, `NaN`, or `false` are valid values; validate numbers with `Number.isFinite`, `Number.isNaN`, and explicit radix `Number.parseInt(value, 10)`; and represent currency or exact decimal quantities as integer minor units or with a decimal library (see [Routing & URL State](../foundations/routing-and-url-state.md) and [Zod](zod.md) for boundary coercion).
-- **Keep dates, composition, and regular expressions safe and predictable:** reuse hoisted `Intl.DateTimeFormat`/`Intl.NumberFormat` instances and store/exchange timestamps as ISO-8601 UTC strings or epoch milliseconds instead of ambiguous `Date` parsing or in-place mutation; favor plain functions, closures, and modules over deep `class` inheritance (reserving `class` for `Error` subclasses, `Symbol.dispose` resource owners, or framework contracts); and escape untrusted dynamic regex inputs (`RegExp.escape` when supported or explicit metacharacter escaping) while avoiding catastrophic backtracking (ReDoS) or shared stateful `/g`/`/y` `RegExp` instances.
+- **Keep dates, composition, and regular expressions safe and predictable:** reuse hoisted `Intl.DateTimeFormat`/`Intl.NumberFormat` instances (use bounded `(locale, options)` caches with explicit `locale`/`timeZone` pinning in multi-locale apps per [Internationalization (i18n)](../foundations/i18n.md)) and store/exchange timestamps as ISO-8601 UTC strings or epoch milliseconds instead of ambiguous `Date` parsing or in-place mutation; favor plain functions, closures, and modules over deep `class` inheritance (reserving `class` for `Error` subclasses, `Symbol.dispose` resource owners, or framework contracts); and escape untrusted dynamic regex inputs (`RegExp.escape` when supported or explicit metacharacter escaping) while avoiding catastrophic backtracking (ReDoS) or shared stateful `/g`/`/y` `RegExp` instances.
 - **Enforce baseline syntax hygiene mechanically in ESLint:** enable `@eslint/js` `js.configs.recommended`, `no-var`, `prefer-const`, and `eqeqeq` (matching project convention) inside the Flat Config owned by [Architecture](../foundations/architecture.md) and paired with [TypeScript](typescript.md).
 
 ### Don't
@@ -49,9 +49,19 @@ export async function fetchSummaries(urls, { signal, timeoutMs = 5000 } = {}) {
     }),
   );
 
-  return results.flatMap((entry) =>
-    entry.status === 'fulfilled' ? [entry.value] : [],
-  );
+  // Propagate caller cancellation explicitly instead of masking it as partial/empty data.
+  signal?.throwIfAborted();
+
+  const items = [];
+  const errors = [];
+  for (const entry of results) {
+    if (entry.status === 'fulfilled') {
+      items.push(entry.value);
+    } else {
+      errors.push(entry.reason);
+    }
+  }
+  return { items, errors };
 }
 ```
 
@@ -96,5 +106,5 @@ export function snapshotDraft(draft) {
 ## Verification and references
 
 - Run ESLint (with `@eslint/js` `js.configs.recommended`, `no-var`, `prefer-const`, and `eqeqeq`), `tsc --noEmit` to verify `target`/`lib` compatibility, and unit tests covering async cancellation, partial failures, falsy defaults (`0`/`""`/`false`), and prototype-key inputs.
-- Skill and sibling references: [TypeScript](typescript.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Performance](../foundations/performance.md), [Security](../foundations/security.md), [Routing & URL State](../foundations/routing-and-url-state.md), [Zod](zod.md), [React](../react-libraries/react.md), [Maintain quality](../../../RULES.md#maintain-quality).
+- Skill and sibling references: [TypeScript](typescript.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Performance](../foundations/performance.md), [Security](../foundations/security.md), [Routing & URL State](../foundations/routing-and-url-state.md), [Internationalization (i18n)](../foundations/i18n.md), [Zod](zod.md), [React](../react-libraries/react.md), [Maintain quality](../../../RULES.md#maintain-quality).
 - Maintainer and standards docs: [MDN JavaScript Reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference), [TC39 Finished Proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md), [Web Platform Baseline](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility), [ESLint Rules Reference (`@eslint/js`)](https://eslint.org/docs/latest/rules/).

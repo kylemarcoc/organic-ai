@@ -10,7 +10,11 @@ points, and acceptance criteria. Choose the simplest implementation that
 preserves behavior and makes ownership of state, requests, and validation clear.
 Use the project's language, package manager, existing component and test
 conventions, and [tech guardrails](../../../docs/guardrails/README.md)
-when present.
+when present—including
+[JavaScript](../../../docs/guardrails/framework-agnostic/javascript.md),
+[TypeScript](../../../docs/guardrails/framework-agnostic/typescript.md),
+[Routing & URL State](../../../docs/guardrails/foundations/routing-and-url-state.md),
+and [Internationalization (i18n)](../../../docs/guardrails/foundations/i18n.md).
 
 ## Choose the relevant reference
 
@@ -27,7 +31,7 @@ when present.
   components, effects, rendering, responsive styles, icons, and accessibility.
 - [State, requests, and forms](references/state-requests-and-forms.md) for
   integrating API-backed screens and deciding when to use Zustand, TanStack
-  Query, React Hook Form, and Axios.
+  Query, React Hook Form, and Axios (or optional Redux Toolkit and RTK Query).
 
 ## Deliver the change
 

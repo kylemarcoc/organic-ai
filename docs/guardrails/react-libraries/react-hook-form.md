@@ -20,7 +20,7 @@ React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registrati
 
 - **Never use deprecated React Hook Form exports** (`FormStateSubscribe`, `FormStateSubscribeProps`, `NestedValue`)—use `FormState`, `FormStateProps`, and standard typed objects/arrays instead.
 - **Never omit `defaultValues` and rely on `undefined` -> string transitions.**
-- **Never wrap form submissions in an empty `catch {}` or discard user edits on a failed save**—keep edited values intact and surface a sanitized error via `setError` so the user can fix and retry.
+- **Never swallow form submit errors in an empty `catch {}` or discard user edits on a failed save** ([Error Handling](../foundations/error-handling.md#dont)).
 - **Never duplicate form draft values in React `useState`, [Zustand](zustand.md), or [Redux Toolkit](redux-toolkit.md)** alongside React Hook Form, and always clear any intentionally persisted or shared drafts on logout or account switch.
 
 ## Minimal patterns

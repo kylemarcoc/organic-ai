@@ -25,7 +25,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Never suppress `@typescript-eslint/no-deprecated` or `no-restricted-imports`** via inline disable comments or overrides to keep legacy imports compiling.
 - **Never cast unvalidated external JSON, URL params, or `localStorage` values with `as MyType`.**
 - **Never cast caught errors with `as Error`**—narrow `unknown` errors explicitly before reading `.message` (see [Error Handling](../foundations/error-handling.md) for catch propagation rules).
-- **Never duplicate schema types by hand** when a Zod schema already owns the runtime contract (`z.infer<typeof Schema>`).
+- **Never duplicate hand-written types for contracts owned by a [Zod](zod.md#dont) schema**—derive types via `z.infer` / `z.input` / `z.output`.
 
 ## Minimal patterns
 

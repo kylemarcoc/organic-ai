@@ -94,6 +94,8 @@ the framework supports it. [Creating a React App](https://react.dev/learn/creati
 
 Enforce layer boundaries and server-only isolation per
 [React architecture guardrails](../../../../docs/guardrails/foundations/architecture.md),
+keep shareable navigation and filter state in the router per
+[Routing & URL State guardrails](../../../../docs/guardrails/foundations/routing-and-url-state.md),
 and assign a single owner for each kind of state via
 [state, requests, and forms](state-requests-and-forms.md).
 [Thinking in React](https://react.dev/learn/thinking-in-react),
@@ -118,7 +120,8 @@ Paths below are relative to `src/`. Angle brackets indicate a name to substitute
 
 Follow [React architecture guardrails](../../../../docs/guardrails/foundations/architecture.md)
 for layer direction, shared code promotion, naming, and FSD/hexagonal/workspace
-rules. Pattern-specific details:
+rules, and [Zod guardrails](../../../../docs/guardrails/framework-agnostic/zod.md)
+for runtime boundary schemas. Pattern-specific details:
 
 - In hexagonal layouts, keep business rules in `domain/`, use cases in
   `application/use-cases/`, and external ports in `application/ports/` under

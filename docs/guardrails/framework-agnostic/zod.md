@@ -22,7 +22,7 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 - **Never use `z.coerce.boolean()` on string env vars or URL params.**
 - **Never use `z.looseObject(...)` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
 - **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
-- **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
+- **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([Security](../foundations/security.md#do), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
 
 ## Minimal patterns
 

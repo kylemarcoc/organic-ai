@@ -13,7 +13,7 @@ Lucide React owns **UI iconography** in React apps (action icons, navigation gly
 - **Type icon props and wrappers with `LucideIcon` and `LucideProps`** from `lucide-react` rather than loose component types (`React.ComponentType<any>`).
 - **Keep icon styling consistent with `currentColor`, Tailwind `size-* shrink-0`, and shared defaults:** inherit color from surrounding text (`currentColor`), size consistently via Tailwind `size-*` + `shrink-0` in flex layouts (or a consistent `size` prop without mixing conflicting `size` and `w-*`/`h-*` utilities), and use `LucideProvider` (available in `lucide-react` v1+) when setting app- or subtree-wide defaults (`strokeWidth`, `size`, `color`) rather than repeating props at every call site.
 - **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../foundations/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit on custom SVGs).
-- **Avoid deprecated or removed Lucide APIs:** inspect installed `.d.ts` definitions and `@typescript-eslint/no-deprecated` before importing icon names, and use `nonScalingStroke` (v1.0+) instead of removed v0.x `absoluteStrokeWidth`.
+- **Use current Lucide v1+ APIs:** use `nonScalingStroke` for constant stroke thickness and verify icon exports against installed `.d.ts` types per [TypeScript](../framework-agnostic/typescript.md#do).
 
 ### Don't
 

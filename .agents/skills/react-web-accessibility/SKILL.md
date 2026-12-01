@@ -13,8 +13,10 @@ description: Audit browser accessibility or implement complex keyboard, focus, a
 ## Check affected behavior
 
 Verify behavior against [React accessibility guardrails](../../../docs/guardrails/foundations/accessibility.md#guardrails)
-(and [React Hook Form guardrails](../../../docs/guardrails/react-libraries/react-hook-form.md)
-for field error wiring):
+(plus [React Hook Form guardrails](../../../docs/guardrails/react-libraries/react-hook-form.md)
+for field error wiring and
+[Internationalization (i18n) guardrails](../../../docs/guardrails/foundations/i18n.md)
+for `<html lang>`/`dir`, inline `lang`, localized accessible names, and IME-safe inputs):
 
 - **Rendered roles, names, and widget contracts:** inspect rendered semantics
   and verify custom widgets end-to-end against [APG patterns](https://www.w3.org/WAI/ARIA/apg/patterns/).

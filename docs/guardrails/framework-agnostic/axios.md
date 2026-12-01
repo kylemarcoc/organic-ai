@@ -20,7 +20,7 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 
 - **Never swallow HTTP errors or mask failed requests** ([Error Handling](../foundations/error-handling.md#dont))—only explicit cancellations (`axios.isCancel`) may bypass error UI.
 - **Never use deprecated `HttpStatusCode` aliases** (`PayloadTooLarge`, `UnprocessableEntity`)—prefer `ContentTooLarge` and `UnprocessableContent` when referencing Axios status enums.
-- **Never call `axios` directly inside React components or `useEffect`** when the feature uses API modules + TanStack Query.
+- **Never call `axios` directly inside React components or `useEffect`** when the feature uses API modules with TanStack Query or optional RTK Query.
 - **Never pass unnormalized `AxiosError` instances or raw header objects** into UI error state or telemetry ([Error Handling](../foundations/error-handling.md#dont)).
 - **Never omit timeouts** on client requests.
 
@@ -79,7 +79,13 @@ export function normalizeHttpError(error: unknown): never {
       raw.message.trim().length > 0
         ? raw.message
         : 'Request failed. Please try again.';
-    throw new HttpClientError(toAppErrorCode(status), message, status, { cause: error });
+    const sanitizedCause = {
+      name: error.name,
+      code: error.code,
+      status,
+      message: error.message,
+    };
+    throw new HttpClientError(toAppErrorCode(status), message, status, { cause: sanitizedCause });
   }
   throw new HttpClientError('UNKNOWN', 'Request failed. Please try again.', undefined, {
     cause: error,

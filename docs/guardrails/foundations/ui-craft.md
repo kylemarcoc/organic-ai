@@ -4,7 +4,7 @@
 
 UI Craft owns styling-agnostic visual hierarchy, typography and spacing rhythm, surface restraint, responsive layout resilience, complete interactive and async UI state anatomy, action hierarchy, honest domain copy, and anti-AI-slop defaults.
 
-Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, layout spacing/cascade layers, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; [Internationalization (i18n)](i18n.md) owns localized copy, text-expansion headroom, and RTL/bidi layout; and [React](../react-libraries/react.md) owns pure rendering and state ownership. For rendered visual QA across viewports, follow [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md); for reference-driven component creation, follow [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
+Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, retry/recovery semantics, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, layout spacing/cascade layers, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; [Internationalization (i18n)](i18n.md) owns localized copy, text-expansion headroom, and RTL/bidi layout; and [React](../react-libraries/react.md) owns pure rendering and state ownership. For rendered visual QA across viewports, follow [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md); for reference-driven component creation, follow [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
 
 ## Guardrails
 
@@ -79,12 +79,12 @@ export function LedgerTableSection({
       </div>
 
       <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+        <table className="min-w-full divide-y divide-slate-200 text-start text-sm">
           <thead className="bg-slate-50 text-slate-700">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-medium">Account</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Reference</th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">Amount</th>
+              <th scope="col" className="px-4 py-2.5 text-end font-medium">Amount</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 text-slate-900">
@@ -92,7 +92,7 @@ export function LedgerTableSection({
               <tr key={row.id}>
                 <td className="max-w-xs truncate px-4 py-2.5 font-medium">{row.account}</td>
                 <td className="px-4 py-2.5 text-slate-600 break-all">{row.reference}</td>
-                <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{row.amountFormatted}</td>
+                <td className="px-4 py-2.5 text-end whitespace-nowrap tabular-nums">{row.amountFormatted}</td>
               </tr>
             ))}
           </tbody>
