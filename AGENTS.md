@@ -74,11 +74,9 @@ Toolkit, RTK Query, and Storybook).
   critical loading or interaction path.
 - Use [React Web Security](.agents/skills/react-web-security/SKILL.md) for
   targeted security reviews or changes to how the app enforces trust boundaries.
-- Use [React Production Debugging](.agents/skills/react-web-production-debugging/SKILL.md)
-  for failures in production or staging and regressions after a release.
-- Use [React Release Verification](.agents/skills/react-web-release-verification/SKILL.md)
-  when preparing a release, verifying a deployment, or validating deployed
-  changes to CI, hosting, routing, or environment configuration.
+- Use [React Production Debugging and Release Verification](.agents/skills/react-web-production-debugging/SKILL.md)
+  when checking release readiness, verifying deployed CI, hosting, routing,
+  or environment changes, or diagnosing a failure in staging or production.
 
 Use TypeScript (including application code, tests, scripts, and config where
 the runtime supports it) and Tailwind CSS as defaults for new React projects,

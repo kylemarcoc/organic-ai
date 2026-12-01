@@ -64,6 +64,15 @@ editing.
     and clean up its links only if it has no local target customizations; if
     locally modified, keep the file intact and report the upstream removal for
     decision.
+  - Treat the consolidation of `react-web-release-verification` into
+    `react-web-production-debugging` as a replacement within the adopted
+    scope when the requested revision removes the former and includes the
+    latter. If the target adopted only release verification, integrate the
+    replacement in its skill root before retiring the old skill. If both
+    were adopted, update the existing debugging skill in place. Update
+    mappings and links after the replacement is integrated. Preserve and
+    report local customizations to the retired skill under the removal rule
+    above.
   - Surface newly added upstream skills or guardrails that match the target's
     stack as optional additions without silently expanding scope unless
     requested, while updating files within an already-adopted directory scope
