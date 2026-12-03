@@ -49,10 +49,11 @@ more specific instructions. Before changing project-wide structure, assess its
 workflows, existing conventions, and deployment constraints.
 [.agents/rules.json](.agents/rules.json) registers the
 [tech guardrails](docs/guardrails/README.md) in Antigravity via on-demand
-model decision (`trigger: model_decision`, excluding optional Redux Toolkit and
-RTK Query by default—swap `zustand.md` and `tanstack-query.md` in
-`.agents/rules.json` when adopting Redux, and exclude unused guardrails per
-target repo). For manual lookup, follow the
+model decision (`trigger: model_decision`, excluding optional Payments &
+Billing, SEO & Analytics, Redux Toolkit, and RTK Query by default—opt in when
+applicable, swap `zustand.md` and `tanstack-query.md` in `.agents/rules.json`
+when adopting Redux, and exclude unused guardrails per target repo). For manual
+lookup, follow the
 [tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/foundations/architecture.md),
 [security boundaries](docs/guardrails/foundations/security.md),
@@ -65,8 +66,8 @@ target repo). For manual lookup, follow the
 [release and deployment defaults](docs/guardrails/foundations/release-and-deployment.md),
 [internationalization (i18n) defaults](docs/guardrails/foundations/i18n.md), and
 per-technology rules across React, JavaScript, TypeScript, Tailwind CSS, Lucide React,
-Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Redux
-Toolkit, RTK Query, and Storybook).
+Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Payments &
+Billing, SEO & Analytics, Redux Toolkit, RTK Query, and Storybook).
 
 Use TypeScript (including application code, tests, scripts, and config where
 the runtime supports it) and Tailwind CSS as defaults for new React projects,

@@ -57,6 +57,8 @@ Install and wire only the capabilities required by the user's request, following
 | HTTP client | App needs shared interceptors/timeouts beyond `fetch` | Axios *(or native `fetch`)* | [Axios](../../../docs/guardrails/framework-agnostic/axios.md) |
 | Iconography | UI needs icons | Lucide React v1+ | [Lucide React](../../../docs/guardrails/react-libraries/lucide-react.md) |
 | Multi-locale / RTL | App targets multiple locales or RTL scripts | ICU library + lazy catalogs | [Internationalization (i18n)](../../../docs/guardrails/foundations/i18n.md) |
+| Payments & billing | App implements checkout, subscriptions, entitlements, or ads | Hosted checkout / tokenized SDK + webhook verification | [Payments & Billing](../../../docs/guardrails/foundations/payments-and-billing.md) |
+| Public SEO & analytics | App ships crawl-critical public routes or product telemetry | SSR/prerendered metadata + consent-gated analytics wrapper | [SEO & Analytics](../../../docs/guardrails/foundations/seo-and-analytics.md) |
 | E2E & accessibility tests | Critical cross-page journeys or a11y gates needed | Playwright + `@axe-core/playwright` | [Testing](../../../docs/guardrails/foundations/testing.md) / [Accessibility](../../../docs/guardrails/foundations/accessibility.md) |
 | Component workshop | User explicitly requests Storybook | Storybook v9/v10+ ESM | [Storybook](../../../docs/guardrails/framework-agnostic/storybook.md) |
 
@@ -68,7 +70,7 @@ When the user asks to include Organic AI guidance in the new repository:
 
 1. Copy `AGENTS.md`, `RULES.md`, `.agents/`, and `docs/guardrails/` into the target repo—**omit** `docs/maintenance.md` (source-only).
 2. Curate `.agents/rules.json` to match the scaffolded stack:
-   - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps).
+   - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps), and remove `payments-and-billing.md` or `seo-and-analytics.md` from `exclude` when those capabilities were scaffolded.
    - If Redux was selected, swap `zustand.md` and `tanstack-query.md` into `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
 
 For adopting or upgrading Organic AI in an existing repository, use [Adopt Organic AI](../adopt-organic-ai/SKILL.md) instead.

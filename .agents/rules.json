@@ -1,7 +1,11 @@
 {
   "entries": [
     {
-      "path": "docs/guardrails/foundations"
+      "path": "docs/guardrails/foundations",
+      "exclude": [
+        "payments-and-billing.md",
+        "seo-and-analytics.md"
+      ]
     },
     {
       "path": "docs/guardrails/react-libraries",

@@ -4,7 +4,7 @@ Actionable guardrails organized into three folders so React-specific libraries a
 
 ## Technology guardrails
 
-`Default paths` below reflect the default [Feature-First layout](foundations/architecture.md#reference-feature-first-layout-and-dependency-flow); when extending an existing repository or using an alternate layout (1–3 route apps, FSD, Clean/Hexagonal, or monorepos), follow the target repository's established paths first. New React SPAs default to **Vite**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (adding **React Router** or **TanStack Router** when multi-route; honor Next.js or another framework when chosen or already present). Install optional stack libraries **on demand** rather than upfront. Antigravity loads each guardrail doc on demand via [.agents/rules.json](../../.agents/rules.json) (`trigger: model_decision` + `description:` in YAML frontmatter) so activation stays layout-agnostic and context-lean across IDE and subagent turns. Exclude unused guardrails (such as `axios.md`, `storybook.md`, or `i18n.md` for single-locale apps—while keeping `<html lang>` and native `Intl.*` formatting) in `.agents/rules.json` per target repo to keep rule context lean.
+`Default paths` below reflect the default [Feature-First layout](foundations/architecture.md#reference-feature-first-layout-and-dependency-flow); when extending an existing repository or using an alternate layout (1–3 route apps, FSD, Clean/Hexagonal, or monorepos), follow the target repository's established paths first. New React SPAs default to **Vite**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (adding **React Router** or **TanStack Router** when multi-route; honor Next.js or another framework when chosen or already present). Install optional stack libraries **on demand** rather than upfront. Antigravity loads each guardrail doc on demand via [.agents/rules.json](../../.agents/rules.json) (`trigger: model_decision` + `description:` in YAML frontmatter) so activation stays layout-agnostic and context-lean across IDE and subagent turns. Exclude unused guardrails (such as `axios.md`, `storybook.md`, or `i18n.md` for single-locale apps—while keeping `<html lang>` and native `Intl.*` formatting) in `.agents/rules.json` per target repo to keep rule context lean; optional foundation guardrails (`payments-and-billing.md`, `seo-and-analytics.md`) are excluded by default and opted in when needed.
 
 ### Foundations (`foundations/`)
 
@@ -20,6 +20,15 @@ Actionable guardrails organized into three folders so React-specific libraries a
 | Routing & URL State | URL as shareable state owner, typed search-param validation & serialization, `push` vs. `replace`, unrelated-param preservation, deep-link/404 parity, transition lifecycle | `src/app/router.tsx`, `src/routes/**` | [foundations/routing-and-url-state.md](foundations/routing-and-url-state.md) |
 | Release & Deployment | `Cache-Control` headers, SPA/SSR rewrites, build vs. runtime public env, release SHA tags, source-map exposure, SW & asset rollouts | `index.html`, `vite.config.*`, `public/sw.js`, hosting config | [foundations/release-and-deployment.md](foundations/release-and-deployment.md) |
 | Internationalization (i18n) | BCP 47 locale & IANA time-zone pinning, `Intl.*` formatting, `<html lang>`/`dir`, externalized ICU catalogs, lazy locale loading, RTL/bidi & logical CSS, IME hygiene | `src/**/locales/**`, `src/**/i18n/**`, `index.html` | [foundations/i18n.md](foundations/i18n.md) |
+
+#### Optional foundation guardrails
+
+Excluded by default in `.agents/rules.json` so internal or non-monetized apps stay context-lean; remove from `exclude` when the repository implements billing/monetization or public SEO/analytics:
+
+| Technology | Owns (optional) | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| Payments & Billing | Server-authoritative pricing & entitlements, PCI-scoped hosted/tokenized capture, idempotent checkout mutations, webhook-backed fulfillment, minor-unit money, ad-slot containment | `src/features/billing/**`, `src/routes/**` | [foundations/payments-and-billing.md](foundations/payments-and-billing.md) |
+| SEO & Analytics | Per-route metadata & Open Graph, canonical URLs, `robots.txt`/`noindex`, `sitemap.xml`, safe `JSON-LD`, consent-gated analytics, typed PII-free tracking, ad-blocker resilience | `index.html`, `src/routes/**`, `src/shared/lib/analytics.ts`, `public/robots.txt` | [foundations/seo-and-analytics.md](foundations/seo-and-analytics.md) |
 
 ### React libraries (`react-libraries/`)
 
