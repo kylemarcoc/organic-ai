@@ -14,7 +14,7 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 - **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (`HttpClientError extends AppError`, rethrowing/handling `axios.isCancel(error)` separately and preserving HTTP status, `AppErrorCode`, and sanitized `{ cause }` without raw header objects; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` per [Error Handling](../foundations/error-handling.md)).
 - **Avoid stacking retries and guard `401` refresh loops** per [Error Handling](../foundations/error-handling.md#dont): verify idempotency before retrying non-GET requests at the transport layer, and when implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, skip `/refresh` and mark retried configs (e.g., `_retry = true`), and trigger sign-out/cache clear if refresh fails.
 - **Validate untrusted API payloads with [Zod](zod.md)** before returning data to UI or query caches.
-- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([Security](../foundations/security.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
+- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([Security](../foundations/security.md)).
 
 ### Don't
 
@@ -130,5 +130,5 @@ export async function updateProfile(
 
 - Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
 - Verify cancelled requests during fast filter/route changes do not flash UI errors.
-- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [Security](../foundations/security.md), [Zod](zod.md), [TanStack Query](../react-libraries/tanstack-query.md), [RTK Query](../react-libraries/rtk-query.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#tanstack-query-and-axios), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Sibling references: [Error Handling](../foundations/error-handling.md), [Security](../foundations/security.md), [Zod](zod.md), [TanStack Query](../react-libraries/tanstack-query.md), [RTK Query](../react-libraries/rtk-query.md).
 - Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).

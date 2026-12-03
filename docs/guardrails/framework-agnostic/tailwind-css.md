@@ -18,7 +18,7 @@ Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), 
 - **Extract repeated multi-utility patterns into shared components** rather than copy-pasting long utility chains across features, and use `tailwind-merge` (e.g., a `cn` helper) when reusable primitives accept caller `className` overrides so utility conflicts resolve deterministically.
 - **Scope stacking contexts with `isolate` and a small `z-*` scale:** apply `isolate` (`isolation: isolate`) to composite overlays, sticky headers, and cards to contain internal layering, and use a small documented z-index scale (`z-10`–`z-50`) instead of escalating arbitrary overrides.
 - **Include visible keyboard focus (`focus-visible:`) and `motion-reduce:` support** on interactive controls and transitions (e.g., `focus-visible:outline-2 focus-visible:outline-offset-2` and `motion-reduce:transition-none`).
-- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules ([Prototype migration](../../../.agents/skills/react-web-engineering/references/prototype-migration.md#convert-an-html-template)).
+- **Guard Preflight when migrating standalone prototypes** that must preserve legacy styles pixel-for-pixel—import Tailwind theme and utilities selectively or scope resets instead of clobbering existing layout rules.
 
 ### Don't
 
@@ -151,7 +151,7 @@ export function InvoiceHeader({
 
 ## Verification and references
 
-- Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings ([React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md)).
+- Inspect rendered routes across narrow and wide viewports for overflow, clipping, contrast, and focus rings.
 - Verify production CSS bundles contain expected variant utilities and zero unused overrides.
-- Skill and sibling references: [UI Craft](../foundations/ui-craft.md), [Accessibility](../foundations/accessibility.md), [Internationalization (i18n)](../foundations/i18n.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [React UI Review](../../../.agents/skills/react-web-ui-review/SKILL.md), [React UI from Image](../../../.agents/skills/react-web-ui-from-image/SKILL.md).
+- Sibling references: [UI Craft](../foundations/ui-craft.md), [Accessibility](../foundations/accessibility.md), [Internationalization (i18n)](../foundations/i18n.md).
 - Maintainer docs: [Tailwind theme variables](https://tailwindcss.com/docs/theme), [Adding custom styles (`@layer`)](https://tailwindcss.com/docs/adding-custom-styles), [Tailwind `gap`](https://tailwindcss.com/docs/gap), [Class detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Responsive design](https://tailwindcss.com/docs/responsive-design), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).

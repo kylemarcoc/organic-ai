@@ -14,7 +14,7 @@ React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registrati
 - **Scope reactive field subscriptions** with `useWatch` or `useFormState` inside child components rather than calling root-level `watch()` on large forms, and keep validation `mode` intentional (default `onSubmit` -> `onChange` re-validation avoids premature errors on heavy forms).
 - **Validate with [Zod](../framework-agnostic/zod.md) (`zodResolver`) and treat server validation as authoritative.** Match `@hookform/resolvers` compatibility with your installed Zod major release; when Zod schemas use `.default()` or `.transform()`, pass explicit input/output generics (`useForm<FormInput, unknown, FormOutput>`) so types stay aligned. Map server field and form-level rejections via `setError` while preserving user draft edits (`formState.isDirty` tracks unsaved changes, and `root` errors clear automatically on the next valid `handleSubmit` attempt).
 - **Prevent duplicate concurrent submissions** by disabling or guarding submit actions while `formState.isSubmitting` or an external mutation (`mutation.isPending`) is pending.
-- **Associate field errors accessibly with unique `useId()` IDs** (`htmlFor`, `aria-invalid`, `aria-describedby`) so reusable forms never emit duplicate DOM IDs ([React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md)).
+- **Associate field errors accessibly with unique `useId()` IDs** (`htmlFor`, `aria-invalid`, `aria-describedby`) so reusable forms never emit duplicate DOM IDs.
 
 ### Don't
 
@@ -110,5 +110,5 @@ export function ProfileForm({
 ## Verification and references
 
 - Test invalid client input (verifying `aria-invalid`, visible message, and blocked submit), valid submission, and rejected server submission (verifying edited inputs remain intact and retry succeeds).
-- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [Error Handling](../foundations/error-handling.md), [Routing & URL State](../foundations/routing-and-url-state.md), [Testing](../foundations/testing.md), [Zod](../framework-agnostic/zod.md), [TanStack Query](tanstack-query.md), [RTK Query](rtk-query.md), [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md#react-hook-form), [React Web Accessibility](../../../.agents/skills/react-web-accessibility/SKILL.md).
+- Sibling references: [Accessibility](../foundations/accessibility.md), [Error Handling](../foundations/error-handling.md), [Routing & URL State](../foundations/routing-and-url-state.md), [Testing](../foundations/testing.md), [Zod](../framework-agnostic/zod.md), [TanStack Query](tanstack-query.md), [RTK Query](rtk-query.md).
 - Maintainer docs: [useForm](https://react-hook-form.com/docs/useform), [Controller](https://react-hook-form.com/docs/usecontroller/controller), [useWatch](https://react-hook-form.com/docs/usewatch), [useFormState](https://react-hook-form.com/docs/useformstate).

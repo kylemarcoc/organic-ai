@@ -4,7 +4,7 @@
 
 Release and deployment owns host-agnostic HTTP cache policy (`index.html`, SSR document responses, and service worker entrypoints vs. content-hashed assets), SPA/SSR rewrite boundaries, public build-time vs. runtime environment separation, release SHA/version stamping, production source-map handling, and safe rollout transitions for service workers and rolling asset deployments.
 
-Non-overlapping rules live in sibling docs and skills: [Routing & URL State](routing-and-url-state.md) owns client router 404 boundaries and search-param contracts; [Error Handling](error-handling.md) owns guarded one-time client stale-chunk reload recovery; [Security](security.md) owns CSP, CORS, secret protection, and session/cache clearing boundaries; [Performance](performance.md) owns bundle splitting and asset optimization; [Zod](../framework-agnostic/zod.md) owns boundary schema helpers for runtime env checks; and [React Production Debugging and Release Verification](../../../.agents/skills/react-web-production-debugging/SKILL.md) covers live deployment checks, incident diagnosis, and rollback readiness.
+Non-overlapping rules live in sibling docs: [Routing & URL State](routing-and-url-state.md) owns client router 404 boundaries and search-param contracts; [Error Handling](error-handling.md) owns guarded one-time client stale-chunk reload recovery; [Security](security.md) owns CSP, CORS, secret protection, and session/cache clearing boundaries; [Performance](performance.md) owns bundle splitting and asset optimization; and [Zod](../framework-agnostic/zod.md) owns boundary schema helpers for runtime env checks.
 
 ## Guardrails
 
@@ -127,7 +127,7 @@ export function useServiceWorkerUpdate() {
 
 ## Verification and references
 
-- Inspect response headers on a live or preview build to confirm `no-cache` on entry HTML / `sw.js`, `immutable` on hashed chunks, real `404` responses for missing `/assets/missing.js` and `/api/missing` paths, expected `.map` access rules, and a visible deployed release identifier ([Deployed release checks](../../../.agents/skills/react-web-production-debugging/SKILL.md#check-the-deployed-app)).
-- Test a cached prior-build session across a simulated rollout (chunk-load recovery and waiting service worker transition) before release sign-off ([Deployed release checks](../../../.agents/skills/react-web-production-debugging/SKILL.md#check-the-deployed-app)).
-- Skill and sibling references: [React Production Debugging and Release Verification](../../../.agents/skills/react-web-production-debugging/SKILL.md), [Architecture](architecture.md), [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Security](security.md), [Performance](performance.md), [Internationalization (i18n)](i18n.md), [Zod](../framework-agnostic/zod.md).
+- Inspect response headers on a live or preview build to confirm `no-cache` on entry HTML / `sw.js`, `immutable` on hashed chunks, real `404` responses for missing `/assets/missing.js` and `/api/missing` paths, expected `.map` access rules, and a visible deployed release identifier.
+- Test a cached prior-build session across a simulated rollout (chunk-load recovery and waiting service worker transition) before release sign-off.
+- Sibling references: [Architecture](architecture.md), [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Security](security.md), [Performance](performance.md), [Internationalization (i18n)](i18n.md), [Zod](../framework-agnostic/zod.md).
 - Maintainer and standards docs: [MDN HTTP Caching (`Cache-Control`)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control), [MDN Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), [Vite Building for Production](https://vite.dev/guide/build), [Vite Env Variables](https://vite.dev/guide/env-and-mode).

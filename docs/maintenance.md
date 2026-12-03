@@ -34,17 +34,16 @@ Run this loop after substantive edits to `AGENTS.md`, `RULES.md`, `README.md`, `
 
 ### Mandatory audit seams
 
-Inspect files pairwise across all 5 high-overlap seams rather than skimming linearly:
+Inspect files pairwise across all 4 high-overlap seams rather than skimming linearly:
 
 1. **Root co-loaded seam:** `AGENTS.md` ↔ `RULES.md` ↔ `README.md` ↔ `.agents/memory/README.md`.
-2. **Guardrail ↔ Primary Skill / `references/` seam:** Every row in [Technology guardrails](guardrails/README.md#technology-guardrails) compared against its paired primary skill and `references/`.
+2. **Guardrail ↔ Skill seam:** [Technology guardrails](guardrails/README.md#technology-guardrails) and `.agents/skills/` compared for overlapping rules or stale cross-links.
 3. **Guardrail ↔ Guardrail cross-cutting seam:** High-overlap clusters (`javascript` / `typescript` / `architecture` / `error-handling`; `accessibility` / `ui-craft` / `tailwind-css` / `lucide-react` / `i18n`; `storybook` / `testing` / `ui-craft` / `accessibility` / `architecture`; `error-handling` / `axios` / `tanstack-query` / `react`; `routing-and-url-state` / `security` / `release-and-deployment` / `i18n`; `zustand` / `redux-toolkit`; `tanstack-query` / `rtk-query`).
 4. **Intra-file seam:** `Do` vs. `Don't` rationales, summary vs. detail blocks, and repeated checklists or tables within each file.
-5. **Adoption & selective-stack slice seam:** `.agents/skills/adopt-organic-ai/SKILL.md` exclusion of `docs/maintenance.md` and selective-stack slicing without leaving dangling links or copied greenfield defaults.
 
 ### Evidence and finding format
 
-- **Coverage accounting (required):** List every inspected file or partition and confirm all 5 mandatory seams were checked. An audit reporting "zero redundancies" without coverage accounting is invalid.
+- **Coverage accounting (required):** List every inspected file or partition and confirm all 4 mandatory seams were checked. An audit reporting "zero redundancies" without coverage accounting is invalid.
 - **Per-finding record:** Log every candidate finding with:
   - **Pair:** `fileA:line` + verbatim quote (`>= 15` chars) ↔ `fileB:line` + verbatim quote (`>= 15` chars) (two line ranges within one file for `intra-file`).
   - **Class:** `intra-file` | `cross-file` | `index-bloat` | `drift/contradiction`.
@@ -54,7 +53,7 @@ Inspect files pairwise across all 5 high-overlap seams rather than skimming line
 ### Convergence steps
 
 1. **Mechanical pre-scan:** Run a read-only scan across tracked `.md` files for duplicate bullet/heading overlap, relative link and `#heading` anchor resolution, catalog parity, and line endings before semantic review.
-2. **Semantic seam audit:** Read every file across the 5 mandatory seams directly from disk and log all findings using the [Evidence and finding format](#evidence-and-finding-format).
+2. **Semantic seam audit:** Read every file across the 4 mandatory seams directly from disk and log all findings using the [Evidence and finding format](#evidence-and-finding-format).
 3. **Transfer, trim, and account (anti-lobotomy):** Reconcile `drift/contradiction` findings first. Move any unique constraints, exceptions, or version qualifications into the canonical owner before trimming. Replace duplicated blocks with concise links while preserving file paths, inbound `#heading` anchors, `##` headings, and existing file line endings. Verify in `git diff` that every removed substantive rule maps either to an existing `canonical#anchor` or to a transferred addition in the same diff.
 4. **Independent fresh verification pass:** Re-read modified files and seam neighbors directly from disk—preferring a clean-context read-only subagent or partitioned blind sweep—and repeat steps 1–4 until an audit reports **zero genuine redundancies and zero drifts** (stop and reassess ownership boundaries if 3+ fix passes do not converge).
 
@@ -65,29 +64,4 @@ All exit gates must pass on the final working tree before finishing:
 - **Links & anchors:** Programmatically verify 100% of relative Markdown links (including multi-line and reference-style links) and GitHub-slugified `#heading` anchors resolve across all tracked `.md` files.
 - **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill and guardrail files on disk with zero stale or missing entries.
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
-- **Hygiene & adoption isolation:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md`, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.
-
-## Adoption compatibility
-
-When a change renames, removes, or consolidates an adoptable skill or guardrail,
-exercise the upgrade in a disposable Git repository that adopted the affected
-guidance at the previous source revision. Use the [adoption upgrade workflow](../.agents/skills/adopt-organic-ai/SKILL.md#upgrade-existing-guidance)
-and verify the expected additions and removals and the preservation of local
-guidance. Check links, anchors, and mappings after the adoption record is
-written. Commit the verified result in the fixture, repeat adoption with the
-same revision and scope, and confirm `git status --porcelain` is empty.
-
-### Release verification consolidation fixture
-
-1. Create a disposable React repository with an `AGENTS.md` instruction that
-   release approvals require a second reviewer. Adopt only the
-   `react-web-release-verification` skill at source commit
-   `0fcef579f1d61e38c0c3131e0e692675648ab2f9`, using `engineering/skills/`
-   as the target skill root. Keep the link to the adopted skill in `AGENTS.md`
-   and commit the baseline with its adoption record. Include only the shared
-   guidance required by adoption and prune links to omitted guidance.
-2. Upgrade to `8dcbe29` with the same scope. Confirm
-   `engineering/skills/react-web-production-debugging/SKILL.md` exists, the
-   old skill directory is retired, and the local release approval rule is
-   preserved. Confirm the target's link reaches the replacement and the
-   adoption record points to the new source revision and skill mapping.
+- **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.

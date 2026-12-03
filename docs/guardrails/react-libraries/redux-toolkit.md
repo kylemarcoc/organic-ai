@@ -14,7 +14,7 @@ Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternati
 - **Keep Redux state and actions strictly serializable** (plain objects, arrays, primitives, ISO date strings—never `Date`, `Map`, `Set`, functions, class instances, or Promises).
 - **Memoize derived or non-primitive selectors with `createSelector`** whenever a selector filters, maps, sorts, or constructs a new object/array so unrelated dispatches do not trigger redundant re-renders; use `createEntityAdapter` for normalized collections of keyed entities and `combineSlices` for lazy slice injection on code-split routes.
 - **Use `createListenerMiddleware` for reactive cross-slice side effects** (using `listenerApi.cancelActiveListeners()` + `listenerApi.delay(...)` for debounced or latest-only flows) instead of chaining `useEffect` dispatches; reserve `createAsyncThunk.withTypes<...>()` for imperative non-RTK-Query async flows (forwarding `thunkAPI.signal` and normalizing errors via `rejectWithValue`).
-- **Reset user- and session-scoped slices on logout or account switch** via an explicit reset action or root-reducer reset so private client state never leaks across sessions ([React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
+- **Reset user- and session-scoped slices on logout or account switch** via an explicit reset action or root-reducer reset so private client state never leaks across sessions.
 
 ### Don't
 
@@ -108,5 +108,5 @@ export const selectMatchingPinnedIds = createSelector(
 
 - Unit test slice reducers, logout reset behavior, memoized selector reference stability (`selectMatchingPinnedIds(state) === selectMatchingPinnedIds(state)`), and per-request store isolation in SSR or concurrent tests.
 - Check Redux DevTools action traces and verify zero serializability or selector-memoization warnings in development.
-- Skill and sibling references: [State, requests, and forms](../../../.agents/skills/react-web-engineering/references/state-requests-and-forms.md), [Security](../foundations/security.md), [Testing](../foundations/testing.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](rtk-query.md).
+- Sibling references: [Security](../foundations/security.md), [Testing](../foundations/testing.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](rtk-query.md).
 - Maintainer docs: [Redux Toolkit documentation](https://redux-toolkit.js.org/), [Redux Style Guide](https://redux.js.org/style-guide/), [Usage with TypeScript](https://redux-toolkit.js.org/usage/usage-with-typescript), [React-Redux TypeScript hooks](https://react-redux.js.org/using-react-redux/usage-with-typescript).

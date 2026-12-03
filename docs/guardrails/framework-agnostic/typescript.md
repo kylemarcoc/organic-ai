@@ -17,7 +17,7 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint.
 - **Enforce unused-code checks and narrow caught errors:** enable `noUnusedLocals` / `noUnusedParameters` (or `@typescript-eslint/no-unused-vars`) to keep dead code out, rely on `useUnknownInCatchVariables` (included in `strict: true`), and narrow `catch (error: unknown)` explicitly (e.g., `error instanceof Error`) before reading `.message` or rethrowing with `{ cause: error }`.
 - **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `SubmitEvent`, `SubmitEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `ElementRef`, `MutableRefObject`, `FormEvent`, and `FormEventHandler` (`@types/react` 19.2+).
-- **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned** ([Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md)).
+- **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned**.
 
 ### Don't
 
@@ -75,5 +75,5 @@ export type { ButtonProps };
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Skill and sibling references: [JavaScript](javascript.md), [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Sibling references: [JavaScript](javascript.md), [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
 - Maintainer docs: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), [TSConfig Reference](https://www.typescriptlang.org/tsconfig/).

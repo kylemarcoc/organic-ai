@@ -88,5 +88,5 @@ export function StatusBadge({ tone, label }: { tone: StatusTone; label: string }
 
 - Inspect production build output (`vite build` or equivalent) to confirm only imported icons are bundled rather than the full `lucide-react` catalog.
 - Verify icon-only controls pass keyboard navigation and `@axe-core/playwright` accessible-name checks ([Accessibility](../foundations/accessibility.md)).
-- Skill and sibling references: [Accessibility](../foundations/accessibility.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](../foundations/performance.md), [Internationalization (i18n)](../foundations/i18n.md), [React, Hooks, and Tailwind CSS](../../../.agents/skills/react-web-engineering/references/react-and-tailwind.md), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md).
+- Sibling references: [Accessibility](../foundations/accessibility.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](../foundations/performance.md), [Internationalization (i18n)](../foundations/i18n.md).
 - Maintainer docs: [Lucide React guide](https://lucide.dev/guide/packages/lucide-react), [Lucide DynamicIcon](https://lucide.dev/guide/packages/lucide-react#dynamic-icon), [Lucide releases](https://github.com/lucide-icons/lucide/releases).

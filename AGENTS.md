@@ -27,8 +27,6 @@ defaults to the workflows that use them.
 - Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)
   when asked to stage, commit, push, or open a pull request for the current
   task's changes.
-- Use [Adopt Organic AI](.agents/skills/adopt-organic-ai/SKILL.md) when adopting
-  or upgrading Organic AI rules, guardrails, and skills in a target repository.
 - When editing this repository's guidance, guardrails, or skills, follow
   [docs/maintenance.md](docs/maintenance.md) to keep ownership single-sourced
   and links verified.
@@ -37,9 +35,7 @@ defaults to the workflows that use them.
 
 Follow the target project's framework, tooling, runtime, browser support, and
 more specific instructions. Before changing project-wide structure, assess its
-workflows, existing conventions, and deployment constraints. Use the
-[architecture reference](.agents/skills/react-web-engineering/references/project-architecture.md)
-to compare the options that fit and verify the chosen approach.
+workflows, existing conventions, and deployment constraints.
 Follow the [tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/foundations/architecture.md),
 [security boundaries](docs/guardrails/foundations/security.md),
@@ -55,31 +51,7 @@ per-technology rules across React, JavaScript, TypeScript, Tailwind CSS, Lucide 
 Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Redux
 Toolkit, RTK Query, and Storybook).
 
-- Use [React Web Engineering](.agents/skills/react-web-engineering/SKILL.md) for
-  new app setup, prototype-to-React migration, architecture decisions,
-  cross-feature refactors, or dependency changes with compatibility or migration
-  risk.
-- Use [React UI from Image](.agents/skills/react-web-ui-from-image/SKILL.md)
-  when turning a screenshot or mockup region into a reusable React component.
-- Use [React Web Testing](.agents/skills/react-web-testing/SKILL.md) when
-  verification requires designing coverage for a critical browser workflow,
-  a hard-to-reproduce regression, or a capacity risk.
-- Use [React UI Review](.agents/skills/react-web-ui-review/SKILL.md) for visual
-  reviews, reference matching, or layout defects that span viewports.
-- Use [React Web Accessibility](.agents/skills/react-web-accessibility/SKILL.md)
-  for accessibility audits or changes to complex keyboard, focus, announcement,
-  or custom widget behavior.
-- Use [React Web Performance](.agents/skills/react-web-performance/SKILL.md) for
-  measured performance investigations or changes with a credible risk to a
-  critical loading or interaction path.
-- Use [React Web Security](.agents/skills/react-web-security/SKILL.md) for
-  targeted security reviews or changes to how the app enforces trust boundaries.
-- Use [React Production Debugging and Release Verification](.agents/skills/react-web-production-debugging/SKILL.md)
-  when checking release readiness, verifying deployed CI, hosting, routing,
-  or environment changes, or diagnosing a failure in staging or production.
-
 Use TypeScript (including application code, tests, scripts, and config where
 the runtime supports it) and Tailwind CSS as defaults for new React projects,
 following the target repository's established conventions and lockfile when
-extending an existing codebase. For setup or authorized upgrades, follow
-[dependency version guidance](.agents/skills/react-web-engineering/references/dependency-versions.md).
+extending an existing codebase.

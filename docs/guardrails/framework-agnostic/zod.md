@@ -10,7 +10,7 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 
 - **Parse at every untrusted boundary** (`safeParse` or boundary `parse`) instead of trusting external JSON with `as` type assertions.
 - **Derive TypeScript types from schemas** with `z.infer<typeof Schema>` (and `z.input` / `z.output` when transforms change types) so runtime checks and static types cannot drift.
-- **Place schemas in their owning boundary:** form validation schemas in `features/<feature>/schemas/` (or slice `model/`), and API response schemas in `api/schemas/` or `features/<feature>/schemas/` ([Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations)). When a tiny standalone module co-locates its schema and client, keep the schema definition itself free of side effects.
+- **Place schemas in their owning boundary:** form validation schemas in `features/<feature>/schemas/` (or slice `model/`), and API response schemas in `api/schemas/` or `features/<feature>/schemas/`. When a tiny standalone module co-locates its schema and client, keep the schema definition itself free of side effects.
 - **Handle parse failures explicitly** by rejecting malformed API responses with typed boundary errors (`AppError`) rather than masking failures ([Error Handling](../foundations/error-handling.md#dont)).
 - **Validate public client env vars and browser storage at boundaries:** parse public client env vars (`import.meta.env` / `VITE_*`) once at startup so missing public config fails fast (never declare server secrets in client schemas), and parse `localStorage`/`sessionStorage` via `safeParse` wrapped in `try/catch` to handle `DOMException` (quota exceeded or restricted storage) safely.
 - **Use precise schema combinators, bounds, and safe coercions:** bound untrusted strings and arrays with `.max()` to prevent oversized payloads, prefer `z.discriminatedUnion` over `z.union` for tagged variants, and use `z.strictObject(...)` when unknown keys must be rejected. Guard empty/whitespace strings (`""`, `" "`) before `z.coerce.number()` (which coerces both to `0`). Use `z.stringbool()` for permissive env/query booleans (`'1'`, `'yes'`, `'on'`, `'true'`/`'false'`) instead of `z.coerce.boolean()` (which coerces `"false"` to `true`), or `z.enum(['true', 'false']).transform(...)` when only `'true' | 'false'` should be valid.
@@ -22,7 +22,7 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 - **Never use `z.coerce.boolean()` on string env vars or URL params.**
 - **Never use `z.looseObject(...)` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
 - **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
-- **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([Security](../foundations/security.md#do), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md)).
+- **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([Security](../foundations/security.md#do)).
 
 ## Minimal patterns
 
@@ -115,5 +115,5 @@ export function writeValidatedStorage<T>(
 
 - Unit-test schema boundaries with valid inputs, edge lengths/formats, malformed API payloads, and unexpected types (`null`, missing required fields).
 - Verify form validation integration with [React Hook Form](../react-libraries/react-hook-form.md) and API response parsing ([Axios](axios.md) when used, or fetch).
-- Skill and sibling references: [Error Handling](../foundations/error-handling.md), [TypeScript](typescript.md), [Security](../foundations/security.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](../react-libraries/rtk-query.md), [Project architecture](../../../.agents/skills/react-web-engineering/references/project-architecture.md#standard-folder-locations), [Dependency versions](../../../.agents/skills/react-web-engineering/references/dependency-versions.md), [React Web Security](../../../.agents/skills/react-web-security/SKILL.md).
+- Sibling references: [Error Handling](../foundations/error-handling.md), [TypeScript](typescript.md), [Security](../foundations/security.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](../react-libraries/rtk-query.md).
 - Maintainer docs: [Zod documentation](https://zod.dev/), [Zod releases](https://github.com/colinhacks/zod/releases).
