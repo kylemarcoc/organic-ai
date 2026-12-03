@@ -14,7 +14,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
 1. **Resolve revisions:** Verify both paths and resolve the requested source commit (`HEAD` when unspecified) with `git -C <source> rev-parse --verify "<rev>^{commit}"`.
 2. **Isolate committed source files:** Check `git -C <source> status --porcelain`. Unless the user explicitly requests uncommitted source changes, read adopted files strictly from the resolved commit (`git -C <source> show <commit>:<path>` or `git -C <source> archive <commit>`) whenever the requested commit differs from `HEAD` or `<source>` has uncommitted edits.
 3. **Preserve pre-existing target work:** Snapshot `git -C <target> status --porcelain` before editing so unrelated dirty files are never overwritten, reverted, or misattributed. If a target guidance, skill, guardrail, or memory file scheduled for edits already has uncommitted local changes, integrate cleanly or stop and report any conflict before overwriting.
-4. **Enforce guidance-only boundary:** Keep edits strictly within engineering guidance (`AGENTS.md`, `RULES.md`), `.agents/` (`rules.json`, `memory/`, `skills/`), and `docs/` (`guardrails/`, `organic-ai-adoption.md`)—never modify application source code, `package.json`, build/lint/TS configs, or lockfiles.
+4. **Enforce guidance-only boundary:** Keep edits strictly within engineering guidance (`AGENTS.md`, `RULES.md`), `.agents/` (`rules.json`, `memory/`, `skills/`, `agents/`), and `docs/` (`guardrails/`, `organic-ai-adoption.md`)—never modify application source code, `package.json`, build/lint/TS configs, or lockfiles.
 5. **Select the execution mode:** Inspect `docs/organic-ai-adoption.md` in `<target>` (or target Git history if missing):
    - **Initial adoption:** No prior adoption record exists—follow [step 2](#2-fit-guidance-rulesjson-and-skills-initial-adoption), [step 4](#4-initialize-and-seed-project-memory), and [step 5](#5-verify-and-record-the-adoption).
    - **Upgrade:** Prior adoption exists at a different commit or scope—follow [step 3](#3-upgrade-existing-guidance), [step 4](#4-initialize-and-seed-project-memory), and [step 5](#5-verify-and-record-the-adoption).
@@ -27,7 +27,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
    - Preserve existing local rules and conventions; never overwrite project-specific instructions.
    - If the target has no root `AGENTS.md`, initialize one from its live docs, configs, and verified commands (do not run interactive `/init` slash commands in a shell).
    - Include (or link to) a concise (~20–30 line) codebase orientation map covering top-level boundaries, primary entry points, path aliases, generated/ignored directories, and key verification commands—avoid file-by-file inventories.
-   - Add routing to `RULES.md`, `.agents/memory/README.md`, `.agents/rules.json` (when guardrails are adopted), and each adopted skill.
+   - Add routing to `RULES.md`, `.agents/memory/README.md`, `.agents/rules.json` (when guardrails are adopted), and each adopted skill or subagent.
 3. **Copy core engineering rules:** Copy `RULES.md` into the target root (or merge into existing engineering rules if the target uses a single instruction file, updating links accordingly).
 4. **Copy and curate guardrails + `.agents/rules.json`:**
    - Always **omit** `docs/maintenance.md` (source-only).
@@ -35,23 +35,24 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
      - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps).
      - If Redux is used instead of Zustand + TanStack Query, add `zustand.md` and `tanstack-query.md` to `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
    - **Non-React repositories:** Omit `docs/guardrails/react-libraries/` and React-only sections of `AGENTS.md`. Keep only applicable `docs/guardrails/framework-agnostic/` and `docs/guardrails/foundations/` entries in `.agents/rules.json` (or omit `.agents/rules.json` and `docs/guardrails/` entirely if none apply).
-5. **Select and copy skills:**
+5. **Select and copy skills and subagents:**
    - Omit `adopt-organic-ai` unless the user explicitly asks to vendor it into the target.
    - Omit `create-react-app` for existing apps unless the target is a monorepo or workspace that scaffolds new React apps.
    - Include `git-commit-push` when Git commit or pull-request workflows apply and local tooling does not supersede it.
    - Include `ui-ux-design` in repositories with web or frontend UI work; omit in backend-only or CLI repositories.
-   - Copy each selected skill directory in full (`SKILL.md` and any `references/` or helper subdirectories) into `.agents/skills/<name>/`. Review existing same-named skills before merging instead of overwriting.
-6. **Reconcile links:** Rewrite relative links whenever target paths differ, and remove or unlink references to omitted guardrails, unselected skills, and `docs/maintenance.md` so zero dangling links enter the target.
+   - Include `code-reviewer` (`.agents/agents/code-reviewer.md`) in Antigravity repositories for independent diff and guardrail reviews; omit when the target does not use Antigravity subagents.
+   - Copy each selected skill directory in full (`SKILL.md` and any `references/` or helper subdirectories) into `.agents/skills/<name>/` and each selected subagent into `.agents/agents/<name>.md`. Review existing same-named skills or subagents before merging instead of overwriting.
+6. **Reconcile links:** Rewrite relative links whenever target paths differ, and remove or unlink references to omitted guardrails, unselected skills or subagents, and `docs/maintenance.md` so zero dangling links enter the target.
 
 ## 3. Upgrade existing guidance
 
 1. **Recover baseline:** Read the previous source commit SHA and source-to-target path mappings from `docs/organic-ai-adoption.md`. If missing, check target Git history (`git -C <target> log -- docs/organic-ai-adoption.md AGENTS.md .agents/`); without a verifiable baseline, compare the requested source files against target files directly and report ambiguous differences.
 2. **Diff upstream changes:** Inspect `git -C <source> diff --name-status <previous> <requested>` and path-scoped diffs (`git -C <source> diff <previous> <requested> -- <adopted-source-paths>`), including nested files inside adopted skill and guardrail directories.
 3. **Apply updates safely in place:**
-   - Integrate upstream improvements into the recorded target paths while preserving local `AGENTS.md` instructions, custom `.agents/rules.json` exclusions, and local skill edits. Report any conflict that needs a user decision rather than overwriting.
+   - Integrate upstream improvements into the recorded target paths while preserving local `AGENTS.md` instructions, custom `.agents/rules.json` exclusions, and local skill or subagent edits. Report any conflict that needs a user decision rather than overwriting.
    - **Renames/moves:** Update target paths, adoption-record mappings, `.agents/rules.json` entries/exclusions, and inbound links.
    - **Upstream removals:** Delete the target copy and clean up its links only when it has no local target customizations; if locally modified, keep it intact and report the upstream removal for decision.
-   - **Upstream additions:** Surface newly added skills or guardrails matching the target stack as optional additions without silently expanding scope unless requested; update files within already-adopted guardrail directories and add exclusions in `.agents/rules.json` for newly added guardrails that do not match the target stack.
+   - **Upstream additions:** Surface newly added skills, subagents, or guardrails matching the target stack as optional additions without silently expanding scope unless requested; update files within already-adopted guardrail directories and add exclusions in `.agents/rules.json` for newly added guardrails that do not match the target stack.
 
 ## 4. Initialize and seed project memory
 
@@ -64,13 +65,13 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
 
 ## 5. Verify and record the adoption
 
-1. **Boundary check:** Review `git -C <target> status` and `git -C <target> diff` to confirm pre-existing edits remain untouched and all adoption changes stay strictly within guidance, skills, memory, and docs.
+1. **Boundary check:** Review `git -C <target> status` and `git -C <target> diff` to confirm pre-existing edits remain untouched and all adoption changes stay strictly within guidance, skills, subagents, memory, and docs.
 2. **Validate `.agents/rules.json`:** Confirm valid JSON syntax, every listed `path` exists in the target, and `exclude` entries match the target's actual stack.
-3. **Verify links and anchors:** Confirm 100% of introduced or modified relative Markdown links and `#heading` anchors resolve inside `<target>` across `AGENTS.md`, `RULES.md`, `.agents/memory/`, copied skills, `docs/guardrails/`, and `docs/organic-ai-adoption.md`.
+3. **Verify links and anchors:** Confirm 100% of introduced or modified relative Markdown links and `#heading` anchors resolve inside `<target>` across `AGENTS.md`, `RULES.md`, `.agents/memory/`, copied skills and subagents, `docs/guardrails/`, and `docs/organic-ai-adoption.md`.
 4. **Verify documented commands:** Confirm setup and verification commands documented in `AGENTS.md` match live manifests, scripts, or CI configs.
 5. **Write `docs/organic-ai-adoption.md`:** Record deterministic, repository-relative mappings only—never include timestamps, branch names, or machine-local checkout paths:
    - **Source commit:** 40-character commit SHA (or `unversioned` plus any previous verified baseline SHA if uncommitted source edits were explicitly requested).
-   - **Adopted skills:** `<source-rel-path> -> <target-rel-path>` for each copied skill directory.
+   - **Adopted skills and subagents:** `<source-rel-path> -> <target-rel-path>` for each copied skill directory and subagent file.
    - **Adapted guidance and guardrails:** `<source-rel-path> -> <target-rel-path>` for `AGENTS.md`, `RULES.md`, `.agents/rules.json` (plus its active stack exclusions), `.agents/memory/README.md`, and adopted `docs/guardrails/` paths.
    - **Intentional omissions and open items:** Stack-mismatched omissions and any unresolved conflict paths (keep the previous verified source SHA whenever a requested change remains unresolved).
 6. **Idempotency check & report:** Confirm repeating the same adoption request with the same source revision and scope would produce an empty diff. Report the resolved source revision, adopted mappings and `.agents/rules.json` exclusions, Git history range reviewed (if seeded), memory entries added/updated/retired, checks run, and any open decisions.

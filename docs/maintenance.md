@@ -15,10 +15,11 @@ Keep every rule single-sourced in its canonical layer and link instead of restat
 | [docs/guardrails/README.md](guardrails/README.md) | Guardrail catalog (`foundations/`, `react-libraries/`, `framework-agnostic/`), Feature-First default-path routing column, state/data single-owner table | Rule checklists from topic guardrails or skill procedures |
 | `docs/guardrails/<category>/<topic>.md` | Canonical declarative `Do` / `Don't` rules, exceptions, minimal patterns | Procedural agent workflows owned by skills |
 | `.agents/skills/<skill>/SKILL.md` & `references/` | Procedural workflows, decision trees, execution & verification steps | Declarative rules already owned by `RULES.md` or guardrails |
+| `.agents/agents/<agent>.md` | Bounded subagent role, tool boundary, review/execution contract, output format | Declarative rules already owned by `RULES.md` or guardrails, or multi-step skill workflows |
 
 ## Redundancy audit-fix-verify loop
 
-Run this loop after substantive edits to `AGENTS.md`, `RULES.md`, `README.md`, `.agents/memory/README.md`, `.agents/skills/`, or `docs/guardrails/`. Never claim convergence from memory alone.
+Run this loop after substantive edits to `AGENTS.md`, `RULES.md`, `README.md`, `.agents/memory/README.md`, `.agents/skills/`, `.agents/agents/`, or `docs/guardrails/`. Never claim convergence from memory alone.
 
 ### Redundancy criteria
 
@@ -37,7 +38,7 @@ Run this loop after substantive edits to `AGENTS.md`, `RULES.md`, `README.md`, `
 Inspect files pairwise across all 4 high-overlap seams rather than skimming linearly:
 
 1. **Root co-loaded seam:** `AGENTS.md` ↔ `RULES.md` ↔ `README.md` ↔ `.agents/memory/README.md`.
-2. **Guardrail ↔ Skill seam:** [Technology guardrails](guardrails/README.md#technology-guardrails) and `.agents/skills/` compared for overlapping rules or stale cross-links.
+2. **Guardrail ↔ Skill & Subagent seam:** [Technology guardrails](guardrails/README.md#technology-guardrails), `.agents/skills/`, and `.agents/agents/` compared for overlapping rules or stale cross-links.
 3. **Guardrail ↔ Guardrail cross-cutting seam:** High-overlap clusters (`javascript` / `typescript` / `architecture` / `error-handling`; `accessibility` / `ui-craft` / `tailwind-css` / `lucide-react` / `i18n`; `storybook` / `testing` / `ui-craft` / `accessibility` / `architecture`; `error-handling` / `axios` / `tanstack-query` / `react`; `routing-and-url-state` / `security` / `release-and-deployment` / `i18n`; `zustand` / `redux-toolkit`; `tanstack-query` / `rtk-query`).
 4. **Intra-file seam:** `Do` vs. `Don't` rationales, summary vs. detail blocks, and repeated checklists or tables within each file.
 
@@ -62,6 +63,6 @@ Inspect files pairwise across all 4 high-overlap seams rather than skimming line
 All exit gates must pass on the final working tree before finishing:
 
 - **Links & anchors:** Programmatically verify 100% of relative Markdown links (including multi-line and reference-style links) and GitHub-slugified `#heading` anchors resolve across all tracked `.md` files.
-- **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill and guardrail files on disk with zero stale or missing entries.
+- **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill, subagent, and guardrail files on disk with zero stale or missing entries.
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
 - **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md` and `.agents/skills/create-react-app/SKILL.md`, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.

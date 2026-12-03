@@ -32,6 +32,8 @@ mappings for repeatable upgrades (see
   guardrails into `foundations/`, `react-libraries/`, and `framework-agnostic/`
   for the default React stack (plus optional Redux Toolkit and RTK Query) and
   reusable JavaScript/TypeScript/web tools (plus optional Storybook).
+- [Code Reviewer](.agents/agents/code-reviewer.md) provides an independent,
+  read-only Antigravity subagent for fresh-context diff and guardrail reviews.
 
 ## Skill catalog
 

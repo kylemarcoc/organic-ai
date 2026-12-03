@@ -34,9 +34,13 @@ workflows that use them.
   task's changes.
 - Use [UI/UX Design](.agents/skills/ui-ux-design/SKILL.md) when asked to design
   or refine an application's UI/UX, design system, or screen flows.
-- When editing this repository's guidance, guardrails, or skills, follow
-  [docs/maintenance.md](docs/maintenance.md) to keep ownership single-sourced
-  and links verified.
+- Invoke the read-only [Code Reviewer](.agents/agents/code-reviewer.md)
+  subagent for independent, fresh-context reviews of substantive diffs, PRs, or
+  verification passes against `RULES.md`, `.agents/memory/`, and active
+  guardrails.
+- When editing this repository's guidance, guardrails, skills, or subagents,
+  follow [docs/maintenance.md](docs/maintenance.md) to keep ownership
+  single-sourced and links verified.
 
 ## React projects
 
