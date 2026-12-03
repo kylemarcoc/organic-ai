@@ -24,4 +24,5 @@ conventions (see [skill selection guidance](AGENTS.md#working-guidance)).
 
 | Skill | Use it for | Example prompt | What to have on hand |
 | --- | --- | --- | --- |
+| [Create React App](.agents/skills/create-react-app/SKILL.md) | Scaffold and verify a new React app aligned with Organic AI guardrails. | “Create a new Vite + React + TypeScript app for an expense tracker.” | Target directory, app scope/framework preference (default Vite SPA), and any required capabilities. |
 | [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md) | Commit or publish the current task's changes when requested. | “Commit and push the filter fix, then open a draft PR.” | The task's diff and, for publishing, access to the intended remote and repository host. |

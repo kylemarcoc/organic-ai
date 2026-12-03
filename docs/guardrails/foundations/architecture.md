@@ -203,7 +203,10 @@ const cycleCheckConfig = {
   files: ['src/**/*.{ts,tsx}'],
   plugins: { 'import-x': importX },
   settings: {
-    'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.json' })],
+    // Point at tsconfig.app.json + tsconfig.node.json on Vite split-solution configs (or './tsconfig.json' for single-tsconfig repos).
+    'import-x/resolver-next': [
+      createTypeScriptImportResolver({ project: ['./tsconfig.app.json', './tsconfig.node.json'] }),
+    ],
   },
   rules: {
     // Set maxDepth (e.g., 4) on very large repos if graph traversal slows editor linting,

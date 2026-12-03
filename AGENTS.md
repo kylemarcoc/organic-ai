@@ -24,6 +24,8 @@ workflows that use them.
 - Follow the [project learnings index](.agents/memory/README.md) and
   [memory workflow](RULES.md#learn-from-mistakes) across both git-tracked and
   local agent memory before starting and before closing a task.
+- Use [Create React App](.agents/skills/create-react-app/SKILL.md) when asked
+  to scaffold and verify a new React application.
 - Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)
   when asked to stage, commit, push, or open a pull request for the current
   task's changes.

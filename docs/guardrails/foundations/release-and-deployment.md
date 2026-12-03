@@ -39,6 +39,7 @@ Non-overlapping rules live in sibling docs: [Routing & URL State](routing-and-ur
 import { z } from 'zod';
 
 const releaseMetaSchema = z.object({
+  // Supply values via `.env.example` / `.env.development` (or fall back in dev only); require explicit values in staging/production builds.
   VITE_APP_RELEASE: z.string().trim().min(1),
   VITE_APP_ENV: z.enum(['development', 'staging', 'production']),
 });
