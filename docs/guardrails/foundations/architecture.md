@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "React architecture guardrails: apply when creating or moving files, routes, features, shared modules, hooks, helpers, barrels, path aliases, SSR/RSC boundaries, or ESLint/TS import rules."
+---
+
 # React Architecture Guardrails
 
 ## Scope and ownership
@@ -14,7 +19,7 @@ Non-overlapping rules live in sibling docs: [Routing & URL State](routing-and-ur
   - `src/app/` owns root providers (`QueryClientProvider`, store provider, top-level fallback boundary), router wiring, startup public env validation ([Zod](../framework-agnostic/zod.md)), and cross-feature logout/session-switch cleanup orchestration ([Security](security.md)).
   - `src/routes/` (or the framework's route directory) owns thin route entry shells: URL param and search-param parsing, `React.lazy` + `<Suspense>` + route `<ErrorBoundary resetKeys>`, page titles/landmarks, and composing one or more features.
   - `src/features/<feature>/` owns self-contained business capabilities (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`, `stores/` as needed, with colocated `*.test.ts(x)`). Deleting `features/<feature>/` must remove that capability cleanly without leaving orphaned domain logic in global folders.
-  - `src/shared/` owns strictly domain-agnostic primitives and infrastructure (`shared/ui/`, `shared/api/`, `shared/config/`, `shared/lib/`, `shared/hooks/`, `shared/types/`). Promote code into `shared/` only after **Rule of Three** evidence proves genuine, domain-free reuse across independent features.
+  - `src/shared/` owns strictly domain-agnostic primitives and infrastructure (`shared/ui/`, `shared/api/`, `shared/config/`, `shared/errors/`, `shared/lib/`, `shared/hooks/`, `shared/types/`). Promote code into `shared/` only after **Rule of Three** evidence proves genuine, domain-free reuse across independent features.
 - **Enforce a strict one-way dependency DAG (`app` / `routes` → `features` → `shared`)** with acyclic module imports.
 - **Keep sibling features decoupled and compose upward in `routes/`.** A feature slice must not reach into another feature's internal folders (`features/billing` ↛ `features/inventory/*`). Coordinate sibling features in the owning route via props, render slots/`children`, or URL search params ([Routing & URL State](routing-and-url-state.md), [State and data ownership](../README.md#state-and-data-ownership)). When 3+ features genuinely share a core read model (such as authenticated `SessionUser`), expose a minimal read-only contract module—or graduate to an `entities/` layer in Feature-Sliced Design.
 - **Keep routes and UI components free of raw transport and unvalidated boundary logic.** Place HTTP calls in `api/` ([Axios](../framework-agnostic/axios.md) when used, or native fetch), cache keys/options in `queries/` ([TanStack Query](../react-libraries/tanstack-query.md) or optional [RTK Query](../react-libraries/rtk-query.md)), and runtime schemas in `schemas/` ([Zod](../framework-agnostic/zod.md)). Scope React Context providers to the narrowest subtree that needs them rather than stacking feature state providers in `app/`.
@@ -65,6 +70,7 @@ src/
 └── shared/                           # Domain-agnostic primitives (Rule of Three)
     ├── api/httpClient.ts
     ├── config/env.ts
+    ├── errors/appError.ts            # Sanitized boundary AppError contract
     ├── hooks/useOnlineStatus.ts      # Domain-agnostic React hook (Rule of Three)
     ├── lib/formatCurrency.ts         # Pure generic helper (zero React/domain imports)
     └── ui/

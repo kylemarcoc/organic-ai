@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "UI craft guardrails: apply when designing or styling visual hierarchy, typography/spacing rhythm, responsive layouts, loading/empty/error UI states, or product copy."
+---
+
 # UI Craft Guardrails
 
 ## Scope and ownership

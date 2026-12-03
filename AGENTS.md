@@ -14,9 +14,9 @@ straightforward fixes, and ordinary checks with the existing project conventions
 Start with the most relevant skill and load another only when a distinct need
 emerges. Judge by uncertainty, risk, and scope, even for a small diff.
 
-Keep shared guidance usable across coding agents, repository hosts, and project
-stacks. Follow the target project's conventions and scope framework or tool
-defaults to the workflows that use them.
+Keep shared guidance usable across repository hosts and project stacks. Follow
+the target project's conventions and scope framework or tool defaults to the
+workflows that use them.
 
 - Follow the [codebase navigation rules](RULES.md#navigate-the-codebase) when
   locating owners, tracing consumers across barrels or aliases, or checking the
@@ -36,7 +36,13 @@ defaults to the workflows that use them.
 Follow the target project's framework, tooling, runtime, browser support, and
 more specific instructions. Before changing project-wide structure, assess its
 workflows, existing conventions, and deployment constraints.
-Follow the [tech guardrails](docs/guardrails/README.md) for
+[.agents/rules.json](.agents/rules.json) registers the
+[tech guardrails](docs/guardrails/README.md) in Antigravity via on-demand
+model decision (`trigger: model_decision`, excluding optional Redux Toolkit and
+RTK Query by default—swap `zustand.md` and `tanstack-query.md` in
+`.agents/rules.json` when adopting Redux, and exclude unused guardrails per
+target repo). For manual lookup, follow the
+[tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/foundations/architecture.md),
 [security boundaries](docs/guardrails/foundations/security.md),
 [performance defaults](docs/guardrails/foundations/performance.md),

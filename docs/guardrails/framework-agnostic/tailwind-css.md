@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Tailwind CSS guardrails: apply when writing or modifying Tailwind utility classes, design tokens, CSS cascade layers, responsive rules, or focus/motion styles."
+---
+
 # Tailwind CSS Guardrails
 
 ## Scope and ownership

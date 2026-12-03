@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "React guardrails: apply when writing or refactoring React components, custom hooks, local state/effects, memoization, refs, or Suspense boundaries."
+---
+
 # React Guardrails
 
 ## Scope and ownership
@@ -11,20 +16,21 @@ React owns component composition, pure UI rendering, local ephemeral interaction
 - **Keep rendering pure and data immutable.** Compute derived values (filtered lists, totals, flags) directly during render from props and state.
 - **Follow the Rules of Hooks strictly and pair React 19 `use()` with stable promises.** Call hooks unconditionally at the top level of components or `use*` custom hooks, keep `eslint-plugin-react-hooks` enabled, never construct a new `Promise` inside render when passing to `use(promise)` (unwrap cached, loader, or Server Component promises), and wrap async `use()` boundaries in `<Suspense>` + `<ErrorBoundary>`.
 - **Extract focused `use*` custom hooks around one coherent stateful or external-sync behavior.** Reserve the `use*` prefix strictly for functions that call React hooks (keep pure non-hook helpers as plain `.ts` functions); remember custom hooks share stateful logic rather than state itself; prefer `useSyncExternalStore` (with a deterministic `getServerSnapshot` fallback for SSR) over manual `useState` + `useEffect` listeners when reading external browser or store state (`navigator.onLine`, `matchMedia`); keep effectful hooks resilient to inline caller callbacks (`useEffectEvent` in React 19.2+) without suppressing `react-hooks/exhaustive-deps`; return narrow state/handler contracts from `.ts` files rather than JSX; and verify non-trivial hook transitions with colocated `renderHook` or consumer component tests.
-- **Put user-triggered side effects in event handlers.** Reserve `useEffect` strictly for synchronizing with external systems (subscriptions, timers, non-React DOM APIs), with complete dependency arrays and cleanup functions that pass `<StrictMode>` double-invocation.
+- **Put user-triggered side effects in event handlers.** Reserve `useEffect` strictly for synchronizing with external systems (subscriptions, timers, non-React DOM APIs), with complete dependency arrays and cleanup functions that pass `<StrictMode>` double-invocation; reserve `useLayoutEffect` strictly for synchronous pre-paint DOM layout measurements or mutations (never general side effects or unguarded SSR); and reset child state when an entity ID or prop changes by passing a React `key` (`<Editor key={item.id} />`) instead of syncing in `useEffect`.
 - **Guard async effects and clean up effect resources.** For async `useEffect` work outside [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), guard against out-of-order responses with both `AbortController` and a cleanup `cancelled` flag; use functional `setState((prev) => ...)` under concurrent updates; and clean up WebSockets/`EventSource` plus general browser observers, timers, listeners, and object URLs per [Performance](../foundations/performance.md).
 - **Keep state near consumers and preserve SSR hydration determinism:** lift state only when sibling coordination requires it, use lazy state initializers (`useState(() => computeInitial())`) for expensive startup work (such as reading `localStorage`), avoid nondeterministic (`Date.now()`, `Math.random()`) or browser-only (`typeof window`, `localStorage`, [unpinned locale/timezone](../foundations/i18n.md)) branching during initial SSR render, use `useId()` for unique accessible label/`aria-describedby` IDs, and use `useTransition` / `useDeferredValue` to keep typing/clicks responsive during heavy local filtering.
+- **Use React 19 action hooks (`useActionState`, `useOptimistic`, `useFormStatus`) for lightweight action transitions** when not already owned by [React Hook Form](react-hook-form.md) or [TanStack Query](tanstack-query.md) / [RTK Query](rtk-query.md); call `useFormStatus()` only inside a descendant component rendered within `<form>` rather than the component that renders `<form>`.
 - **Use stable domain identifiers as list `key`s** (`item.id`), and copy before sorting or mutating arrays (see [JavaScript](../framework-agnostic/javascript.md#do) for ES2023+ non-mutating methods and target fallbacks).
-- **Pass `ref` as a standard prop in React 19+ and return cleanup functions from callback refs** (`ref={(node) => { ...; return () => cleanup(); }}`) when attaching imperative DOM observers.
+- **Pass `ref` as a standard prop in React 19+, keep refs out of render, and return cleanup functions from callback refs** (`ref={(node) => { ...; return () => cleanup(); }}`) when attaching imperative DOM observers; read or write `ref.current` only inside event handlers or effects (outside one-time lazy ref initialization), and reserve `useImperativeHandle` for narrow imperative DOM handles (such as focus or scroll).
 
 ### Don't
 
 - **Never use legacy React 19+ runtime patterns when modern replacements exist:** avoid `forwardRef` (pass `ref` as a regular prop) and legacy class lifecycle or string-ref APIs (an isolated `ErrorBoundary` class wrapper in [Error Handling](../foundations/error-handling.md) is the sole exception); follow [TypeScript](../framework-agnostic/typescript.md) for deprecated `@types/react` aliases and ESLint enforcement.
 - **Never define a component inside another component's render body or inside hooks**—it creates a new component identity every render, remounting the subtree and destroying input focus and local state.
 - **Never write lifecycle-mimicking `useMount` / `useUnmount` / `useUpdateEffect` hooks** (which hide dependencies from `eslint-plugin-react-hooks` and fail `<StrictMode>` remounts), **fake hook-free `use*` utilities, or wide "god hooks"** that force unnecessary consumer re-renders.
-- **Never mirror props or state into `useEffect` + `setState`** (redundant render pass, stale-state bugs).
+- **Never mirror props or state into `useEffect` + `setState`**, or reset child state on prop changes in `useEffect` instead of keying the child.
 - **Never use array indices as `key`s** on lists that can be filtered, reordered, inserted into, or deleted from.
-- **Never mutate props, state objects, or arrays in place** (`items.push(...)` or `items.sort()` directly on state—copy first with `toSorted()` or `[...items]`).
+- **Never read or write `ref.current` during render** (except one-time lazy ref initialization) or mutate props, state objects, or arrays in place (`items.push(...)` or `items.sort()` directly on state—copy first with `toSorted()` or `[...items]`).
 
 ## Minimal patterns
 

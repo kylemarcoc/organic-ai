@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "path": "docs/guardrails/foundations"
+    },
+    {
+      "path": "docs/guardrails/react-libraries",
+      "exclude": [
+        "redux-toolkit.md",
+        "rtk-query.md"
+      ]
+    },
+    {
+      "path": "docs/guardrails/framework-agnostic"
+    }
+  ]
+}

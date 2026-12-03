@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Error handling guardrails: apply when implementing Error Boundaries, async/event failure handling, AbortError cancellation, { cause } error normalization/redaction, or stale-chunk recovery."
+---
+
 # React Error Handling Guardrails
 
 ## Scope and ownership

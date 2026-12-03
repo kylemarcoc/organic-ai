@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "TypeScript guardrails: apply when writing or reviewing .ts/.tsx types, tsconfig strictness, file extensions, type narrowing, or React event/ref type contracts."
+---
+
 # TypeScript Guardrails
 
 ## Scope and ownership

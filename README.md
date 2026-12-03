@@ -1,14 +1,12 @@
 # Organic AI
 
-Organic AI provides portable skills and working guidance for coding agents.
+Organic AI provides reusable skills and working guidance for Antigravity.
 The kit includes shared engineering workflows and optional React guidance.
 
 ## Use the guidance
 
-- [AGENTS.md](AGENTS.md) routes tasks to skills, rules, and project memory.
-  Give your agent the file path directly when it needs help finding it; for
-  agents that default to a different entry file (such as `CLAUDE.md`),
-  reference or import `AGENTS.md` from that file rather than duplicating it.
+- [AGENTS.md](AGENTS.md) routes tasks to skills, rules, and project memory in
+  Antigravity.
 - [RULES.md](RULES.md) defines how to verify work, guard agent memory, and
   record durable lessons.
 - [Project learnings](.agents/memory/README.md) enforces the project memory

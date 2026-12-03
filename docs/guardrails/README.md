@@ -4,57 +4,59 @@ Actionable guardrails organized into three folders so React-specific libraries a
 
 ## Technology guardrails
 
+`Default paths` below reflect the default [Feature-First layout](foundations/architecture.md#reference-feature-first-layout-and-dependency-flow); when extending an existing repository or using an alternate layout (1–3 route apps, FSD, Clean/Hexagonal, or monorepos), follow the target repository's established paths first. Antigravity loads each guardrail doc on demand via [.agents/rules.json](../../.agents/rules.json) (`trigger: model_decision` + `description:` in YAML frontmatter) so activation stays layout-agnostic and context-lean across IDE and subagent turns. Exclude unused guardrails (such as `i18n.md`, `axios.md`, or `storybook.md`) in `.agents/rules.json` per target repo to keep rule context lean.
+
 ### Foundations (`foundations/`)
 
-| Technology | Owns | Guardrail doc |
-| --- | --- | --- |
-| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | [foundations/architecture.md](foundations/architecture.md) |
-| Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | [foundations/security.md](foundations/security.md) |
-| Performance | Preventive LCP/CLS/INP defaults, media & font loading, compositor animations, bundle/third-party hygiene, anti-premature optimization | [foundations/performance.md](foundations/performance.md) |
-| Accessibility | Semantic HTML, accessible names, keyboard/focus lifecycle, live regions, WCAG 2.2 AA defaults | [foundations/accessibility.md](foundations/accessibility.md) |
-| UI Craft | Visual hierarchy, typography/spacing rhythm, surface restraint, responsive fit, complete UI states, honest copy, anti-AI-slop | [foundations/ui-craft.md](foundations/ui-craft.md) |
-| Testing | Layer selection, accessible locators, `userEvent`, MSW boundary mocks, per-test isolation, anti-flakiness defaults | [foundations/testing.md](foundations/testing.md) |
-| Error Handling | Route/feature Error Boundaries, async/event failure propagation, `AbortError` handling, `{ cause }` normalization & redaction, stale-chunk recovery | [foundations/error-handling.md](foundations/error-handling.md) |
-| Routing & URL State | URL as shareable state owner, typed search-param validation & serialization, `push` vs. `replace`, unrelated-param preservation, deep-link/404 parity, transition lifecycle | [foundations/routing-and-url-state.md](foundations/routing-and-url-state.md) |
-| Release & Deployment | `Cache-Control` headers, SPA/SSR rewrites, build vs. runtime public env, release SHA tags, source-map exposure, SW & asset rollouts | [foundations/release-and-deployment.md](foundations/release-and-deployment.md) |
-| Internationalization (i18n) | BCP 47 locale & IANA time-zone pinning, `Intl.*` formatting, `<html lang>`/`dir`, externalized ICU catalogs, lazy locale loading, RTL/bidi & logical CSS, IME hygiene | [foundations/i18n.md](foundations/i18n.md) |
+| Technology | Owns | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | `src/app/**`, `src/routes/**`, `eslint.config.*`, `tsconfig*.json` | [foundations/architecture.md](foundations/architecture.md) |
+| Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | Cross-cutting (`src/**`, `index.html`, server/API boundaries) | [foundations/security.md](foundations/security.md) |
+| Performance | Preventive LCP/CLS/INP defaults, media & font loading, compositor animations, bundle/third-party hygiene, anti-premature optimization | `src/routes/**`, `index.html`, `vite.config.*` | [foundations/performance.md](foundations/performance.md) |
+| Accessibility | Semantic HTML, accessible names, keyboard/focus lifecycle, live regions, WCAG 2.2 AA defaults | `src/**/*.tsx`, `index.html` | [foundations/accessibility.md](foundations/accessibility.md) |
+| UI Craft | Visual hierarchy, typography/spacing rhythm, surface restraint, responsive fit, complete UI states, honest copy, anti-AI-slop | `src/**/*.tsx`, `src/index.css` | [foundations/ui-craft.md](foundations/ui-craft.md) |
+| Testing | Layer selection, accessible locators, `userEvent`, MSW boundary mocks, per-test isolation, anti-flakiness defaults | `src/**/*.test.{ts,tsx}`, `src/test/**`, `vitest.config.ts` | [foundations/testing.md](foundations/testing.md) |
+| Error Handling | Route/feature Error Boundaries, async/event failure propagation, `AbortError` handling, `{ cause }` normalization & redaction, stale-chunk recovery | `src/app/**`, `src/routes/**`, `src/shared/ui/ErrorBoundary.tsx`, `src/shared/errors/**` | [foundations/error-handling.md](foundations/error-handling.md) |
+| Routing & URL State | URL as shareable state owner, typed search-param validation & serialization, `push` vs. `replace`, unrelated-param preservation, deep-link/404 parity, transition lifecycle | `src/app/router.tsx`, `src/routes/**` | [foundations/routing-and-url-state.md](foundations/routing-and-url-state.md) |
+| Release & Deployment | `Cache-Control` headers, SPA/SSR rewrites, build vs. runtime public env, release SHA tags, source-map exposure, SW & asset rollouts | `index.html`, `vite.config.*`, `public/sw.js`, hosting config | [foundations/release-and-deployment.md](foundations/release-and-deployment.md) |
+| Internationalization (i18n) | BCP 47 locale & IANA time-zone pinning, `Intl.*` formatting, `<html lang>`/`dir`, externalized ICU catalogs, lazy locale loading, RTL/bidi & logical CSS, IME hygiene | `src/**/locales/**`, `src/**/i18n/**`, `index.html` | [foundations/i18n.md](foundations/i18n.md) |
 
 ### React libraries (`react-libraries/`)
 
-| Technology | Owns | Guardrail doc |
-| --- | --- | --- |
-| React | Rendering, components, custom hooks, local UI state, suspense boundaries | [react-libraries/react.md](react-libraries/react.md) |
-| Lucide React | UI iconography, tree-shakable icon imports, consistent sizing/stroke, accessible icon controls | [react-libraries/lucide-react.md](react-libraries/lucide-react.md) |
-| Zustand | Shared client-only UI/session state across independent consumers | [react-libraries/zustand.md](react-libraries/zustand.md) |
-| TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | [react-libraries/tanstack-query.md](react-libraries/tanstack-query.md) |
-| React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | [react-libraries/react-hook-form.md](react-libraries/react-hook-form.md) |
+| Technology | Owns | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| React | Rendering, components, custom hooks, local UI state, suspense boundaries | `src/**/*.tsx`, `src/features/*/hooks/use*.ts`, `src/shared/hooks/use*.ts` | [react-libraries/react.md](react-libraries/react.md) |
+| Lucide React | UI iconography, tree-shakable icon imports, consistent sizing/stroke, accessible icon controls | `src/features/*/components/**`, `src/shared/ui/**`, `src/routes/**` | [react-libraries/lucide-react.md](react-libraries/lucide-react.md) |
+| Zustand | Shared client-only UI/session state across independent consumers | `src/features/*/stores/**`, `src/shared/stores/**` | [react-libraries/zustand.md](react-libraries/zustand.md) |
+| TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | `src/features/*/queries/**`, `src/app/AppProviders.tsx` | [react-libraries/tanstack-query.md](react-libraries/tanstack-query.md) |
+| React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | `src/**/*Form*.tsx`, `src/**/forms/**` | [react-libraries/react-hook-form.md](react-libraries/react-hook-form.md) |
 
 #### Optional state & server-cache alternatives
 
 When a target repository uses or selects Redux instead of Zustand + TanStack Query, apply these guardrails (choose **one** client store and **one** server-cache layer per app rather than mixing overlapping owners):
 
-| Technology | Owns (optional alternative) | Guardrail doc |
-| --- | --- | --- |
-| Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | [react-libraries/redux-toolkit.md](react-libraries/redux-toolkit.md) |
-| RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | [react-libraries/rtk-query.md](react-libraries/rtk-query.md) |
+| Technology | Owns (optional alternative) | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | `src/app/store/**`, `src/features/*/stores/**` | [react-libraries/redux-toolkit.md](react-libraries/redux-toolkit.md) |
+| RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | `src/shared/api/**`, `src/features/*/api/**`, `src/app/store/**` | [react-libraries/rtk-query.md](react-libraries/rtk-query.md) |
 
 ### Framework-agnostic tools (`framework-agnostic/`)
 
-| Technology | Owns | Guardrail doc |
-| --- | --- | --- |
-| JavaScript | Modern ECMAScript runtime semantics (ES2015–ES2026), ESM hygiene, async/cancellation, immutability, collections, target/Baseline compatibility | [framework-agnostic/javascript.md](framework-agnostic/javascript.md) |
-| TypeScript | Static types, strictness, file extensions, event/ref contracts | [framework-agnostic/typescript.md](framework-agnostic/typescript.md) |
-| Tailwind CSS | Utility styling, design tokens, layout spacing/cascade layers, responsive rules, focus/motion styles | [framework-agnostic/tailwind-css.md](framework-agnostic/tailwind-css.md) |
-| Zod | Runtime validation & type inference at untrusted/external boundaries | [framework-agnostic/zod.md](framework-agnostic/zod.md) |
-| Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | [framework-agnostic/axios.md](framework-agnostic/axios.md) |
+| Technology | Owns | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| JavaScript | Modern ECMAScript runtime semantics (ES2015–ES2026), ESM hygiene, async/cancellation, immutability, collections, target/Baseline compatibility | `**/*.{js,mjs,cjs}`, `package.json` | [framework-agnostic/javascript.md](framework-agnostic/javascript.md) |
+| TypeScript | Static types, strictness, file extensions, event/ref contracts | `**/*.{ts,tsx}`, `tsconfig*.json` | [framework-agnostic/typescript.md](framework-agnostic/typescript.md) |
+| Tailwind CSS | Utility styling, design tokens, layout spacing/cascade layers, responsive rules, focus/motion styles | `src/index.css`, `src/**/*.tsx` | [framework-agnostic/tailwind-css.md](framework-agnostic/tailwind-css.md) |
+| Zod | Runtime validation & type inference at untrusted/external boundaries | `src/features/*/schemas/**`, `src/shared/config/env.ts`, `src/shared/schemas/**` | [framework-agnostic/zod.md](framework-agnostic/zod.md) |
+| Axios | Shared HTTP client, timeouts, `AbortSignal` cancellation, error mapping | `src/shared/api/**`, `src/features/*/api/**` | [framework-agnostic/axios.md](framework-agnostic/axios.md) |
 
 #### Optional tooling
 
 When a target repository uses or adopts a component workshop, apply these guardrails (omit when unused):
 
-| Technology | Owns (optional) | Guardrail doc |
-| --- | --- | --- |
-| Storybook | Component workshop ESM config, typed CSF3/CSF Factories stories, per-story provider/mock isolation, `fn()` & `play` checks, `@storybook/addon-vitest` & `@storybook/addon-a11y` | [framework-agnostic/storybook.md](framework-agnostic/storybook.md) |
+| Technology | Owns (optional) | Default paths | Guardrail doc |
+| --- | --- | --- | --- |
+| Storybook | Component workshop ESM config, typed CSF3/CSF Factories stories, per-story provider/mock isolation, `fn()` & `play` checks, `@storybook/addon-vitest` & `@storybook/addon-a11y` | `.storybook/**`, `src/**/*.stories.{ts,tsx}` | [framework-agnostic/storybook.md](framework-agnostic/storybook.md) |
 
 ## State and data ownership
 
