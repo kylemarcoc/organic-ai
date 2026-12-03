@@ -64,4 +64,4 @@ All exit gates must pass on the final working tree before finishing:
 - **Links & anchors:** Programmatically verify 100% of relative Markdown links (including multi-line and reference-style links) and GitHub-slugified `#heading` anchors resolve across all tracked `.md` files.
 - **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill and guardrail files on disk with zero stale or missing entries.
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
-- **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.
+- **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md` and `.agents/skills/create-react-app/SKILL.md`, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.

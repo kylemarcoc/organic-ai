@@ -24,6 +24,9 @@ workflows that use them.
 - Follow the [project learnings index](.agents/memory/README.md) and
   [memory workflow](RULES.md#learn-from-mistakes) across both git-tracked and
   local agent memory before starting and before closing a task.
+- Use [Adopt Organic AI](.agents/skills/adopt-organic-ai/SKILL.md) when asked
+  to adopt or upgrade Organic AI guidance, guardrails, and skills in an
+  existing repository.
 - Use [Create React App](.agents/skills/create-react-app/SKILL.md) when asked
   to scaffold and verify a new React application.
 - Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)

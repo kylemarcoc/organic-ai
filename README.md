@@ -3,6 +3,23 @@
 Organic AI provides reusable skills and working guidance for Antigravity.
 The kit includes shared engineering workflows and optional React guidance.
 
+## Adopt in an existing repository
+
+Open Antigravity in the target repository and give it this prompt with your
+local checkout paths. The [adoption skill](.agents/skills/adopt-organic-ai/SKILL.md)
+merges the rules, `.agents/rules.json` guardrails, project memory template, and
+selected skills into the target repo without modifying application code or
+configs.
+
+```text
+Read and follow /path/to/organic-ai/.agents/skills/adopt-organic-ai/SKILL.md
+to adopt Organic AI from /path/to/organic-ai into /path/to/target-repo.
+```
+
+The target's `docs/organic-ai-adoption.md` records the source commit and
+mappings for repeatable upgrades (see
+[Upgrade existing guidance](.agents/skills/adopt-organic-ai/SKILL.md#3-upgrade-existing-guidance)).
+
 ## Use the guidance
 
 - [AGENTS.md](AGENTS.md) routes tasks to skills, rules, and project memory in
@@ -24,5 +41,6 @@ conventions (see [skill selection guidance](AGENTS.md#working-guidance)).
 
 | Skill | Use it for | Example prompt | What to have on hand |
 | --- | --- | --- | --- |
+| [Adopt Organic AI](.agents/skills/adopt-organic-ai/SKILL.md) | Adopt or upgrade Organic AI guidance, `.agents/rules.json` guardrails, project memory, and selected skills in an existing repository. | “Adopt Organic AI in this repo and seed its project memory from Git history.” | Local paths to the Organic AI checkout and the target repository (plus optional source commit SHA). |
 | [Create React App](.agents/skills/create-react-app/SKILL.md) | Scaffold and verify a new React app aligned with Organic AI guardrails. | “Create a new Vite + React + TypeScript app for an expense tracker.” | Target directory, app scope/framework preference (default Vite SPA), and any required capabilities. |
 | [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md) | Commit or publish the current task's changes when requested. | “Commit and push the filter fix, then open a draft PR.” | The task's diff and, for publishing, access to the intended remote and repository host. |

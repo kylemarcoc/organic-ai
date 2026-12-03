@@ -71,6 +71,8 @@ When the user asks to include Organic AI guidance in the new repository:
    - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps).
    - If Redux was selected, swap `zustand.md` and `tanstack-query.md` into `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
 
+For adopting or upgrading Organic AI in an existing repository, use [Adopt Organic AI](../adopt-organic-ai/SKILL.md) instead.
+
 ## 7. Verification and smoke gate
 
 Before reporting completion, verify the scaffold end to end ([Verify behavior](../../../RULES.md#verify-behavior)):
