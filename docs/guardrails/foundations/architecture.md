@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "React architecture guardrails: apply when creating or moving files, routes, features, shared modules, hooks, helpers, barrels, path aliases, SSR/RSC boundaries, or ESLint/TS import rules."
+description: "React architecture guardrails: apply when creating or moving files, routes, features, shared modules, hooks, helpers, barrels, path aliases, circular dependencies, SSR/RSC boundaries, or ESLint/TS import rules."
 ---
 
 # React Architecture Guardrails
@@ -20,7 +20,7 @@ Non-overlapping rules live in sibling docs: [Routing & URL State](routing-and-ur
   - `src/routes/` (or the framework's route directory) owns thin route entry shells: URL param and search-param parsing, `React.lazy` + `<Suspense>` + route `<ErrorBoundary resetKeys>`, page titles/landmarks, and composing one or more features.
   - `src/features/<feature>/` owns self-contained business capabilities (`components/`, `api/`, `queries/`, `schemas/`, `hooks/`, `stores/` as needed, with colocated `*.test.ts(x)`). Deleting `features/<feature>/` must remove that capability cleanly without leaving orphaned domain logic in global folders.
   - `src/shared/` owns strictly domain-agnostic primitives and infrastructure (`shared/ui/`, `shared/api/`, `shared/config/`, `shared/errors/`, `shared/lib/`, `shared/hooks/`, `shared/types/`). Promote code into `shared/` only after **Rule of Three** evidence proves genuine, domain-free reuse across independent features.
-- **Enforce a strict one-way dependency DAG (`app` / `routes` → `features` → `shared`)** with acyclic module imports.
+- **Enforce a strict one-way dependency DAG (`app` / `routes` → `features` → `shared`) and break circular imports structurally.** Eliminate all runtime value cycles—including intra-feature and intra-`shared/` loops (`a.ts` ↔ `b.ts`) and indirect barrel cycles. When two modules need each other, extract the shared contract, types, or pure helpers into a third leaf module that both import, or invert control via callbacks/parameters; use `import type` (with `verbatimModuleSyntax`, [TypeScript](../framework-agnostic/typescript.md)) when only type references are shared so erased type imports do not create runtime TDZ hazards.
 - **Keep sibling features decoupled and compose upward in `routes/`.** A feature slice must not reach into another feature's internal folders (`features/billing` ↛ `features/inventory/*`). Coordinate sibling features in the owning route via props, render slots/`children`, or URL search params ([Routing & URL State](routing-and-url-state.md), [State and data ownership](../README.md#state-and-data-ownership)). When 3+ features genuinely share a core read model (such as authenticated `SessionUser`), expose a minimal read-only contract module—or graduate to an `entities/` layer in Feature-Sliced Design.
 - **Keep routes and UI components free of raw transport and unvalidated boundary logic.** Place HTTP calls in `api/` ([Axios](../framework-agnostic/axios.md) when used, or native fetch), cache keys/options in `queries/` ([TanStack Query](../react-libraries/tanstack-query.md) or optional [RTK Query](../react-libraries/rtk-query.md)), and runtime schemas in `schemas/` ([Zod](../framework-agnostic/zod.md)). Scope React Context providers to the narrowest subtree that needs them rather than stacking feature state providers in `app/`.
 - **Keep `hooks/` scoped to stateful or effectful React composition—never pure helpers or disguised stores.** Place feature-specific `use*` hooks in `features/<feature>/hooks/` (colocated with `use*.test.ts`) and promote strictly domain-agnostic hooks (`useOnlineStatus.ts`, `useMediaQuery.ts`) to `shared/hooks/` per the `shared/` promotion criteria above. Keep pure functions that call zero React hooks in `lib/` (`formatCurrency.ts`, never `useFormatCurrency.ts`), server-cache hooks/options in `queries/` ([TanStack Query](../react-libraries/tanstack-query.md) or optional [RTK Query](../react-libraries/rtk-query.md)), shared cross-feature client state in `stores/` ([Zustand](../react-libraries/zustand.md) or optional [Redux Toolkit](../react-libraries/redux-toolkit.md)), and JSX rendering in `components/*.tsx` ([React](../react-libraries/react.md), [TypeScript](../framework-agnostic/typescript.md)).
@@ -32,19 +32,19 @@ Non-overlapping rules live in sibling docs: [Routing & URL State](routing-and-ur
   - *Feature-Sliced Design (FSD)* (large multi-squad frontends): Enforce strict top-down layer imports (`app` → `pages` → `widgets` → `features` → `entities` → `shared`), forbid cross-slice imports on the same layer, and expose slices strictly via public APIs.
   - *Clean / Hexagonal* (complex domain rules tested outside React): Keep `domain/` and `application/` pure TypeScript with zero `react`, `axios`, or router imports; point `adapters/react/` and `adapters/http/` inward toward `application/ports/`.
   - *Workspace Monorepos (`apps/*`, `packages/*`):* Consume shared workspace packages strictly through `package.json` `exports` subpaths (`@org/ui/button`)—never via relative paths into `../../packages/*/src/*`—and disallow `packages/*` from importing `apps/*`.
-- **Enforce architectural boundaries mechanically in ESLint Flat Config.** Use `defineConfig` from `'eslint/config'` (`ESLint >= 9.22.0`; not `@deprecated` `tseslint.config()`) with zone-scoped `no-restricted-imports` patterns for zero-plugin layer and `@/features/*/*` isolation—and adopt `eslint-plugin-boundaries` when you also need element-aware enforcement across relative sibling-slice imports—plus `tsc --noEmit` to verify full cross-module blast radius ([TypeScript](../framework-agnostic/typescript.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase)).
+- **Enforce architectural boundaries and acyclic imports mechanically.** Use `defineConfig` from `'eslint/config'` (`ESLint >= 9.22.0`; not `@deprecated` `tseslint.config()`) with zone-scoped `no-restricted-imports` patterns for zero-plugin layer and `@/features/*/*` isolation (and adopt `eslint-plugin-boundaries` when you also need element-aware enforcement across relative sibling-slice imports). Because zone rules alone cannot catch intra-feature or intra-`shared/` cycles, pair them with either `eslint-plugin-import-x` (`import-x/no-cycle` with `ignoreExternal: true` and `eslint-import-resolver-typescript`) in ESLint or a fast graph check in CI (`dpdm --no-warning --no-tree --exit-code circular:1 -T <entry>` or `dependency-cruiser`), plus `tsc --noEmit` to verify full cross-module blast radius ([TypeScript](../framework-agnostic/typescript.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase)).
 
 ### Don't
 
 - **Never organize medium-to-large apps into flat technical-role buckets** (`src/components/`, `src/containers/`, `src/hooks/`, `src/services/`, `src/utils/` mixing unrelated business domains) unless matching a small existing repository's established convention.
-- **Never import upward against the dependency DAG** (`shared/` importing `features/`, `routes/`, or `app/`, or `features/` importing `routes/` or `app/`) or introduce circular imports.
+- **Never import upward against the dependency DAG** (`shared/` importing `features/`, `routes/`, or `app/`, or `features/` importing `routes/` or `app/`) **or introduce runtime circular imports** (including intra-feature/intra-`shared/` cycles or lazy `require()`/dynamic-import workarounds to mask TDZ errors).
 - **Never reach deep into another feature's internals** (`@/features/invoices/internal/invoiceStore` or `../../invoices/components/InternalRow`).
 - **Never create `shared/index.ts` or `shared/ui/index.ts` mega-barrels**, and never import a feature's own `index.ts` barrel from within that feature.
 - **Never leak domain-specific business logic or entity types** (`Invoice`, `Checkout`, `WorkspaceAccount`) into `shared/lib/` or `shared/ui/`—keep `shared/` reusable across any product domain.
 - **Never disguise pure utilities, raw data-fetching wrappers, or domain state inside `hooks/` or `shared/hooks/`**—follow [React](../react-libraries/react.md#dont) hook naming rules, avoid bespoke `useEffect` + `fetch` hooks where `queries/` owns server state, and never place feature-coupled hooks (`useInvoiceFilters`) in `shared/hooks/`.
 - **Never embed raw `axios`/`fetch` transport calls, unvalidated `JSON.parse()` casts, or silent `catch {}` blocks directly inside route entry files** ([React](../react-libraries/react.md); [Axios](../framework-agnostic/axios.md) when used).
 - **Never stack feature-specific mutable state Context providers at `src/app/` ("Provider Hell")** or duplicate URL/server state across React Context, client stores, and query caches.
-- **Never disable architectural `no-restricted-imports` or `boundaries/*` lint rules** via `eslint-disable` comments or config overrides.
+- **Never disable architectural `no-restricted-imports`, `boundaries/*`, or cycle-detection lint rules** via `eslint-disable` comments or config overrides.
 
 ## Minimal patterns
 
@@ -128,6 +128,8 @@ export function BillingWorkspaceRoute() {
 ```ts
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config'; // ESLint >= 9.22.0
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh'; // Vite HMR
 import tseslint from 'typescript-eslint';
 
 // Keep project-wide deprecated-API path restrictions (see typescript.md) in a shared array
@@ -137,8 +139,14 @@ const restrictedPaths: { name: string; importNames?: string[]; message: string }
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended,
+  reactRefresh.configs.vite,
   {
     files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      // Enables type-aware rules such as @typescript-eslint/no-deprecated (see typescript.md).
+      parserOptions: { projectService: true },
+    },
     rules: {
       'no-restricted-imports': ['error', { paths: restrictedPaths }],
     },
@@ -184,9 +192,35 @@ export default defineConfig(
 );
 ```
 
+### Mechanical cycle detection (ESLint or CI)
+
+```ts
+// Add to eslint.config.ts (inside defineConfig(...)) to catch intra-layer & intra-feature cycles:
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+
+const cycleCheckConfig = {
+  files: ['src/**/*.{ts,tsx}'],
+  plugins: { 'import-x': importX },
+  settings: {
+    'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.json' })],
+  },
+  rules: {
+    // Set maxDepth (e.g., 4) on very large repos if graph traversal slows editor linting,
+    // and pair with a full-graph CI check such as `dpdm` or `dependency-cruiser`.
+    'import-x/no-cycle': ['error', { ignoreExternal: true }],
+  },
+};
+```
+
+```bash
+# Fast standalone CI check (ignores erased `import type` cycles with -T; fails on runtime cycles):
+npx dpdm --no-warning --no-tree --exit-code circular:1 -T src/main.tsx
+```
+
 ## Verification and references
 
-- Run `eslint .` with zone-scoped `no-restricted-imports` (or `eslint-plugin-boundaries`) and `tsc --noEmit` to verify zero upward imports, cross-feature leaks, or broken contracts.
+- Run `eslint .` with zone-scoped `no-restricted-imports` (or `eslint-plugin-boundaries`), run cycle detection (`import-x/no-cycle`, `dpdm --no-warning --no-tree --exit-code circular:1 -T <entry>`, or `dependency-cruiser`), and run `tsc --noEmit` to verify zero upward imports, cross-feature leaks, circular dependencies, or broken contracts.
 - Inspect `vite build` output when adding routes or shared modules to confirm route-level `React.lazy` chunks split cleanly and `shared/` stays free of mega-barrel bloat.
 - Sibling references: [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Performance](performance.md), [Security](security.md), [Release & Deployment](release-and-deployment.md), [Testing](testing.md), [Accessibility](accessibility.md), [UI Craft](ui-craft.md), [Internationalization (i18n)](i18n.md), [JavaScript](../framework-agnostic/javascript.md), [TypeScript](../framework-agnostic/typescript.md), [Storybook](../framework-agnostic/storybook.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
-- Maintainer and ecosystem references: [Thinking in React](https://react.dev/learn/thinking-in-react), [React Server and Client Components](https://react.dev/reference/rsc/use-client), [ESLint Configuration Files (`defineConfig`)](https://eslint.org/docs/latest/use/configure/configuration-files), [ESLint `no-restricted-imports`](https://eslint.org/docs/latest/rules/no-restricted-imports), [Feature-Sliced Design](https://feature-sliced.design/).
+- Maintainer and ecosystem references: [Thinking in React](https://react.dev/learn/thinking-in-react), [React Server and Client Components](https://react.dev/reference/rsc/use-client), [ESLint Configuration Files (`defineConfig`)](https://eslint.org/docs/latest/use/configure/configuration-files), [ESLint `no-restricted-imports`](https://eslint.org/docs/latest/rules/no-restricted-imports), [`eslint-plugin-import-x` `no-cycle`](https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules/no-cycle.md), [`dpdm`](https://github.com/acrazing/dpdm), [Feature-Sliced Design](https://feature-sliced.design/).

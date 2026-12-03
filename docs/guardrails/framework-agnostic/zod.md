@@ -17,7 +17,7 @@ Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeS
 - **Derive TypeScript types from schemas** with `z.infer<typeof Schema>` (and `z.input` / `z.output` when transforms change types) so runtime checks and static types cannot drift.
 - **Place schemas in their owning boundary:** form validation schemas in `features/<feature>/schemas/` (or slice `model/`), and API response schemas in `api/schemas/` or `features/<feature>/schemas/`. When a tiny standalone module co-locates its schema and client, keep the schema definition itself free of side effects.
 - **Handle parse failures explicitly** by rejecting malformed API responses with typed boundary errors (`AppError`) rather than masking failures ([Error Handling](../foundations/error-handling.md#dont)).
-- **Validate public client env vars and browser storage at boundaries:** parse public client env vars (`import.meta.env` / `VITE_*`) once at startup so missing public config fails fast (never declare server secrets in client schemas), and parse `localStorage`/`sessionStorage` via `safeParse` wrapped in `try/catch` to handle `DOMException` (quota exceeded or restricted storage) safely.
+- **Validate public client env vars and browser storage at boundaries:** parse only the public client env vars the app actually uses (`import.meta.env` / `VITE_*`) once in a single startup module (`src/shared/config/env.ts`, composing release fields from [Release & Deployment](../foundations/release-and-deployment.md#do) when deployed) so missing public config fails fast (never declare server secrets in client schemas), and parse `localStorage`/`sessionStorage` via `safeParse` wrapped in `try/catch` to handle `DOMException` (quota exceeded or restricted storage) safely.
 - **Use precise schema combinators, bounds, and safe coercions:** bound untrusted strings and arrays with `.max()` to prevent oversized payloads, prefer `z.discriminatedUnion` over `z.union` for tagged variants, and use `z.strictObject(...)` when unknown keys must be rejected. Guard empty/whitespace strings (`""`, `" "`) before `z.coerce.number()` (which coerces both to `0`). Use `z.stringbool()` for permissive env/query booleans (`'1'`, `'yes'`, `'on'`, `'true'`/`'false'`) instead of `z.coerce.boolean()` (which coerces `"false"` to `true`), or `z.enum(['true', 'false']).transform(...)` when only `'true' | 'false'` should be valid.
 - **Use Zod v4+ top-level formats and helpers** (`z.email()`, `z.url()`, `z.treeifyError()`, `z.stringbool()`, `z.ZodType`) matching the repository's lockfile.
 
@@ -68,13 +68,16 @@ export function parseProfileResponse(payload: unknown): Profile {
 import { z } from 'zod';
 
 const publicEnvSchema = z.object({
+  // Include only vars the app requires; omit when no backend API is configured.
   VITE_API_BASE_URL: z.url(),
 });
 
 export function parsePublicEnv(rawEnv: unknown) {
   const result = publicEnvSchema.safeParse(rawEnv);
   if (!result.success) {
-    throw new Error('Missing or invalid public client environment configuration');
+    throw new Error('Missing or invalid public client environment configuration', {
+      cause: result.error,
+    });
   }
   return result.data;
 }
