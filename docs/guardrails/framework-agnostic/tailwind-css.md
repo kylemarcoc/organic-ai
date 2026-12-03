@@ -1,22 +1,23 @@
 ---
 trigger: model_decision
-description: "Tailwind CSS guardrails: apply when writing or modifying Tailwind utility classes, design tokens, CSS cascade layers, responsive rules, or focus/motion styles."
+description: "Tailwind CSS guardrails: apply when writing or modifying Tailwind utility classes, design tokens, padding/gap/margin spacing, CSS cascade layers, responsive or container-query rules, or focus/motion styles."
 ---
 
 # Tailwind CSS Guardrails
 
 ## Scope and ownership
 
-Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), layout spacing (`gap-*`), cascade layers (`@layer`), stacking contexts (`isolate`, `z-*`), static class detection, numeric alignment (`tabular-nums`), responsive breakpoints, and interaction state utilities (`hover:`, `focus-visible:`, `motion-reduce:`). Cross-cutting visual hierarchy, spacing rhythm, UI state anatomy, action/copy honesty, and anti-AI-slop defaults live in [UI Craft](../foundations/ui-craft.md); semantic HTML belongs to [Accessibility](../foundations/accessibility.md); RTL logical-property and bidi rules belong to [Internationalization (i18n)](../foundations/i18n.md); and runtime state belongs to React or state stores.
+Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), layout spacing (`p-*`, `gap-*`, `m-*`), cascade layers (`@layer`), stacking contexts (`isolate`, `z-*`), static class detection, numeric alignment (`tabular-nums`), mobile-first responsive breakpoints and container queries (`@container`), and interaction state utilities (`hover:`, `focus-visible:`, `motion-reduce:`). Cross-cutting UI consistency, visual hierarchy, spacing role rhythm, UI state anatomy, action/copy honesty, and anti-AI-slop defaults live in [UI Craft](../foundations/ui-craft.md); semantic HTML belongs to [Accessibility](../foundations/accessibility.md); RTL logical-property and bidi rules belong to [Internationalization (i18n)](../foundations/i18n.md); and runtime state belongs to React or state stores.
 
 ## Guardrails
 
 ### Do
 
 - **Use Tailwind CSS v4+ CSS-first setup, verify browser targets, and reuse design tokens:** wire the v4 bundler plugin (`@tailwindcss/vite` on Vite, or `@tailwindcss/postcss` when PostCSS is required), configure entry CSS with `@import "tailwindcss";` and `@theme` tokens, confirm browser compatibility ([Tailwind compatibility](https://tailwindcss.com/docs/compatibility)), and follow existing tokens when extending an app or define `@theme` color/type tokens on new surfaces ([UI Craft](../foundations/ui-craft.md)).
-- **Own sibling spacing from the parent with `flex`/`grid` + `gap-*`:** prefer `gap-*` (`gap-x-*`, `gap-y-*`) over `space-x-*`/`space-y-*` (whose child-combinator margins break when flex items wrap, reorder via `order-*`, or render conditionally), keeping reusable component roots free of outer margins per [UI Craft](../foundations/ui-craft.md#do).
+- **Apply spacing utilities by role on the theme scale (`gap-*`, `p-*`, `m-*`):** own sibling spacing from the parent with `flex`/`grid` + `gap-*` (`gap-x-*`, `gap-y-*`) over `space-x-*`/`space-y-*` (whose child-combinator margins break when flex items wrap, reorder via `order-*`, or render conditionally); scale container padding responsively (`px-4 sm:px-6 lg:px-8`, `p-4 sm:p-6`); and reserve margin utilities for deliberate layout exceptions (`mx-auto`, `ms-auto`, `scroll-mt-*`), keeping reusable component roots free of outer margins per [UI Craft](../foundations/ui-craft.md#do).
 - **Keep custom CSS inside `@layer`:** place custom resets and element defaults inside `@layer base` and reusable custom classes inside `@layer components` so unlayered CSS never outranks `@layer utilities` (`p-*`, `m-*`, `gap-*`) ([Adding custom styles](https://tailwindcss.com/docs/adding-custom-styles)).
-- **Apply utility safeguards for numeric alignment, flex/grid sizing, dynamic viewport height, and theming:** use `tabular-nums` for aligned numbers; `flex-wrap`, `min-w-0` with `truncate` / `wrap-break-word`, and `overflow-x-auto` for responsive reflow; `min-h-0` on flex/grid parents wrapping `overflow-y-auto` panes; `shrink-0` on fixed-size controls in flex rows; `aspect-*` or explicit `h-*`/`w-*` sizing on media and skeletons ([Performance](../foundations/performance.md)); `min-h-dvh` / `h-dvh` over `100vh`; and one dark-mode strategy (`prefers-color-scheme` vs. `@custom-variant dark`).
+- **Use mobile-first breakpoints, intrinsic grids, and Tailwind v4 container queries:** author unprefixed mobile utilities first and layer `sm:`/`md:`/`lg:` progressively (`grid-cols-1 md:grid-cols-2`); use intrinsic layouts (`max-w-*`, `grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]`) and native v4 `@container` with `@sm:`/`@md:` on reusable components whose layout depends on their parent slot rather than viewport width ([Container queries](https://tailwindcss.com/docs/responsive-design#container-queries)).
+- **Apply utility safeguards for numeric alignment, flex/grid sizing, zoom reflow, safe areas, and theming:** use `tabular-nums` for aligned numbers; `flex-wrap`, `min-w-0` with `truncate` / `wrap-break-word`, and `overflow-x-auto` for responsive reflow; `min-h-0` on flex/grid parents wrapping `overflow-y-auto` panes; `min-h-*` over fixed `h-*` on text-bearing controls and cards so wrapped or zoomed text never clips; `shrink-0` on fixed-size controls in flex rows; `aspect-*` or explicit `h-*`/`w-*` sizing on media and skeletons ([Performance](../foundations/performance.md)); `min-h-dvh` / `h-dvh` over `100vh`; `pb-[env(safe-area-inset-bottom)]` on fixed mobile bottom bars; and one dark-mode strategy (`prefers-color-scheme` vs. `@custom-variant dark`).
 - **Keep every generated class name statically detectable.** Map finite variants (`tone`, `size`, `status`) to complete literal class strings in a lookup object.
 - **Use CSS custom properties or inline `style` for truly dynamic runtime values** (such as computed widths, percentages, or coordinates) when finite tokens do not fit.
 - **Register shared workspace source paths in monorepos:** declare `@source "../packages/ui/src";` relative to the CSS file importing Tailwind so shared workspace packages and outputs otherwise skipped by `.gitignore` are scanned.
@@ -28,8 +29,8 @@ Tailwind CSS (v4+) owns utility-based styling, design token mapping (`@theme`), 
 ### Don't
 
 - **Never concatenate dynamic class names** (`bg-${tone}-500` or `'text-' + size`)—Tailwind's scanner only detects complete class candidates in source text.
-- **Never fight Tailwind specificity with scattered `!important` trailing `!` overrides (such as `mt-4!`)** or arbitrary pixel values when a theme token exists.
-- **Never hardcode outer margins (`mt-*`, `mb-*`, `mx-*`) on reusable component roots or use `space-x-*` on wrapping flex rows**—let the parent layout container space siblings with `gap-*`.
+- **Never fight Tailwind specificity with scattered `!important` trailing `!` overrides (such as `mt-4!`)** or arbitrary pixel values (`p-[13px]`, `rounded-[7px]`) when a theme token exists.
+- **Never hardcode outer margins (`mt-*`, `mb-*`, `mx-*`) on reusable component roots, use `space-x-*` on wrapping flex rows, or cap text-bearing controls/cards with fixed `h-*`** that clip wrapped or zoomed text.
 - **Never write unlayered custom CSS resets or overrides alongside Tailwind v4 utilities, legacy `@tailwind` directives / `tailwind.config.*`, or arbitrary `z-[9999]` overrides**—use `@layer base`/`@layer components` and `isolate`.
 - **Never hide focus outlines (`outline-none`) or style interactive buttons/links without a clear `focus-visible:` outline (or `outline-hidden` / `outline-transparent` alongside `ring-*` for `forced-colors`).**
 
@@ -84,7 +85,7 @@ export function ProgressBanner({
   const clamped = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : 0;
 
   return (
-    <div className={`rounded-md border p-3 ${TONE_CLASSES[tone]}`} role="status">
+    <div className={`flex flex-col gap-2 rounded-md border p-3 ${TONE_CLASSES[tone]}`} role="status">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{message}</p>
         {onDismiss && (
@@ -98,7 +99,7 @@ export function ProgressBanner({
         )}
       </div>
       <div
-        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/10"
+        className="h-2 w-full overflow-hidden rounded-full bg-black/10"
         role="progressbar"
         aria-label={message}
         aria-valuemin={0}

@@ -1,24 +1,28 @@
 ---
 trigger: model_decision
-description: "UI craft guardrails: apply when designing or styling visual hierarchy, typography/spacing rhythm, responsive layouts, loading/empty/error UI states, or product copy."
+description: "UI craft guardrails: apply when designing or styling UI consistency, visual hierarchy, typography, padding/gap/margin spacing rhythm, mobile-first responsive layouts, loading/empty/error UI states, or product copy."
 ---
 
 # UI Craft Guardrails
 
 ## Scope and ownership
 
-UI Craft owns styling-agnostic visual hierarchy, typography and spacing rhythm, surface restraint, responsive layout resilience, complete interactive and async UI state anatomy, action hierarchy, honest domain copy, and anti-AI-slop defaults.
+UI Craft owns styling-agnostic visual hierarchy, cross-screen UI consistency (shared component/size/radius/surface scales), typography and spacing role rhythm (padding vs. gap vs. margin), surface restraint, mobile-first and intrinsic responsive layout resilience, complete interactive and async UI state anatomy, action hierarchy, honest domain copy, and anti-AI-slop defaults.
 
-Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, retry/recovery semantics, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, layout spacing/cascade layers, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; [Internationalization (i18n)](i18n.md) owns localized copy, text-expansion headroom, and RTL/bidi layout; and [React](../react-libraries/react.md) owns pure rendering and state ownership.
+Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns WCAG 2.2 AA contrast and target-size ratios, semantic HTML, keyboard/focus lifecycles, ARIA, and live regions; [Performance](performance.md) owns `CLS <= 0.1`, compositor-only motion, and media/font loading; [Error Handling](error-handling.md) owns Error Boundaries, failure propagation, retry/recovery semantics, and sanitized error messages; [Tailwind CSS](../framework-agnostic/tailwind-css.md) owns utility syntax, `@theme` tokens, spacing/container-query/cascade utilities, and static class detection; [Lucide React](../react-libraries/lucide-react.md) owns icon sizing and stroke consistency; [Internationalization (i18n)](i18n.md) owns localized copy, text-expansion headroom, and RTL/bidi layout; and [React](../react-libraries/react.md) owns pure rendering and state ownership.
 
 ## Guardrails
 
 ### Do
 
-- **Match existing systems first; welcome intentional craft on new screens:** reuse existing design tokens, typography, and component primitives when extending an app; on new or brand screens, establish a deliberate palette, typographic scale, clear focal point, and purposeful motion (`prefers-reduced-motion`).
-- **Establish clear visual hierarchy and readable typography:** use a restrained scale with clear primary/secondary/muted contrast, constrain long-form prose to a comfortable reading measure (`~45–75ch`), align labels and values consistently, and apply `tabular-nums` (`font-variant-numeric: tabular-nums`) to dynamic counters, prices, and numeric table columns.
-- **Use consistent, parent-owned spacing rhythm and flat surface layering:** let parent layout containers own inter-item spacing (such as CSS `gap`) rather than baking outer margins onto reusable components; space elements on a consistent scale so related items group closer than separate sections, and prefer whitespace, subtle borders, or dividers over nested card-in-card wrappers.
-- **Design layouts to survive real content and narrow viewports:** handle long names, emails, and IDs cleanly (wrapping, intentional truncation, and flex/grid shrink bounds), wrap toolbars cleanly across narrow mobile widths (`~390px`), contain wide tables and scrollable panes cleanly without shrinking fixed-size controls, and prevent clipped or overlapping elements.
+- **Match existing systems first and enforce cross-screen UI consistency:** reuse existing design tokens, typography, and shared component primitives with a small, consistent scale for control sizes/heights, internal paddings, border radii (outer container radius `>=` inner control radius), borders, and surface elevation tiers; keep sibling controls in the same toolbar or form row height-matched and optically aligned, and maintain consistent page-shell max-widths and horizontal gutters across routes. On new or brand screens, establish a deliberate palette, typographic scale, clear focal point, and purposeful motion (`prefers-reduced-motion`).
+- **Establish clear visual hierarchy and readable typography:** use a restrained scale with clear primary/secondary/muted contrast, constrain long-form prose to a comfortable reading measure (`~45–75ch`), align labels and values consistently (start-aligned text, end-aligned numeric columns), and apply `tabular-nums` (`font-variant-numeric: tabular-nums`) to dynamic counters, prices, and numeric table columns.
+- **Separate padding, gap, and margin responsibilities with flat surface layering:**
+  - **Padding** belongs to the container or surface itself for internal breathing room (page gutters, section/card insets, control padding)—avoid double-padding nested wrappers.
+  - **Gap** belongs to parent layout containers (`flex`/`grid` `gap`) for sibling spacing on a consistent proximity scale (tighter within related groups, wider between distinct sections).
+  - **Margin** is reserved for deliberate layout exceptions (centering a page shell, pushing a trailing flex action, sticky scroll offsets, or typographic prose flow)—never baked onto reusable component roots or used to fake container padding.
+  - Prefer whitespace, subtle borders, or dividers over nested card-in-card wrappers.
+- **Build mobile-first, intrinsically responsive layouts that survive zoom and real content:** author narrow/mobile layouts first and layer wider breakpoints only where content needs room; prefer intrinsic/fluid sizing and container queries for reusable components placed in varying slots; scale page and section gutters down on small viewports; use `min-height` over fixed `height` on text-bearing controls and cards so wrapped or 200%–400% zoomed text never clips; handle long names, emails, and IDs cleanly (wrapping, intentional truncation, and flex/grid shrink bounds); wrap toolbars cleanly across narrow widths (`~390px`); contain wide tables and scrollable panes cleanly without shrinking fixed-size controls; and keep sticky bars compact and safe-area-aware on mobile.
 - **Complete the full UI state anatomy:** cover default, hover/active/focus, disabled, loading (dimension-matched skeletons/pending cues), empty (clear message + next action), and error (recoverable retry/guidance) states so interfaces stay coherent beyond the happy path.
 - **Maintain clear action hierarchy and theme coherence:** keep at most one primary CTA emphasis per section or form, visually distinguish destructive actions from primary actions, wire every rendered control to real behavior, and declare one consistent light/dark theme strategy with cohesive surface/border/text pairings.
 - **Write concise, realistic domain copy:** use domain-grounded labels, helper text, and sample data that clarify what the user can do next.
@@ -26,10 +30,11 @@ Sibling guardrails own adjacent domains: [Accessibility](accessibility.md) owns 
 ### Don't
 
 - **Never ship structural or decorative AI-slop:** omit unrequested KPI summary strips, fake sparklines/charts, redundant metric cards, card-in-card nesting clutter, unrequested decorative motion, or decorative placeholder widgets on functional screens.
+- **Never let equivalent controls or surfaces drift across screens** with ad-hoc per-view paddings, mismatched row heights, inconsistent radii/borders, or double-padded nested wrappers.
 - **Never ship dead or deceptive controls:** forbid no-op buttons (`onClick={() => {}}`), dead links (`href="#"`), non-working filter/search inputs, or fake status badges detached from real state.
 - **Never ship placeholder copy or marketing hype:** forbid `Lorem ipsum`, `John Doe`, `Acme Corp`, generic hype (`"Supercharge your workflow"`, `"Seamless"`, `"Unlock the power of"`), or gratuitous UI emojis unless domain-requested.
 - **Never compete with multiple primary CTAs in the same section or form** or style destructive actions identically to safe primary actions.
-- **Never rely on fixed widths or unbreakable strings** that trigger unintended horizontal page overflow on narrow viewports.
+- **Never rely on fixed widths, fixed heights on text-bearing controls/cards, desktop-first overrides, bloated sticky chrome, or unbreakable strings** that trigger unintended horizontal overflow or clip wrapped/zoomed text on narrow viewports.
 - **Never impose blanket aesthetic bans** on gradients, subtle blur, shadows, or brand color when they reinforce hierarchy, legibility, contrast, or intentional focal polish.
 
 ## Minimal patterns
@@ -150,11 +155,13 @@ export function InvoiceListSection({
 
   if (items.length === 0 && hasActiveFilters) {
     return (
-      <div className="rounded-md border border-dashed border-slate-300 p-6 text-center">
-        <p className="text-sm font-medium text-slate-900">No matching invoices</p>
-        <p className="mt-1 text-sm text-slate-600">Try adjusting or clearing your active filters.</p>
+      <div className="flex flex-col items-center gap-4 rounded-md border border-dashed border-slate-300 p-6 text-center">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium text-slate-900">No matching invoices</p>
+          <p className="text-sm text-slate-600">Try adjusting or clearing your active filters.</p>
+        </div>
         {onClearFilters && (
-          <button type="button" onClick={onClearFilters} className="mt-4 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-900">
+          <button type="button" onClick={onClearFilters} className="rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-900">
             Clear filters
           </button>
         )}
@@ -164,10 +171,12 @@ export function InvoiceListSection({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-slate-300 p-6 text-center">
-        <p className="text-sm font-medium text-slate-900">No open invoices yet</p>
-        <p className="mt-1 text-sm text-slate-600">Create an invoice to track customer billing.</p>
-        <button type="button" onClick={onCreate} className="mt-4 rounded-md bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white">
+      <div className="flex flex-col items-center gap-4 rounded-md border border-dashed border-slate-300 p-6 text-center">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium text-slate-900">No open invoices yet</p>
+          <p className="text-sm text-slate-600">Create an invoice to track customer billing.</p>
+        </div>
+        <button type="button" onClick={onCreate} className="rounded-md bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white">
           New invoice
         </button>
       </div>
@@ -189,7 +198,7 @@ export function InvoiceListSection({
 
 ## Verification and references
 
-- Inspect rendered routes across narrow (`~390px`) and wide desktop viewports with long realistic content and across loading, empty, and error states.
-- Verify zero dead controls, at most one primary CTA emphasis per section or form, `tabular-nums` alignment, and no unintended horizontal page overflow.
+- Inspect rendered routes across narrow mobile (`~390px`), intermediate tablet (`~768px`), and wide desktop viewports with long realistic content, 200% zoom, and across loading, empty, and error states.
+- Verify consistent sibling control heights/paddings/radii, zero dead controls, at most one primary CTA emphasis per section or form, `tabular-nums` alignment, and no clipped text or unintended horizontal page overflow.
 - Sibling references: [Accessibility](accessibility.md), [Routing & URL State](routing-and-url-state.md), [Performance](performance.md), [Error Handling](error-handling.md), [Testing](testing.md), [Internationalization (i18n)](i18n.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Lucide React](../react-libraries/lucide-react.md), [React](../react-libraries/react.md), [Storybook](../framework-agnostic/storybook.md).
 - Maintainer and standards docs: [WAI-ARIA Tables Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), [MDN `font-variant-numeric`](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric), [Tailwind Responsive Design](https://tailwindcss.com/docs/responsive-design).
