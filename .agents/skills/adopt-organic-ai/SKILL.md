@@ -39,6 +39,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
    - Omit `adopt-organic-ai` unless the user explicitly asks to vendor it into the target.
    - Omit `create-react-app` for existing apps unless the target is a monorepo or workspace that scaffolds new React apps.
    - Include `git-commit-push` when Git commit or pull-request workflows apply and local tooling does not supersede it.
+   - Include `ui-ux-design` in repositories with web or frontend UI work; omit in backend-only or CLI repositories.
    - Copy each selected skill directory in full (`SKILL.md` and any `references/` or helper subdirectories) into `.agents/skills/<name>/`. Review existing same-named skills before merging instead of overwriting.
 6. **Reconcile links:** Rewrite relative links whenever target paths differ, and remove or unlink references to omitted guardrails, unselected skills, and `docs/maintenance.md` so zero dangling links enter the target.
 

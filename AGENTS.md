@@ -32,6 +32,8 @@ workflows that use them.
 - Use [Git Commit, Push, and Pull Request](.agents/skills/git-commit-push/SKILL.md)
   when asked to stage, commit, push, or open a pull request for the current
   task's changes.
+- Use [UI/UX Design](.agents/skills/ui-ux-design/SKILL.md) when asked to design
+  or refine an application's UI/UX, design system, or screen flows.
 - When editing this repository's guidance, guardrails, or skills, follow
   [docs/maintenance.md](docs/maintenance.md) to keep ownership single-sourced
   and links verified.
