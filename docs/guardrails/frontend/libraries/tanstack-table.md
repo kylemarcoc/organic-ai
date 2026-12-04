@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "TanStack Table guardrails: apply when building or updating @tanstack/react-table v8+ tables, column definitions, server-side pagination/sorting/filtering, row selection, React Compiler compatibility, or accessible table markup."
+description: "TanStack Table guardrails: apply when planning, building, or updating @tanstack/react-table v8+ tables, column definitions, server-side pagination/sorting/filtering, row selection, React Compiler compatibility, or accessible table markup."
 ---
 
 # TanStack Table Guardrails

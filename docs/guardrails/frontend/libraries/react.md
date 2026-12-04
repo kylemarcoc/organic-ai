@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "React guardrails: apply when writing or refactoring React components, custom hooks, local state/effects, memoization, refs, or Suspense boundaries."
+description: "React guardrails: apply when planning, writing, or refactoring React components, custom hooks, local state/effects, memoization, refs, or Suspense boundaries."
 ---
 
 # React Guardrails

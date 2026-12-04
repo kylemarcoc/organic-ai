@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "React architecture guardrails: apply when creating or moving files, routes, features, shared modules, hooks, helpers, barrels, path aliases, circular dependencies, SSR/RSC boundaries, or ESLint/TS import rules."
+description: "React architecture guardrails: apply when planning, creating, or moving files, routes, features, shared modules, hooks, helpers, barrels, path aliases, circular dependencies, SSR/RSC boundaries, or ESLint/TS import rules."
 ---
 
 # React Architecture Guardrails

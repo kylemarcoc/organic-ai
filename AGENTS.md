@@ -2,8 +2,10 @@
 
 This repository contains reusable coding-agent skills and guidance for applying
 them in target projects.
-Read [RULES.md](RULES.md) and check the [project learnings](.agents/memory/README.md)
-before choosing an approach. Inspect the relevant code, tests, manifests,
+Read [RULES.md](RULES.md), check the [project learnings](.agents/memory/README.md),
+and read every applicable active guardrail in
+[docs/guardrails/](docs/guardrails/README.md) before drafting an implementation
+plan or changing behavior. Inspect the relevant code, tests, manifests,
 lockfile, and working tree before changing behavior.
 
 ## Working guidance
@@ -50,9 +52,12 @@ workflows, existing conventions, and deployment constraints.
 [.agents/rules.json](.agents/rules.json) registers the
 [tech guardrails](docs/guardrails/README.md#technology-guardrails) in
 Antigravity via on-demand model decision (`trigger: model_decision`; curate
-default exclusions and Redux swaps per target repo). For manual
-lookup, follow the
-[tech guardrails](docs/guardrails/README.md) for
+default exclusions and Redux swaps per target repo), and
+[.agents/hooks.json](.agents/hooks.json) enforces reading applicable guardrails
+before plans and code edits (`PreToolUse`). Per
+[Validate decisions](RULES.md#validate-decisions), read and follow the
+applicable [tech guardrails](docs/guardrails/README.md) before planning or
+editing—covering
 [architecture boundaries](docs/guardrails/frontend/engineering/architecture.md),
 [security boundaries](docs/guardrails/frontend/engineering/security.md),
 [performance defaults](docs/guardrails/frontend/engineering/performance.md),

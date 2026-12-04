@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Accessibility guardrails: apply when writing or modifying React JSX/TSX UI, interactive controls, forms, modals, focus/keyboard behavior, live regions, or index.html landmarks."
+description: "Accessibility guardrails: apply when planning, writing, or modifying React JSX/TSX UI, interactive controls, forms, modals, focus/keyboard behavior, live regions, or index.html landmarks."
 ---
 
 # React Accessibility Guardrails

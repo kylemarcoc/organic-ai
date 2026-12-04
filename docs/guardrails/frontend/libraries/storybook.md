@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Storybook guardrails: apply when writing or updating .storybook config, CSF3/CSF Factories stories, per-story provider/mock isolation, fn()/play checks, or addon-vitest/addon-a11y."
+description: "Storybook guardrails: apply when planning, writing, or updating .storybook config, CSF3/CSF Factories stories, per-story provider/mock isolation, fn()/play checks, or addon-vitest/addon-a11y."
 ---
 
 # Storybook Guardrails

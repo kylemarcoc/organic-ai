@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "UI craft guardrails: apply when designing or styling UI consistency, visual hierarchy, typography, padding/gap/margin spacing rhythm, mobile-first responsive layouts, loading/empty/error UI states, or product copy."
+description: "UI craft guardrails: apply when planning, designing, or styling UI consistency, visual hierarchy, typography, padding/gap/margin spacing rhythm, mobile-first responsive layouts, loading/empty/error UI states, or product copy."
 ---
 
 # UI Craft Guardrails

@@ -5,6 +5,12 @@
 - Understand the requested outcome, then check proposed approaches against the
   code, tests, project constraints, and primary sources for the installed
   versions. Distinguish observed facts from assumptions.
+- Before creating or editing an implementation plan or modifying code or config
+  files, identify and read every applicable active guardrail in
+  `docs/guardrails/` (respecting `.agents/rules.json` exclusions) alongside
+  `.agents/memory/README.md`—never defer guardrail checks until after planning
+  or editing. In implementation plans, list the specific guardrail docs
+  consulted.
 - When a proposal has a concrete drawback, explain the consequence and
   recommend an approach that meets the same goal. Cite the relevant code,
   documentation, reproduction, or measurements. Respect a developer's informed

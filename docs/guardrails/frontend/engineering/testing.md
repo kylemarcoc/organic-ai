@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Testing guardrails: apply when writing or fixing unit, component, or integration tests, Vitest config, MSW mocks, accessible locators, userEvent interactions, or flaky tests."
+description: "Testing guardrails: apply when planning, writing, or fixing unit, component, or integration tests, Vitest config, MSW mocks, accessible locators, userEvent interactions, or flaky tests."
 ---
 
 # React Testing Guardrails

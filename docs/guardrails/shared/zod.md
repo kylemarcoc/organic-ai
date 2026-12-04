@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Zod guardrails: apply when validating untrusted or external data (API responses, form inputs, URL search params, env vars, storage) with Zod schemas and z.infer."
+description: "Zod guardrails: apply when planning or validating untrusted or external data (API responses, form inputs, URL search params, env vars, storage) with Zod schemas and z.infer."
 ---
 
 # Zod Guardrails

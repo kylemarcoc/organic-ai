@@ -72,7 +72,7 @@ Apply [Security](../../../docs/guardrails/frontend/engineering/security.md) and 
 
 By default for new standalone repositories (skip only if the user opts out, or when scaffolding a package inside a monorepo that already adopts Organic AI):
 
-1. Copy `AGENTS.md`, `RULES.md`, `docs/guardrails/`, and only applicable `.agents/` files (`rules.json`, `memory/README.md`, and selected skills/subagents—omitting `adopt-organic-ai` and `create-react-app` unless requested or scaffolding a monorepo) into the target repo—**omit** `docs/internal/maintenance.md` (source-only), and remove or unlink references to omitted files (such as `docs/internal/maintenance.md` or unselected skills) so zero dangling links enter the target.
+1. Copy `AGENTS.md`, `RULES.md`, `docs/guardrails/`, and only applicable `.agents/` files (`rules.json`, `hooks.json`, `hooks/guardrail-gate.mjs`, `memory/README.md`, and selected skills/subagents—omitting `adopt-organic-ai` and `create-react-app` unless requested or scaffolding a monorepo) into the target repo—**omit** `docs/internal/maintenance.md` (source-only), and remove or unlink references to omitted files (such as `docs/internal/maintenance.md` or unselected skills) so zero dangling links enter the target.
 2. Curate `.agents/rules.json` exclusions to match the scaffolded stack per [Technology guardrails](../../../docs/guardrails/README.md#technology-guardrails).
 
 For adopting or upgrading Organic AI in an existing repository, use [Adopt Organic AI](../adopt-organic-ai/SKILL.md) instead.

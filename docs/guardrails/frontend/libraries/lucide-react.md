@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Lucide React guardrails: apply when adding or styling UI icons, tree-shakable Lucide imports, consistent sizing/stroke, or accessible icon-only controls."
+description: "Lucide React guardrails: apply when planning, adding, or styling UI icons, tree-shakable Lucide imports, consistent sizing/stroke, or accessible icon-only controls."
 ---
 
 # Lucide React Guardrails

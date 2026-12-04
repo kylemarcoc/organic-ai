@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "TanStack Query guardrails: apply when fetching or mutating remote server data, defining query keys/queryOptions, caching/freshness, invalidation, or QueryClientProvider setup."
+description: "TanStack Query guardrails: apply when planning, fetching, or mutating remote server data, defining query keys/queryOptions, caching/freshness, invalidation, or QueryClientProvider setup."
 ---
 
 # TanStack Query Guardrails

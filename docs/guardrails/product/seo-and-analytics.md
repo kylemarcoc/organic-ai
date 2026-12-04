@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "SEO and analytics guardrails: apply when implementing public route metadata, canonical URLs, Open Graph, robots/noindex, sitemaps, JSON-LD structured data, consent-gated analytics, or event tracking."
+description: "SEO and analytics guardrails: apply when planning or implementing public route metadata, canonical URLs, Open Graph, robots/noindex, sitemaps, JSON-LD structured data, consent-gated analytics, or event tracking."
 ---
 
 # React SEO and Analytics Guardrails

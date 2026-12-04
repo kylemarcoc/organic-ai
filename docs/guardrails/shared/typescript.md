@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "TypeScript guardrails: apply when writing or reviewing .ts/.tsx types, tsconfig strictness, file extensions, or type narrowing."
+description: "TypeScript guardrails: apply when planning, writing, or reviewing .ts/.tsx types, tsconfig strictness, file extensions, or type narrowing."
 ---
 
 # TypeScript Guardrails

@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Release and deployment guardrails: apply when configuring Cache-Control headers, SPA/SSR rewrites, build vs. runtime env vars, release SHA tags, source maps, service workers, or hosting configs."
+description: "Release and deployment guardrails: apply when planning or configuring Cache-Control headers, SPA/SSR rewrites, build vs. runtime env vars, release SHA tags, source maps, service workers, or hosting configs."
 ---
 
 # React Release and Deployment Guardrails

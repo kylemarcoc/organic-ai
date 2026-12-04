@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "TanStack Router guardrails: apply when defining @tanstack/react-router file-based routes, routeTree.gen.ts, Register type augmentation, validateSearch, loaderDeps, ensureQueryData integration, or useBlocker."
+description: "TanStack Router guardrails: apply when planning or defining @tanstack/react-router file-based routes, routeTree.gen.ts, Register type augmentation, validateSearch, loaderDeps, ensureQueryData integration, or useBlocker."
 ---
 
 # TanStack Router Guardrails

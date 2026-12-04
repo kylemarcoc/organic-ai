@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Zustand guardrails: apply when creating or updating shared client-only UI/session Zustand stores, atomic selectors, or store resets."
+description: "Zustand guardrails: apply when planning, creating, or updating shared client-only UI/session Zustand stores, atomic selectors, or store resets."
 ---
 
 # Zustand Guardrails

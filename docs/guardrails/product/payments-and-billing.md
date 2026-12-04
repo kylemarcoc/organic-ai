@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Payments and billing guardrails: apply when implementing checkout flows, subscriptions, entitlements, pricing display, billing portals, webhooks, or ad-slot integration."
+description: "Payments and billing guardrails: apply when planning or implementing checkout flows, subscriptions, entitlements, pricing display, billing portals, webhooks, or ad-slot integration."
 ---
 
 # React Payments and Billing Guardrails

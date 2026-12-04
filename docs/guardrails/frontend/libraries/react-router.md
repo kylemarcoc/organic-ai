@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "React Router guardrails: apply when defining React Router v7+ routes, createBrowserRouter, loaders/actions, useFetcher, useNavigation, route ErrorBoundary/isRouteErrorResponse, or useBlocker."
+description: "React Router guardrails: apply when planning or defining React Router v7+ routes, createBrowserRouter, loaders/actions, useFetcher, useNavigation, route ErrorBoundary/isRouteErrorResponse, or useBlocker."
 ---
 
 # React Router Guardrails

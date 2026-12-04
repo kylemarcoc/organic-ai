@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Performance guardrails: apply when optimizing or auditing LCP/CLS/INP, lazy route/code splitting, images/fonts, animations, bundle size, third-party scripts, or Vite build config."
+description: "Performance guardrails: apply when planning, optimizing, or auditing LCP/CLS/INP, lazy route/code splitting, images/fonts, animations, bundle size, third-party scripts, or Vite build config."
 ---
 
 # React Performance Guardrails

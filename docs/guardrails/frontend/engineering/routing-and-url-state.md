@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Routing and URL state guardrails: apply when defining routes, navigation, URL search params, push vs. replace history, deep links/404 parity, or route transition lifecycle."
+description: "Routing and URL state guardrails: apply when planning or defining routes, navigation, URL search params, push vs. replace history, deep links/404 parity, or route transition lifecycle."
 ---
 
 # React Routing and URL State Guardrails

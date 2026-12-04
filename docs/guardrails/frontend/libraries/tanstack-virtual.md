@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "TanStack Virtual guardrails: apply when virtualizing large lists, tables, or grids with @tanstack/react-virtual, handling dynamic row measurement, scroll-container layout, infinite-scroll integration, or virtualized list accessibility and testing."
+description: "TanStack Virtual guardrails: apply when planning or virtualizing large lists, tables, or grids with @tanstack/react-virtual, handling dynamic row measurement, scroll-container layout, infinite-scroll integration, or virtualized list accessibility and testing."
 ---
 
 # TanStack Virtual Guardrails

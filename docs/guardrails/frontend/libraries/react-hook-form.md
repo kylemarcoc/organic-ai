@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "React Hook Form guardrails: apply when building or editing forms, modal/dialog forms, field validation, dirty/unsaved draft tracking, or form submission lifecycles."
+description: "React Hook Form guardrails: apply when planning, building, or editing forms, modal/dialog forms, field validation, dirty/unsaved draft tracking, or form submission lifecycles."
 ---
 
 # React Hook Form Guardrails

@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "RTK Query guardrails: apply when defining RTK Query API slices, cache tags, invalidation, optimistic updates, or Zod boundary parsing in Redux apps."
+description: "RTK Query guardrails: apply when planning or defining RTK Query API slices, cache tags, invalidation, optimistic updates, or Zod boundary parsing in Redux apps."
 ---
 
 # RTK Query Guardrails

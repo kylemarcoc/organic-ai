@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "JavaScript guardrails: apply when writing or reviewing ES6+/ECMAScript runtime semantics in .js/.mjs/.cjs/.ts/.tsx modules, ESM hygiene, async/cancellation, immutability, collections, or target/Baseline compatibility."
+description: "JavaScript guardrails: apply when planning, writing, or reviewing ES6+/ECMAScript runtime semantics in .js/.mjs/.cjs/.ts/.tsx modules, ESM hygiene, async/cancellation, immutability, collections, or target/Baseline compatibility."
 ---
 
 # Modern JavaScript Guardrails

@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Base UI guardrails: apply when building or styling dialogs, popovers, menus, selects, comboboxes, tabs, tooltips, switches, or shadcn/ui Base UI components with @base-ui/react."
+description: "Base UI guardrails: apply when planning, building, or styling dialogs, popovers, menus, selects, comboboxes, tabs, tooltips, switches, or shadcn/ui Base UI components with @base-ui/react."
 ---
 
 # Base UI Guardrails

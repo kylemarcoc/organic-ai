@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Redux Toolkit guardrails: apply when managing shared client UI/session slices, typed hooks, memoized selectors, or listener middleware in Redux apps."
+description: "Redux Toolkit guardrails: apply when planning or managing shared client UI/session slices, typed hooks, memoized selectors, or listener middleware in Redux apps."
 ---
 
 # Redux Toolkit Guardrails

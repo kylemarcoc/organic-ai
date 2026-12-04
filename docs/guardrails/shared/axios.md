@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Axios guardrails: apply when creating or modifying Axios HTTP clients, interceptors, timeouts, AbortSignal cancellation, or HTTP-to-app error mapping."
+description: "Axios guardrails: apply when planning, creating, or modifying Axios HTTP clients, interceptors, timeouts, AbortSignal cancellation, or HTTP-to-app error mapping."
 ---
 
 # Axios Guardrails

@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Security guardrails: apply when handling untrusted input, XSS/DOM sinks, URLs/redirects, auth/session/CSRF/OAuth, CSP/iframes/postMessage, middleware, Server Actions, or file uploads."
+description: "Security guardrails: apply when planning or handling untrusted input, XSS/DOM sinks, URLs/redirects, auth/session/CSRF/OAuth, CSP/iframes/postMessage, middleware, Server Actions, or file uploads."
 ---
 
 # React Security Guardrails

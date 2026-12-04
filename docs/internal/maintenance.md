@@ -16,6 +16,7 @@ Keep every rule single-sourced in its canonical layer and link instead of restat
 | `docs/guardrails/<scope>/<topic>.md` | Canonical declarative `Do` / `Don't` rules, exceptions, minimal patterns | Procedural agent workflows owned by skills |
 | `.agents/skills/<skill>/SKILL.md` & `references/` | Procedural workflows, decision trees, execution & verification steps | Declarative rules already owned by `RULES.md` or guardrails |
 | `.agents/agents/<agent>.md` | Bounded subagent role, tool boundary, review/execution contract, output format | Declarative rules already owned by `RULES.md` or guardrails, or multi-step skill workflows |
+| `.agents/hooks.json` & `.agents/hooks/` | Deterministic Antigravity lifecycle hooks (e.g., pre-plan/pre-edit guardrail read gate) | Declarative guardrail rules or hardcoded exclusions outside `.agents/rules.json` |
 
 ## Redundancy audit-fix-verify loop
 
@@ -65,4 +66,4 @@ All exit gates must pass on the final working tree before finishing:
 - **Links & anchors:** Programmatically verify 100% of relative Markdown links (including multi-line and reference-style links) and GitHub-slugified `#heading` anchors resolve across all tracked `.md` files.
 - **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill, subagent, and guardrail files on disk with zero stale or missing entries.
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
-- **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/internal/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md` and `.agents/skills/create-react-app/SKILL.md`, and `git status --short` / `git diff --stat` show only intended pure-Markdown changes.
+- **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/internal/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md` and `.agents/skills/create-react-app/SKILL.md`, valid JSON in `.agents/*.json`, and `git status --short` / `git diff --stat` show only intended guidance, guardrail, and hook changes.

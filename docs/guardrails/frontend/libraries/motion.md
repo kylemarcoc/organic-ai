@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Motion guardrails: apply when adding or editing motion/react animations, LazyMotion, MotionConfig reducedMotion, AnimatePresence exit transitions, layout animations, or useMotionValue scroll/pointer motion."
+description: "Motion guardrails: apply when planning, adding, or editing motion/react animations, LazyMotion, MotionConfig reducedMotion, AnimatePresence exit transitions, layout animations, or useMotionValue scroll/pointer motion."
 ---
 
 # Motion (`motion/react`) Guardrails
