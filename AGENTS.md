@@ -48,11 +48,9 @@ Follow the target project's framework, tooling, runtime, browser support, and
 more specific instructions. Before changing project-wide structure, assess its
 workflows, existing conventions, and deployment constraints.
 [.agents/rules.json](.agents/rules.json) registers the
-[tech guardrails](docs/guardrails/README.md) in Antigravity via on-demand
-model decision (`trigger: model_decision`, excluding optional Payments &
-Billing, SEO & Analytics, Redux Toolkit, and RTK Query by default—opt in when
-applicable, swap `zustand.md` and `tanstack-query.md` in `.agents/rules.json`
-when adopting Redux, and exclude unused guardrails per target repo). For manual
+[tech guardrails](docs/guardrails/README.md#technology-guardrails) in
+Antigravity via on-demand model decision (`trigger: model_decision`; curate
+default exclusions and Redux swaps per target repo). For manual
 lookup, follow the
 [tech guardrails](docs/guardrails/README.md) for
 [architecture boundaries](docs/guardrails/frontend/engineering/architecture.md),

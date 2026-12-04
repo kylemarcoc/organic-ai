@@ -120,7 +120,7 @@ Never ship destructive schema changes (`DROP COLUMN`, `RENAME TABLE`, type narro
 - **DNS & Edge:** Manage DNS at **Cloudflare** (or your cloud DNS) with **TLS 1.3**, **HTTPS-only redirects**, **HSTS** (enable `preload` only after verifying every subdomain supports HTTPS), and basic **WAF / rate-limiting** rules on auth, checkout, and write endpoints.
 - **Canonical hostname:** Pick either the apex domain (`example.com`) or `www.example.com` and `301`-redirect the other consistently.
 - **Certificate & email records:** Add `CAA` records restricting which CAs may issue certificates for your domain, and configure `SPF`, `DKIM`, and `DMARC` (`p=quarantine` or `p=reject` once verified) for any domain sending transactional email.
-- **Caching, rewrites & headers:** Configure `Cache-Control` separation (`no-cache` on entry HTML/`sw.js`, `immutable` on hashed assets), strict SPA/SSR rewrite boundaries (real `404` on missing `/assets/*` and `/api/*`), and security headers per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails) and [Security](../guardrails/frontend/engineering/security.md#guardrails).
+- **Caching, rewrites & headers:** Configure `Cache-Control` separation, strict SPA/SSR rewrite boundaries, and security headers per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails) and [Security](../guardrails/frontend/engineering/security.md#guardrails).
 
 ---
 

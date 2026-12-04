@@ -31,9 +31,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
 3. **Copy core engineering rules:** Copy `RULES.md` into the target root (or merge into existing engineering rules if the target uses a single instruction file, updating links accordingly).
 4. **Copy and curate guardrails + `.agents/rules.json`:**
    - Always **omit** `docs/internal/maintenance.md` (source-only).
-   - **React repositories:** Keep the target's established framework, tooling, state/data libraries, styling setup, and lockfile authoritative instead of pasting greenfield defaults. Copy `docs/guardrails/` and `.agents/rules.json`, then curate `.agents/rules.json` exclusions to match the target stack:
-     - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps), and remove `payments-and-billing.md` or `seo-and-analytics.md` from `exclude` when the target implements billing/monetization or public SEO/analytics.
-     - If Redux is used instead of Zustand + TanStack Query, add `zustand.md` and `tanstack-query.md` to `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
+   - **React repositories:** Keep the target's established framework, tooling, state/data libraries, styling setup, and lockfile authoritative instead of pasting greenfield defaults. Copy `docs/guardrails/` and `.agents/rules.json`, then curate `.agents/rules.json` exclusions and Redux swaps to match the target stack per [Technology guardrails](../../../docs/guardrails/README.md#technology-guardrails).
    - **Non-React repositories:** Omit React-only sections of `AGENTS.md` and any non-applicable `docs/guardrails/frontend/` entries (or all of `docs/guardrails/frontend/` for backend/CLI repos). Keep only applicable `docs/guardrails/shared/`, `docs/guardrails/frontend/`, and `docs/guardrails/product/` entries in `.agents/rules.json` (or omit `.agents/rules.json` and `docs/guardrails/` entirely if none apply).
 5. **Select and copy skills and subagents:**
    - Omit `adopt-organic-ai` unless the user explicitly asks to vendor it into the target.
