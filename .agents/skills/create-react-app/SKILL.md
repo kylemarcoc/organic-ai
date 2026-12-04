@@ -50,12 +50,15 @@ Install and wire only the capabilities required by the user's request, following
 
 | Capability | Install when | Default choice | Canonical guardrail |
 | --- | --- | --- | --- |
-| Multi-route SPA navigation | App has 2+ routes or shareable URL state | React Router *(or TanStack Router)* | [Routing & URL State](../../../docs/guardrails/frontend/engineering/routing-and-url-state.md) |
+| Multi-route SPA navigation | App has 2+ routes or shareable URL state | React Router v7+ *(or TanStack Router)* | [Routing & URL State](../../../docs/guardrails/frontend/engineering/routing-and-url-state.md) / [React Router](../../../docs/guardrails/frontend/libraries/react-router.md) / [TanStack Router](../../../docs/guardrails/frontend/libraries/tanstack-router.md) |
 | Remote server state | App fetches/caches remote API data | TanStack Query v5+ *(or RTK Query if Redux)* | [TanStack Query](../../../docs/guardrails/frontend/libraries/tanstack-query.md) / [RTK Query](../../../docs/guardrails/frontend/libraries/rtk-query.md) |
 | Shared client UI/session state | Multiple routes/features share client state | Zustand v5+ *(or Redux Toolkit if Redux)* | [Zustand](../../../docs/guardrails/frontend/libraries/zustand.md) / [Redux Toolkit](../../../docs/guardrails/frontend/libraries/redux-toolkit.md) |
 | Forms & validation | App has non-trivial forms or untrusted boundaries | React Hook Form + Zod v4+ | [React Hook Form](../../../docs/guardrails/frontend/libraries/react-hook-form.md) / [Zod](../../../docs/guardrails/shared/zod.md) |
 | HTTP client | App needs shared interceptors/timeouts beyond `fetch` | Axios *(or native `fetch`)* | [Axios](../../../docs/guardrails/shared/axios.md) |
 | Iconography | UI needs icons | Lucide React v1+ | [Lucide React](../../../docs/guardrails/frontend/libraries/lucide-react.md) |
+| Accessible UI primitives | App needs dialogs, menus, popovers, selects, tabs, or comboboxes | `radix-ui` *(or `@base-ui/react`)* | [Radix UI & Base UI](../../../docs/guardrails/frontend/libraries/radix-and-base-ui.md) |
+| Complex data tables | Screen needs multi-column sorting, filtering, pagination, or row selection | `@tanstack/react-table` v8+ | [TanStack Table](../../../docs/guardrails/frontend/libraries/tanstack-table.md) |
+| Rich UI motion | UI needs choreographed transitions, `AnimatePresence`, or shared-element layout motion beyond CSS | `motion/react` (`<LazyMotion>`) | [Motion](../../../docs/guardrails/frontend/libraries/motion.md) |
 | Multi-locale / RTL | App targets multiple locales or RTL scripts | ICU library + lazy catalogs | [Internationalization (i18n)](../../../docs/guardrails/frontend/design/i18n.md) |
 | Payments & billing | App implements checkout, subscriptions, entitlements, or ads | Hosted checkout / tokenized SDK + webhook verification | [Payments & Billing](../../../docs/guardrails/product/payments-and-billing.md) |
 | Public SEO & analytics | App ships crawl-critical public routes or product telemetry | SSR/prerendered metadata + consent-gated analytics wrapper | [SEO & Analytics](../../../docs/guardrails/product/seo-and-analytics.md) |

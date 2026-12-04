@@ -7,7 +7,7 @@ description: "TanStack Query guardrails: apply when fetching or mutating remote 
 
 ## Scope and ownership
 
-TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys, freshness/stale rules, background synchronization, and mutation-driven cache updates**. For alternative store-coupled API caching see [RTK Query](rtk-query.md); keep unsaved form drafts in [React Hook Form](react-hook-form.md) and shared client-only state in [Zustand](zustand.md).
+TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys, freshness/stale rules, background synchronization, and mutation-driven cache updates**. For alternative store-coupled API caching see [RTK Query](rtk-query.md); keep unsaved form drafts in [React Hook Form](react-hook-form.md), shared client-only state in [Zustand](zustand.md), and route-loader `ensureQueryData` wiring in [React Router](react-router.md) or optional [TanStack Router](tanstack-router.md).
 
 ## Guardrails
 
@@ -108,5 +108,5 @@ export function ProfilePanel({ userId }: { userId: string | undefined }) {
 
 - Test initial loading, empty results, background refresh error recovery (stale data stays visible), and cross-view cache updates after a mutation.
 - Inspect request waterfalls and cache observers with Chrome DevTools Network and TanStack Query Devtools.
-- Sibling references: [Testing](../engineering/testing.md), [Error Handling](../engineering/error-handling.md), [Security](../engineering/security.md), [Axios](../../shared/axios.md), [RTK Query](rtk-query.md), [TanStack Virtual](tanstack-virtual.md).
+- Sibling references: [Testing](../engineering/testing.md), [Error Handling](../engineering/error-handling.md), [Security](../engineering/security.md), [Axios](../../shared/axios.md), [RTK Query](rtk-query.md), [TanStack Virtual](tanstack-virtual.md), [React Router](react-router.md), [TanStack Router](tanstack-router.md).
 - Maintainer docs: [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys), [Disabling queries (`skipToken`)](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken), [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation), [Invalidations from mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations), [Advanced Server Rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr), [`stable-query-client` ESLint rule](https://tanstack.com/query/latest/docs/eslint/stable-query-client).

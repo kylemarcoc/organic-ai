@@ -12,8 +12,11 @@
     {
       "path": "docs/guardrails/frontend/libraries",
       "exclude": [
+        "motion.md",
         "redux-toolkit.md",
         "rtk-query.md",
+        "tanstack-router.md",
+        "tanstack-table.md",
         "tanstack-virtual.md"
       ]
     },

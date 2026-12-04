@@ -7,7 +7,7 @@ description: "React Hook Form guardrails: apply when building or editing forms, 
 
 ## Scope and ownership
 
-React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registration, dirty/touched tracking, client validation integration, and submission state**. Persisted server records belong to [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), and schema definitions belong to [Zod](../../shared/zod.md).
+React Hook Form (`react-hook-form`) owns **unsaved form drafts, field registration, dirty/touched tracking, client validation integration, and submission state**. Persisted server records belong to [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), schema definitions belong to [Zod](../../shared/zod.md), and headless composite-input wiring belongs to [Radix UI & Base UI](radix-and-base-ui.md).
 
 ## Guardrails
 
@@ -115,5 +115,5 @@ export function ProfileForm({
 ## Verification and references
 
 - Test invalid client input (verifying `aria-invalid`, visible message, and blocked submit), valid submission, and rejected server submission (verifying edited inputs remain intact and retry succeeds).
-- Sibling references: [Accessibility](../design/accessibility.md), [Error Handling](../engineering/error-handling.md), [Routing & URL State](../engineering/routing-and-url-state.md), [Testing](../engineering/testing.md), [Zod](../../shared/zod.md), [TanStack Query](tanstack-query.md), [RTK Query](rtk-query.md).
+- Sibling references: [Accessibility](../design/accessibility.md), [Error Handling](../engineering/error-handling.md), [Routing & URL State](../engineering/routing-and-url-state.md), [Testing](../engineering/testing.md), [Zod](../../shared/zod.md), [TanStack Query](tanstack-query.md), [RTK Query](rtk-query.md), [Radix UI & Base UI](radix-and-base-ui.md).
 - Maintainer docs: [useForm](https://react-hook-form.com/docs/useform), [Controller](https://react-hook-form.com/docs/usecontroller/controller), [useWatch](https://react-hook-form.com/docs/usewatch), [useFormState](https://react-hook-form.com/docs/useformstate).
