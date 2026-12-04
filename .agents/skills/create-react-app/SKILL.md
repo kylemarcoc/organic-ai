@@ -68,9 +68,9 @@ Install and wire only the capabilities required by the user's request, following
 
 Apply [Security](../../../docs/guardrails/frontend/engineering/security.md) and [Release & Deployment](../../../docs/guardrails/frontend/engineering/release-and-deployment.md) when configuring hosting headers, SPA rewrites, auth/sessions, or service workers.
 
-## 6. Optional Organic AI repo adoption
+## 6. Adopt Organic AI guidance (default for standalone repos)
 
-When the user asks to include Organic AI guidance in the new repository:
+By default for new standalone repositories (skip only if the user opts out, or when scaffolding a package inside a monorepo that already adopts Organic AI):
 
 1. Copy `AGENTS.md`, `RULES.md`, `docs/guardrails/`, and only applicable `.agents/` files (`rules.json`, `memory/README.md`, and selected skills/subagents—omitting `adopt-organic-ai` and `create-react-app` unless requested or scaffolding a monorepo) into the target repo—**omit** `docs/internal/maintenance.md` (source-only), and remove or unlink references to omitted files (such as `docs/internal/maintenance.md` or unselected skills) so zero dangling links enter the target.
 2. Curate `.agents/rules.json` exclusions to match the scaffolded stack per [Technology guardrails](../../../docs/guardrails/README.md#technology-guardrails).
