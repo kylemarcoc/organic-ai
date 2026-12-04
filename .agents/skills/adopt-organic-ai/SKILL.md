@@ -30,7 +30,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
    - Add routing to `RULES.md`, `.agents/memory/README.md`, `.agents/rules.json` (when guardrails are adopted), and each adopted skill or subagent.
 3. **Copy core engineering rules:** Copy `RULES.md` into the target root (or merge into existing engineering rules if the target uses a single instruction file, updating links accordingly).
 4. **Copy and curate guardrails + `.agents/rules.json`:**
-   - Always **omit** `docs/maintenance.md` (source-only).
+   - Always **omit** `docs/internal/maintenance.md` (source-only).
    - **React repositories:** Keep the target's established framework, tooling, state/data libraries, styling setup, and lockfile authoritative instead of pasting greenfield defaults. Copy `docs/guardrails/` and `.agents/rules.json`, then curate `.agents/rules.json` exclusions to match the target stack:
      - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps), and remove `payments-and-billing.md` or `seo-and-analytics.md` from `exclude` when the target implements billing/monetization or public SEO/analytics.
      - If Redux is used instead of Zustand + TanStack Query, add `zustand.md` and `tanstack-query.md` to `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
@@ -42,7 +42,7 @@ Use the Organic AI checkout as `<source>` and the existing project root as `<tar
    - Include `ui-ux-design` in repositories with web or frontend UI work; omit in backend-only or CLI repositories.
    - Include `code-reviewer` (`.agents/agents/code-reviewer.md`) in Antigravity repositories for independent diff and guardrail reviews; omit when the target does not use Antigravity subagents.
    - Copy each selected skill directory in full (`SKILL.md` and any `references/` or helper subdirectories) into `.agents/skills/<name>/` and each selected subagent into `.agents/agents/<name>.md`. Review existing same-named skills or subagents before merging instead of overwriting.
-6. **Reconcile links:** Rewrite relative links whenever target paths differ, and remove or unlink references to omitted guardrails, unselected skills or subagents, and `docs/maintenance.md` so zero dangling links enter the target.
+6. **Reconcile links:** Rewrite relative links whenever target paths differ, and remove or unlink references to omitted guardrails, unselected skills or subagents, and `docs/internal/maintenance.md` so zero dangling links enter the target.
 
 ## 3. Upgrade existing guidance
 

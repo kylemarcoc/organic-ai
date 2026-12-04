@@ -34,6 +34,9 @@ mappings for repeatable upgrades (see
   and `framework-agnostic/` (plus optional Storybook).
 - [Code Reviewer](.agents/agents/code-reviewer.md) provides an independent,
   read-only Antigravity subagent for fresh-context diff and guardrail reviews.
+- [Ship & Host Guide](docs/guides/ship-and-host.md) outlines a 2026 end-to-end
+  post-implementation delivery flow and hosting defaults across web,
+  containerized backends, mobile, and desktop apps.
 
 ## Skill catalog
 

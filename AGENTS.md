@@ -39,7 +39,7 @@ workflows that use them.
   verification passes against `RULES.md`, `.agents/memory/`, and active
   guardrails.
 - When editing this repository's guidance, guardrails, skills, or subagents,
-  follow [docs/maintenance.md](docs/maintenance.md) to keep ownership
+  follow [docs/internal/maintenance.md](docs/internal/maintenance.md) to keep ownership
   single-sourced and links verified.
 
 ## React projects

@@ -68,7 +68,7 @@ Apply [Security](../../../docs/guardrails/foundations/security.md) and [Release 
 
 When the user asks to include Organic AI guidance in the new repository:
 
-1. Copy `AGENTS.md`, `RULES.md`, `.agents/`, and `docs/guardrails/` into the target repo—**omit** `docs/maintenance.md` (source-only).
+1. Copy `AGENTS.md`, `RULES.md`, `.agents/`, and `docs/guardrails/` into the target repo—**omit** `docs/internal/maintenance.md` (source-only).
 2. Curate `.agents/rules.json` to match the scaffolded stack:
    - Exclude unused optional guardrails (e.g., `axios.md`, `storybook.md`, or `i18n.md` on single-locale apps), and remove `payments-and-billing.md` or `seo-and-analytics.md` from `exclude` when those capabilities were scaffolded.
    - If Redux was selected, swap `zustand.md` and `tanstack-query.md` into `exclude` and remove `redux-toolkit.md` and `rtk-query.md` from `exclude`.
