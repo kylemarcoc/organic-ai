@@ -65,7 +65,7 @@ lookup, follow the
 [internationalization (i18n) defaults](docs/guardrails/frontend/design/i18n.md), and
 per-technology rules across React, JavaScript, TypeScript, Tailwind CSS, Lucide React,
 Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Payments &
-Billing, SEO & Analytics, Redux Toolkit, RTK Query, and Storybook).
+Billing, SEO & Analytics, Redux Toolkit, RTK Query, Storybook, and TanStack Virtual).
 
 Use TypeScript (including application code, tests, scripts, and config where
 the runtime supports it) and Tailwind CSS as defaults for new React projects,

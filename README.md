@@ -31,7 +31,7 @@ mappings for repeatable upgrades (see
 - [Tech guardrails](docs/guardrails/README.md) organizes concise, enforceable
   guardrails into `shared/` (stack-agnostic languages and libraries),
   `frontend/` (`engineering/`, `design/`, and `libraries/` including optional
-  Redux Toolkit, RTK Query, and Storybook), and optional `product/` (Payments &
+  Redux Toolkit, RTK Query, Storybook, and TanStack Virtual), and optional `product/` (Payments &
   Billing, SEO & Analytics).
 - [Code Reviewer](.agents/agents/code-reviewer.md) provides an independent,
   read-only Antigravity subagent for fresh-context diff and guardrail reviews.

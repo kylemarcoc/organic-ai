@@ -4,7 +4,7 @@ Actionable guardrails organized by scope so stack-agnostic rules stay cleanly se
 
 ## Technology guardrails
 
-`Default paths` below reflect the default [Feature-First layout](frontend/engineering/architecture.md#reference-feature-first-layout-and-dependency-flow); when extending an existing repository or using an alternate layout (1–3 route apps, FSD, Clean/Hexagonal, or monorepos), follow the target repository's established paths first. New React SPAs default to **Vite**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (adding **React Router** or **TanStack Router** when multi-route; honor Next.js or another framework when chosen or already present). Install optional stack libraries **on demand** rather than upfront. Antigravity loads each guardrail doc on demand via [.agents/rules.json](../../.agents/rules.json) (`trigger: model_decision` + `description:` in YAML frontmatter) so activation stays layout-agnostic and context-lean across IDE and subagent turns. Exclude unused guardrails (such as `axios.md`, `storybook.md`, or `i18n.md` for single-locale apps—while keeping `<html lang>` and native `Intl.*` formatting) in `.agents/rules.json` per target repo to keep rule context lean; by default `.agents/rules.json` excludes `redux-toolkit.md` and `rtk-query.md` (swap `zustand.md` and `tanstack-query.md` into `exclude` and remove the Redux pair when adopting Redux) as well as optional product guardrails (`payments-and-billing.md`, `seo-and-analytics.md`, opted in when needed).
+`Default paths` below reflect the default [Feature-First layout](frontend/engineering/architecture.md#reference-feature-first-layout-and-dependency-flow); when extending an existing repository or using an alternate layout (1–3 route apps, FSD, Clean/Hexagonal, or monorepos), follow the target repository's established paths first. New React SPAs default to **Vite**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (adding **React Router** or **TanStack Router** when multi-route; honor Next.js or another framework when chosen or already present). Install optional stack libraries **on demand** rather than upfront. Antigravity loads each guardrail doc on demand via [.agents/rules.json](../../.agents/rules.json) (`trigger: model_decision` + `description:` in YAML frontmatter) so activation stays layout-agnostic and context-lean across IDE and subagent turns. Exclude unused guardrails (such as `axios.md`, `storybook.md`, or `i18n.md` for single-locale apps—while keeping `<html lang>` and native `Intl.*` formatting) in `.agents/rules.json` per target repo to keep rule context lean; by default `.agents/rules.json` excludes `redux-toolkit.md`, `rtk-query.md` (swap `zustand.md` and `tanstack-query.md` into `exclude` and remove the Redux pair when adopting Redux), and `tanstack-virtual.md` (opt in when adopting large-list virtualization) as well as optional product guardrails (`payments-and-billing.md`, `seo-and-analytics.md`, opted in when needed).
 
 ### Shared (`shared/`)
 
@@ -48,15 +48,16 @@ Stack-agnostic languages and cross-stack libraries reusable across frontend and 
 | TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | `src/features/*/queries/**`, `src/app/AppProviders.tsx` | [frontend/libraries/tanstack-query.md](frontend/libraries/tanstack-query.md) |
 | React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | `src/**/*Form*.tsx`, `src/**/forms/**` | [frontend/libraries/react-hook-form.md](frontend/libraries/react-hook-form.md) |
 
-#### Optional state, server-cache & workshop tooling
+#### Optional libraries & tooling
 
-When a target repository uses Redux instead of Zustand + TanStack Query, choose **one** client store and **one** server-cache layer per app rather than mixing overlapping owners; apply Storybook only when the target adopts a component workshop:
+When a target repository uses Redux instead of Zustand + TanStack Query, choose **one** client store and **one** server-cache layer per app rather than mixing overlapping owners; apply Storybook only when the target adopts a component workshop, and TanStack Virtual only after profiling confirms a large-list DOM bottleneck:
 
 | Technology | Owns (optional) | Default paths | Guardrail doc |
 | --- | --- | --- | --- |
 | Redux Toolkit | Shared client-only UI/session slices, typed hooks, memoized selectors, listener middleware | `src/app/store/**`, `src/features/*/stores/**` | [frontend/libraries/redux-toolkit.md](frontend/libraries/redux-toolkit.md) |
 | RTK Query | Remote reads, cache tags, invalidation, optimistic updates, Zod schema validation | `src/shared/api/**`, `src/features/*/api/**`, `src/app/store/**` | [frontend/libraries/rtk-query.md](frontend/libraries/rtk-query.md) |
 | Storybook | Component workshop ESM config, typed CSF3/CSF Factories stories, per-story provider/mock isolation, `fn()` & `play` checks, `@storybook/addon-vitest` & `@storybook/addon-a11y` | `.storybook/**`, `src/**/*.stories.{ts,tsx}` | [frontend/libraries/storybook.md](frontend/libraries/storybook.md) |
+| TanStack Virtual | Virtualized large lists, tables, and grids (`useVirtualizer`), dynamic row measurement, infinite-scroll handoff, virtualized ARIA & test sizing | `src/features/*/components/**`, `src/shared/ui/**` | [frontend/libraries/tanstack-virtual.md](frontend/libraries/tanstack-virtual.md) |
 
 ### Product (`product/`)
 

@@ -61,6 +61,7 @@ Install and wire only the capabilities required by the user's request, following
 | Public SEO & analytics | App ships crawl-critical public routes or product telemetry | SSR/prerendered metadata + consent-gated analytics wrapper | [SEO & Analytics](../../../docs/guardrails/product/seo-and-analytics.md) |
 | E2E & accessibility tests | Critical cross-page journeys or a11y gates needed | Playwright + `@axe-core/playwright` | [Testing](../../../docs/guardrails/frontend/engineering/testing.md) / [Accessibility](../../../docs/guardrails/frontend/design/accessibility.md) |
 | Component workshop | User explicitly requests Storybook | Storybook v9/v10+ ESM | [Storybook](../../../docs/guardrails/frontend/libraries/storybook.md) |
+| Large-list virtualization | Profiled DOM/render bottleneck on large lists/tables after pagination or `content-visibility` | `@tanstack/react-virtual` v3+ *(avoid legacy `react-virtualized`)* | [TanStack Virtual](../../../docs/guardrails/frontend/libraries/tanstack-virtual.md) |
 
 Apply [Security](../../../docs/guardrails/frontend/engineering/security.md) and [Release & Deployment](../../../docs/guardrails/frontend/engineering/release-and-deployment.md) when configuring hosting headers, SPA rewrites, auth/sessions, or service workers.
 
