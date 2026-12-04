@@ -56,7 +56,7 @@ Install and wire only the capabilities required by the user's request, following
 | Forms & validation | App has non-trivial forms or untrusted boundaries | React Hook Form + Zod v4+ | [React Hook Form](../../../docs/guardrails/frontend/libraries/react-hook-form.md) / [Zod](../../../docs/guardrails/shared/zod.md) |
 | HTTP client | App needs shared interceptors/timeouts beyond `fetch` | Axios *(or native `fetch`)* | [Axios](../../../docs/guardrails/shared/axios.md) |
 | Iconography | UI needs icons | Lucide React v1+ | [Lucide React](../../../docs/guardrails/frontend/libraries/lucide-react.md) |
-| Accessible UI primitives | App needs dialogs, menus, popovers, selects, tabs, or comboboxes | `radix-ui` *(or `@base-ui/react`)* | [Radix UI & Base UI](../../../docs/guardrails/frontend/libraries/radix-and-base-ui.md) |
+| Accessible UI primitives | App needs dialogs, menus, popovers, selects, tabs, or comboboxes | `@base-ui/react` *(directly or via `shadcn/ui`)* | [Base UI](../../../docs/guardrails/frontend/libraries/base-ui.md) |
 | Complex data tables | Screen needs multi-column sorting, filtering, pagination, or row selection | `@tanstack/react-table` v8+ | [TanStack Table](../../../docs/guardrails/frontend/libraries/tanstack-table.md) |
 | Rich UI motion | UI needs choreographed transitions, `AnimatePresence`, or shared-element layout motion beyond CSS | `motion/react` (`<LazyMotion>`) | [Motion](../../../docs/guardrails/frontend/libraries/motion.md) |
 | Multi-locale / RTL | App targets multiple locales or RTL scripts | ICU library + lazy catalogs | [Internationalization (i18n)](../../../docs/guardrails/frontend/design/i18n.md) |

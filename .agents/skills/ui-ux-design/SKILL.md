@@ -5,7 +5,7 @@ description: Design and refine professional application UI/UX end to end—from 
 
 # UI/UX Design
 
-Turn a product prompt or existing interface into a cohesive, intentional user experience. This skill owns the **procedural design workflow**; follow the canonical declarative rules in [UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md), [Accessibility](../../../docs/guardrails/frontend/design/accessibility.md), [Tailwind CSS](../../../docs/guardrails/frontend/libraries/tailwind-css.md), [Lucide React](../../../docs/guardrails/frontend/libraries/lucide-react.md), [Radix UI & Base UI](../../../docs/guardrails/frontend/libraries/radix-and-base-ui.md), optional [Motion](../../../docs/guardrails/frontend/libraries/motion.md), [Performance](../../../docs/guardrails/frontend/engineering/performance.md), and [Internationalization (i18n)](../../../docs/guardrails/frontend/design/i18n.md) rather than restating them here.
+Turn a product prompt or existing interface into a cohesive, intentional user experience. This skill owns the **procedural design workflow**; follow the canonical declarative rules in [UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md), [Accessibility](../../../docs/guardrails/frontend/design/accessibility.md), [Tailwind CSS](../../../docs/guardrails/frontend/libraries/tailwind-css.md), [Lucide React](../../../docs/guardrails/frontend/libraries/lucide-react.md), [Base UI](../../../docs/guardrails/frontend/libraries/base-ui.md), optional [Motion](../../../docs/guardrails/frontend/libraries/motion.md), [Performance](../../../docs/guardrails/frontend/engineering/performance.md), and [Internationalization (i18n)](../../../docs/guardrails/frontend/design/i18n.md) rather than restating them here.
 
 ## 1. Intake and UX brief
 
@@ -34,7 +34,7 @@ Define the visual system **before** styling individual screens so cohesion is st
 
 Create a small, reusable foundation before assembling feature views:
 
-1. **Core primitives (`src/shared/ui/` or target convention):** Implement only the primitives the app actually needs—typically `Button` (clear `primary`, `secondary`, `ghost`, `destructive` variants), `Input`/`Field`, `Surface`/`Section`, `Badge`, `EmptyState`, and `Dialog`/`Drawer`—backed by the semantic tokens, vetted headless primitives when composite widgets are needed ([Radix UI & Base UI](../../../docs/guardrails/frontend/libraries/radix-and-base-ui.md)), and a shared height/padding/radius scale ([UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md)).
+1. **Core primitives (`src/shared/ui/` or target convention):** Implement only the primitives the app actually needs—typically `Button` (clear `primary`, `secondary`, `ghost`, `destructive` variants), `Input`/`Field`, `Surface`/`Section`, `Badge`, `EmptyState`, and `Dialog`/`Drawer`—backed by the semantic tokens, vetted headless primitives when composite widgets are needed ([Base UI](../../../docs/guardrails/frontend/libraries/base-ui.md)), and a shared height/padding/radius scale ([UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md)).
 2. **Responsive app shell:** Wire semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), consistent page-shell max-widths and horizontal gutters, active-route indicators ([Routing & URL State](../../../docs/guardrails/frontend/engineering/routing-and-url-state.md)), and the mobile navigation adaptation (collapsible drawer, sheet, or compact bottom bar).
 
 ## 4. Compose screens and user flows

@@ -48,7 +48,7 @@ Stack-agnostic languages and cross-stack libraries reusable across frontend and 
 | TanStack Query | Remote reads, cache keys, freshness, background sync, mutations | `src/features/*/queries/**`, `src/app/AppProviders.tsx` | [frontend/libraries/tanstack-query.md](frontend/libraries/tanstack-query.md) |
 | React Hook Form | Unsaved form drafts, field state, dirty tracking, submission lifecycle | `src/**/*Form*.tsx`, `src/**/forms/**` | [frontend/libraries/react-hook-form.md](frontend/libraries/react-hook-form.md) |
 | React Router | React Router v7+ modes, `createBrowserRouter`, loaders/actions, `useFetcher`, `isRouteErrorResponse`, `useBlocker` | `src/app/router.tsx`, `src/routes/**` | [frontend/libraries/react-router.md](frontend/libraries/react-router.md) |
-| Radix UI & Base UI | Headless composite widgets (`radix-ui` / `@base-ui/react`), React 19 `ref` & `asChild`/`render` composition, required dialog/portal a11y, RHF `<Controller>`, Tailwind v4 data states | `src/shared/ui/**`, `src/features/*/components/**` | [frontend/libraries/radix-and-base-ui.md](frontend/libraries/radix-and-base-ui.md) |
+| Base UI | Headless composite widgets (`@base-ui/react`, directly or via `shadcn/ui`), React 19 `ref` & `render` composition, dialog/portal `isolate` stacking, RHF `<Controller>`, Tailwind v4 data states | `src/shared/ui/**`, `src/features/*/components/**` | [frontend/libraries/base-ui.md](frontend/libraries/base-ui.md) |
 
 #### Optional libraries & tooling
 
