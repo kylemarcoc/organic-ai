@@ -23,7 +23,7 @@ Minimal bootstrap wiring for [create-react-app](../SKILL.md) when scaffolding a 
 }
 ```
 
-Adjust `engines.node` to the active Node LTS floor ([JavaScript](../../../../docs/guardrails/framework-agnostic/javascript.md)), and swap `format` if using Biome instead of Prettier.
+Adjust `engines.node` to the active Node LTS floor ([JavaScript](../../../../docs/guardrails/shared/javascript.md)), and swap `format` if using Biome instead of Prettier.
 
 ## `vite.config.ts`
 
@@ -91,7 +91,7 @@ afterEach(() => {
 });
 ```
 
-Add MSW lifecycle hooks (`beforeAll` / `afterEach` / `afterAll`) in `src/test/setup.ts` when remote API mocks are introduced ([Testing](../../../../docs/guardrails/foundations/testing.md)).
+Add MSW lifecycle hooks (`beforeAll` / `afterEach` / `afterAll`) in `src/test/setup.ts` when remote API mocks are introduced ([Testing](../../../../docs/guardrails/frontend/engineering/testing.md)).
 
 ## `index.html`
 
@@ -112,7 +112,7 @@ Add MSW lifecycle hooks (`beforeAll` / `afterEach` / `afterAll`) in `src/test/se
 
 ## Entrypoint boundary (`src/main.tsx` and `src/app/AppProviders.tsx`)
 
-Keep `src/main.tsx` focused on DOM mounting, React 19 root error hooks, and stale-chunk preload recovery ([Error Handling](../../../../docs/guardrails/foundations/error-handling.md)), delegating providers and routing to `src/app/`:
+Keep `src/main.tsx` focused on DOM mounting, React 19 root error hooks, and stale-chunk preload recovery ([Error Handling](../../../../docs/guardrails/frontend/engineering/error-handling.md)), delegating providers and routing to `src/app/`:
 
 ```tsx
 // src/main.tsx

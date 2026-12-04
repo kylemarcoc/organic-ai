@@ -1,21 +1,27 @@
 {
   "entries": [
     {
-      "path": "docs/guardrails/foundations",
-      "exclude": [
-        "payments-and-billing.md",
-        "seo-and-analytics.md"
-      ]
+      "path": "docs/guardrails/shared"
     },
     {
-      "path": "docs/guardrails/react-libraries",
+      "path": "docs/guardrails/frontend/engineering"
+    },
+    {
+      "path": "docs/guardrails/frontend/design"
+    },
+    {
+      "path": "docs/guardrails/frontend/libraries",
       "exclude": [
         "redux-toolkit.md",
         "rtk-query.md"
       ]
     },
     {
-      "path": "docs/guardrails/framework-agnostic"
+      "path": "docs/guardrails/product",
+      "exclude": [
+        "payments-and-billing.md",
+        "seo-and-analytics.md"
+      ]
     }
   ]
 }

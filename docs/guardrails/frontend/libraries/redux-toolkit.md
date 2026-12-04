@@ -7,7 +7,7 @@ description: "Redux Toolkit guardrails: apply when managing shared client UI/ses
 
 ## Scope and ownership
 
-Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)), shareable URL state ([Routing & URL State](../foundations/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
+Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternative to [Zustand](zustand.md)** when a project chooses or already uses Redux for **shared client-only UI/session state, deterministic reducer workflows, and reactive side-effect middleware (`createListenerMiddleware`)**. It must **not** duplicate remote server caches owned by [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)), shareable URL state ([Routing & URL State](../engineering/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)). Choose one client-state layer per application rather than running overlapping Zustand and Redux stores outside an explicit migration boundary.
 
 ## Guardrails
 
@@ -23,7 +23,7 @@ Redux Toolkit (`@reduxjs/toolkit` with `react-redux`) is an **optional alternati
 
 ### Don't
 
-- **Never use deprecated or legacy pre-RTK / RTK v1 APIs:** avoid `@deprecated` `createStore` (use `configureStore`), `@deprecated` `AnyAction` (use `Action` or `UnknownAction`), `@deprecated` React-Redux `connect` (use typed hooks), `@deprecated` `batch` (automatic since React 18), manual `switch` reducers, or removed RTK v1 object-notation `extraReducers: { ... }`—enforce via `@typescript-eslint/no-deprecated` ([TypeScript](../framework-agnostic/typescript.md)).
+- **Never use deprecated or legacy pre-RTK / RTK v1 APIs:** avoid `@deprecated` `createStore` (use `configureStore`), `@deprecated` `AnyAction` (use `Action` or `UnknownAction`), `@deprecated` React-Redux `connect` (use typed hooks), `@deprecated` `batch` (automatic since React 18), manual `switch` reducers, or removed RTK v1 object-notation `extraReducers: { ... }`—enforce via `@typescript-eslint/no-deprecated` ([TypeScript](../../shared/typescript.md)).
 - **Never select the entire root state** (`useAppSelector((state) => state)`) or return freshly allocated objects/arrays from an unmemoized selector.
 - **Never mirror remote query responses into a manual slice via `useEffect`**—let [RTK Query](rtk-query.md) (or optional [TanStack Query](tanstack-query.md)) own server state.
 - **Never disable `serializableCheck` or `immutableCheck` globally** to silence warnings; fix the non-serializable value or narrowly scope ignored action paths when persistence middleware requires it.
@@ -113,5 +113,5 @@ export const selectMatchingPinnedIds = createSelector(
 
 - Unit test slice reducers, logout reset behavior, memoized selector reference stability (`selectMatchingPinnedIds(state) === selectMatchingPinnedIds(state)`), and per-request store isolation in SSR or concurrent tests.
 - Check Redux DevTools action traces and verify zero serializability or selector-memoization warnings in development.
-- Sibling references: [Security](../foundations/security.md), [Testing](../foundations/testing.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [RTK Query](rtk-query.md).
+- Sibling references: [Security](../engineering/security.md), [Testing](../engineering/testing.md), [Architecture](../engineering/architecture.md), [Routing & URL State](../engineering/routing-and-url-state.md), [RTK Query](rtk-query.md).
 - Maintainer docs: [Redux Toolkit documentation](https://redux-toolkit.js.org/), [Redux Style Guide](https://redux.js.org/style-guide/), [Usage with TypeScript](https://redux-toolkit.js.org/usage/usage-with-typescript), [React-Redux TypeScript hooks](https://react-redux.js.org/using-react-redux/usage-with-typescript).

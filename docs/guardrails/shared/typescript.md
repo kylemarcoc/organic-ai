@@ -1,13 +1,13 @@
 ---
 trigger: model_decision
-description: "TypeScript guardrails: apply when writing or reviewing .ts/.tsx types, tsconfig strictness, file extensions, type narrowing, or React event/ref type contracts."
+description: "TypeScript guardrails: apply when writing or reviewing .ts/.tsx types, tsconfig strictness, file extensions, or type narrowing."
 ---
 
 # TypeScript Guardrails
 
 ## Scope and ownership
 
-TypeScript owns compile-time contracts across React components, hooks, schemas, API clients, tests, and config files. Compile-time types complement—but never replace—runtime ECMAScript semantics ([JavaScript](javascript.md)) or runtime validation at untrusted boundaries ([Zod](zod.md)).
+TypeScript owns compile-time contracts across application modules, schemas, API clients, tests, and config files. Compile-time types complement—but never replace—runtime ECMAScript semantics ([JavaScript](javascript.md)) or runtime validation at untrusted boundaries ([Zod](zod.md)); React-specific `@types/react` event/ref aliases live in [React](../frontend/libraries/react.md).
 
 ## Guardrails
 
@@ -21,64 +21,49 @@ TypeScript owns compile-time contracts across React components, hooks, schemas, 
 - **Inspect installed `.d.ts` files for `@deprecated` before adding or copying imports.** Check type definitions and typecheck/lint output whenever adding new symbols, and replace deprecated APIs with the installed major version's supported alternative.
 - **Enable `@typescript-eslint/no-deprecated` (with type-aware linting) and `no-restricted-imports`** in ESLint.
 - **Enforce unused-code checks and narrow caught errors:** enable `noUnusedLocals` / `noUnusedParameters` (or `@typescript-eslint/no-unused-vars`) to keep dead code out, rely on `useUnknownInCatchVariables` (included in `strict: true`), and narrow `catch (error: unknown)` explicitly (e.g., `error instanceof Error`) before reading `.message` or rethrowing with `{ cause: error }`.
-- **Match installed `@types/react` major types** and avoid deprecated React type aliases: prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `SubmitEvent`, `SubmitEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `ElementRef`, `MutableRefObject`, `FormEvent`, and `FormEventHandler` (`@types/react` 19.2+).
-- **Keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned**.
 
 ### Don't
 
 - **Never use `any` or `@ts-ignore`** (`@ts-expect-error` only with a brief explanatory comment when an upstream typing bug leaves no clean fix).
 - **Never suppress `@typescript-eslint/no-deprecated` or `no-restricted-imports`** via inline disable comments or overrides to keep legacy imports compiling.
 - **Never cast unvalidated external JSON, URL params, or `localStorage` values with `as MyType`.**
-- **Never cast caught errors with `as Error`**—narrow `unknown` errors explicitly before reading `.message` (see [Error Handling](../foundations/error-handling.md) for catch propagation rules).
+- **Never cast caught errors with `as Error`**—narrow `unknown` errors explicitly before reading `.message` (see [Error Handling](../frontend/engineering/error-handling.md) for catch propagation rules).
 - **Never duplicate hand-written types for contracts owned by a [Zod](zod.md#dont) schema**—derive types via `z.infer` / `z.input` / `z.output`.
 
 ## Minimal patterns
 
-### Discriminated union state and React 19.2+ event/ref types
+### Discriminated union state and exhaustive narrowing
 
-```tsx
-import type { ChangeEvent, ComponentProps, RefObject, SubmitEvent } from 'react';
-
-export type AsyncViewState<T> =
+```ts
+export type AsyncState<T> =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; data: T };
 
-type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary';
-};
-
-export function SearchBar({
-  inputRef,
-  onSearch,
-}: {
-  inputRef: RefObject<HTMLInputElement | null>;
-  onSearch: (query: string) => void;
-}) {
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSearch(inputRef.current?.value ?? '');
-  };
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.value === '') onSearch('');
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <input ref={inputRef} onChange={handleChange} aria-label="Search" />
-      <button type="submit">Go</button>
-    </form>
-  );
+function assertNever(value: never): never {
+  throw new Error(`Unexpected state: ${String(value)}`);
 }
 
-export type { ButtonProps };
+export function describeState<T>(state: AsyncState<T>): string {
+  switch (state.status) {
+    case 'idle':
+      return 'Idle';
+    case 'loading':
+      return 'Loading';
+    case 'error':
+      return state.message;
+    case 'ready':
+      return 'Ready';
+    default:
+      return assertNever(state);
+  }
+}
 ```
 
 ## Verification and references
 
 - Run `tsc --noEmit` across the project (and check solution configs such as `tsconfig.app.json` when present) after every refactor or dependency change.
 - Inspect type definitions and lint output for `@deprecated` warnings when adding or updating imports.
-- Sibling references: [JavaScript](javascript.md), [Zod](zod.md), [React](../react-libraries/react.md), [Architecture](../foundations/architecture.md), [Error Handling](../foundations/error-handling.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
+- Sibling references: [JavaScript](javascript.md), [Zod](zod.md), [React](../frontend/libraries/react.md), [Architecture](../frontend/engineering/architecture.md), [Error Handling](../frontend/engineering/error-handling.md), [Navigate the codebase](../../../RULES.md#navigate-the-codebase).
 - Maintainer docs: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), [TSConfig Reference](https://www.typescriptlang.org/tsconfig/).

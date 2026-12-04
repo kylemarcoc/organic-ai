@@ -55,16 +55,16 @@ applicable, swap `zustand.md` and `tanstack-query.md` in `.agents/rules.json`
 when adopting Redux, and exclude unused guardrails per target repo). For manual
 lookup, follow the
 [tech guardrails](docs/guardrails/README.md) for
-[architecture boundaries](docs/guardrails/foundations/architecture.md),
-[security boundaries](docs/guardrails/foundations/security.md),
-[performance defaults](docs/guardrails/foundations/performance.md),
-[accessibility defaults](docs/guardrails/foundations/accessibility.md),
-[UI craft defaults](docs/guardrails/foundations/ui-craft.md),
-[testing defaults](docs/guardrails/foundations/testing.md),
-[error-handling defaults](docs/guardrails/foundations/error-handling.md),
-[routing and URL state defaults](docs/guardrails/foundations/routing-and-url-state.md),
-[release and deployment defaults](docs/guardrails/foundations/release-and-deployment.md),
-[internationalization (i18n) defaults](docs/guardrails/foundations/i18n.md), and
+[architecture boundaries](docs/guardrails/frontend/engineering/architecture.md),
+[security boundaries](docs/guardrails/frontend/engineering/security.md),
+[performance defaults](docs/guardrails/frontend/engineering/performance.md),
+[accessibility defaults](docs/guardrails/frontend/design/accessibility.md),
+[UI craft defaults](docs/guardrails/frontend/design/ui-craft.md),
+[testing defaults](docs/guardrails/frontend/engineering/testing.md),
+[error-handling defaults](docs/guardrails/frontend/engineering/error-handling.md),
+[routing and URL state defaults](docs/guardrails/frontend/engineering/routing-and-url-state.md),
+[release and deployment defaults](docs/guardrails/frontend/engineering/release-and-deployment.md),
+[internationalization (i18n) defaults](docs/guardrails/frontend/design/i18n.md), and
 per-technology rules across React, JavaScript, TypeScript, Tailwind CSS, Lucide React,
 Zustand, TanStack Query, React Hook Form, Zod, and Axios (plus optional Payments &
 Billing, SEO & Analytics, Redux Toolkit, RTK Query, and Storybook).

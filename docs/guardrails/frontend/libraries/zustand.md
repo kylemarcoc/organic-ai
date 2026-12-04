@@ -7,7 +7,7 @@ description: "Zustand guardrails: apply when creating or updating shared client-
 
 ## Scope and ownership
 
-Zustand owns **shared client-only UI and session coordination** accessed by independent routes or components (such as sidebar state, active workspace selection, or multi-step client preferences); for alternative reducer-based workflows see [Redux Toolkit](redux-toolkit.md). It must **not** duplicate remote server caches ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md); see [State and data ownership](../README.md#state-and-data-ownership)), shareable URL state ([Routing & URL State](../foundations/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)).
+Zustand owns **shared client-only UI and session coordination** accessed by independent routes or components (such as sidebar state, active workspace selection, or multi-step client preferences); for alternative reducer-based workflows see [Redux Toolkit](redux-toolkit.md). It must **not** duplicate remote server caches ([TanStack Query](tanstack-query.md) or optional [RTK Query](rtk-query.md); see [State and data ownership](../../README.md#state-and-data-ownership)), shareable URL state ([Routing & URL State](../engineering/routing-and-url-state.md)), or active form drafts ([React Hook Form](react-hook-form.md)).
 
 ## Guardrails
 
@@ -16,8 +16,8 @@ Zustand owns **shared client-only UI and session coordination** accessed by inde
 - **Subscribe to the exact slice a component needs** using atomic selectors (`useUiStore((s) => s.sidebarOpen)`), and read fresh state imperatively inside event handlers or Axios interceptors via `useUiStore.getState()` rather than subscribing components to values they only read on click.
 - **Wrap multi-field object or tuple selectors with `useShallow`** from `zustand/react/shallow` so unrelated store changes do not trigger re-renders.
 - **Keep store updates immutable** via `set((state) => ...)` and co-locate store actions alongside the state they mutate.
-- **Harden `persist` middleware when used:** pass `partialize` so only explicit non-sensitive keys (never functions or ephemeral/private fields) write to storage per [Security](../foundations/security.md#guardrails), declare explicit `version` + `migrate` handlers, and handle SSR hydration safely (`skipHydration` or a hydration check).
-- **Expose an explicit reset action and clear persisted slices on sign-out:** reset user/session-scoped store slices and call `useStore.persist.clearStorage()` (when `persist` is enabled) on logout or account switch ([Security](../foundations/security.md)).
+- **Harden `persist` middleware when used:** pass `partialize` so only explicit non-sensitive keys (never functions or ephemeral/private fields) write to storage per [Security](../engineering/security.md#guardrails), declare explicit `version` + `migrate` handlers, and handle SSR hydration safely (`skipHydration` or a hydration check).
+- **Expose an explicit reset action and clear persisted slices on sign-out:** reset user/session-scoped store slices and call `useStore.persist.clearStorage()` (when `persist` is enabled) on logout or account switch ([Security](../engineering/security.md)).
 - **Isolate stores per request in SSR apps** by creating store instances with `createStore` + React Context rather than sharing a module-level singleton across requests.
 
 ### Don't
@@ -80,5 +80,5 @@ export function LayoutToolbar() {
 
 - Test store state transitions, reset behavior on sign-out, and selector render isolation (verifying unrelated updates do not re-render consumers).
 - In SSR setups, verify concurrent requests with different users do not leak store state across renders.
-- Sibling references: [Security](../foundations/security.md), [Testing](../foundations/testing.md), [Architecture](../foundations/architecture.md), [Routing & URL State](../foundations/routing-and-url-state.md), [TanStack Query](tanstack-query.md), [Redux Toolkit](redux-toolkit.md).
+- Sibling references: [Security](../engineering/security.md), [Testing](../engineering/testing.md), [Architecture](../engineering/architecture.md), [Routing & URL State](../engineering/routing-and-url-state.md), [TanStack Query](tanstack-query.md), [Redux Toolkit](redux-toolkit.md).
 - Maintainer docs: [Zustand documentation](https://zustand.docs.pmnd.rs/), [Prevent rerenders with useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow).

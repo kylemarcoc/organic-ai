@@ -29,9 +29,10 @@ mappings for repeatable upgrades (see
 - [Project learnings](.agents/memory/README.md) enforces the project memory
   write gate and records verified lessons from prior work.
 - [Tech guardrails](docs/guardrails/README.md) organizes concise, enforceable
-  guardrails into `foundations/` (plus optional Payments & Billing and SEO &
-  Analytics), `react-libraries/` (plus optional Redux Toolkit and RTK Query),
-  and `framework-agnostic/` (plus optional Storybook).
+  guardrails into `shared/` (stack-agnostic languages and libraries),
+  `frontend/` (`engineering/`, `design/`, and `libraries/` including optional
+  Redux Toolkit, RTK Query, and Storybook), and optional `product/` (Payments &
+  Billing, SEO & Analytics).
 - [Code Reviewer](.agents/agents/code-reviewer.md) provides an independent,
   read-only Antigravity subagent for fresh-context diff and guardrail reviews.
 - [Ship & Host Guide](docs/guides/ship-and-host.md) outlines a 2026 end-to-end

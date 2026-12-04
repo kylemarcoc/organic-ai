@@ -12,8 +12,8 @@ Keep every rule single-sourced in its canonical layer and link instead of restat
 | [AGENTS.md](../../AGENTS.md) | Agent entry point, skill-selection policy, React adoption pointer | Full rules from `RULES.md`, guardrail tables, or skill internals |
 | [RULES.md](../../RULES.md) | Universal engineering rules, verification & testing catalog, memory trigger | Memory write-gate details, library-specific guardrails, skill workflows |
 | [.agents/memory/README.md](../../.agents/memory/README.md) | Memory read/trust rules, 4-check write gate, entry format, topic index | Universal code rules or inline topic entries |
-| [docs/guardrails/README.md](../guardrails/README.md) | Guardrail catalog (`foundations/`, `react-libraries/`, `framework-agnostic/`), Feature-First default-path routing column, state/data single-owner table | Rule checklists from topic guardrails or skill procedures |
-| `docs/guardrails/<category>/<topic>.md` | Canonical declarative `Do` / `Don't` rules, exceptions, minimal patterns | Procedural agent workflows owned by skills |
+| [docs/guardrails/README.md](../guardrails/README.md) | Guardrail catalog (`shared/`, `frontend/{engineering,design,libraries}/`, `product/`), Feature-First default-path routing column, state/data single-owner table | Rule checklists from topic guardrails or skill procedures |
+| `docs/guardrails/<scope>/<topic>.md` | Canonical declarative `Do` / `Don't` rules, exceptions, minimal patterns | Procedural agent workflows owned by skills |
 | `.agents/skills/<skill>/SKILL.md` & `references/` | Procedural workflows, decision trees, execution & verification steps | Declarative rules already owned by `RULES.md` or guardrails |
 | `.agents/agents/<agent>.md` | Bounded subagent role, tool boundary, review/execution contract, output format | Declarative rules already owned by `RULES.md` or guardrails, or multi-step skill workflows |
 

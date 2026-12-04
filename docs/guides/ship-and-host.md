@@ -23,13 +23,13 @@ flowchart LR
 
 Before provisioning hosting or cutting a release, verify the build and its supply chain locally and in CI:
 
-- **Code & behavior verification:** Run your project's typecheck, lint, cycle check, unit/integration/E2E/a11y tests, and production bundle check per [Verify behavior](../../RULES.md#verify-behavior), [Testing](../guardrails/foundations/testing.md#guardrails), [Accessibility](../guardrails/foundations/accessibility.md#guardrails), and [Performance](../guardrails/foundations/performance.md#guardrails).
+- **Code & behavior verification:** Run your project's typecheck, lint, cycle check, unit/integration/E2E/a11y tests, and production bundle check per [Verify behavior](../../RULES.md#verify-behavior), [Testing](../guardrails/frontend/engineering/testing.md#guardrails), [Accessibility](../guardrails/frontend/design/accessibility.md#guardrails), and [Performance](../guardrails/frontend/engineering/performance.md#guardrails).
 - **Supply-chain & secret hygiene:**
   - Run dependency vulnerability audits (`pnpm audit` / `npm audit` or OSV-Scanner) and confirm a single committed lockfile.
   - Run secret scanning (`gitleaks` or GitHub Secret Scanning) across the commit history before pushing public or shared repos.
   - For containers and desktop binaries, generate an SBOM and sign release artifacts (Sigstore `cosign` / SLSA provenance).
-- **Release metadata & source maps:** Stamp every build with a traceable release SHA/version and keep production source maps off public static paths per [Release & Deployment](../guardrails/foundations/release-and-deployment.md#guardrails).
-- **Security baseline:** Verify CSP, CORS, cookie/session boundaries, and redirect validation per [Security](../guardrails/foundations/security.md#guardrails).
+- **Release metadata & source maps:** Stamp every build with a traceable release SHA/version and keep production source maps off public static paths per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails).
+- **Security baseline:** Verify CSP, CORS, cookie/session boundaries, and redirect validation per [Security](../guardrails/frontend/engineering/security.md#guardrails).
 
 ---
 
@@ -81,7 +81,7 @@ Secrets and config rules:
 
 - **Eliminate static cloud keys in CI:** Use **OIDC federated identity** (GitHub Actions -> AWS/GCP/Azure/Cloudflare/Vercel) so short-lived tokens are minted per workflow run.
 - **Centralize runtime secrets:** Store server/runtime secrets in your cloud Secret Manager, **Doppler**, or **Infisical** with audit logs and rotation schedules—never commit `.env` files or paste production secrets into chat/issues.
-- **Separate public build vars from runtime secrets:** Validate public build-time inputs once at startup and keep private credentials strictly server-side per [Release & Deployment](../guardrails/foundations/release-and-deployment.md#guardrails) and [Security](../guardrails/foundations/security.md#guardrails).
+- **Separate public build vars from runtime secrets:** Validate public build-time inputs once at startup and keep private credentials strictly server-side per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails) and [Security](../guardrails/frontend/engineering/security.md#guardrails).
 
 ---
 
@@ -120,7 +120,7 @@ Never ship destructive schema changes (`DROP COLUMN`, `RENAME TABLE`, type narro
 - **DNS & Edge:** Manage DNS at **Cloudflare** (or your cloud DNS) with **TLS 1.3**, **HTTPS-only redirects**, **HSTS** (enable `preload` only after verifying every subdomain supports HTTPS), and basic **WAF / rate-limiting** rules on auth, checkout, and write endpoints.
 - **Canonical hostname:** Pick either the apex domain (`example.com`) or `www.example.com` and `301`-redirect the other consistently.
 - **Certificate & email records:** Add `CAA` records restricting which CAs may issue certificates for your domain, and configure `SPF`, `DKIM`, and `DMARC` (`p=quarantine` or `p=reject` once verified) for any domain sending transactional email.
-- **Caching, rewrites & headers:** Configure `Cache-Control` separation (`no-cache` on entry HTML/`sw.js`, `immutable` on hashed assets), strict SPA/SSR rewrite boundaries (real `404` on missing `/assets/*` and `/api/*`), and security headers per [Release & Deployment](../guardrails/foundations/release-and-deployment.md#guardrails) and [Security](../guardrails/foundations/security.md#guardrails).
+- **Caching, rewrites & headers:** Configure `Cache-Control` separation (`no-cache` on entry HTML/`sw.js`, `immutable` on hashed assets), strict SPA/SSR rewrite boundaries (real `404` on missing `/assets/*` and `/api/*`), and security headers per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails) and [Security](../guardrails/frontend/engineering/security.md#guardrails).
 
 ---
 
@@ -131,7 +131,7 @@ Instrument with **OpenTelemetry (OTel)** from the start so logs, traces, and met
 - **Structured logs:** Emit JSON logs containing `timestamp`, `level`, `service`, `release`, `request_id`/`trace_id`, and sanitized domain context—never log tokens, passwords, or raw PII.
 - **Error & crash tracking:** Capture unhandled exceptions and promise rejections in **Sentry** (or self-hosted **GlitchTip** / **Bugsink**) across frontend, backend, mobile, and desktop, linked to release SHAs and private source maps / debug symbols.
 - **Synthetic & uptime monitoring:** Run scheduled multi-region synthetic checks (**Checkly** with Playwright or **Better Stack**) hitting `/healthz`, `/readyz`, and one end-to-end critical user path.
-- **Product analytics & RUM:** Track Core Web Vitals and product funnels via **PostHog** or privacy-first **Plausible / Umami**, honoring consent and ad-blocker resilience per [SEO & Analytics](../guardrails/foundations/seo-and-analytics.md#guardrails).
+- **Product analytics & RUM:** Track Core Web Vitals and product funnels via **PostHog** or privacy-first **Plausible / Umami**, honoring consent and ad-blocker resilience per [SEO & Analytics](../guardrails/product/seo-and-analytics.md#guardrails).
 - **SLO-based alerting:** Page on user-facing **symptom burn rates** (5xx error rate, p95/p99 latency, failed auth/checkouts, mobile crash-free session drop) rather than noisy single-host CPU spikes.
 
 ---
@@ -140,7 +140,7 @@ Instrument with **OpenTelemetry (OTel)** from the start so logs, traces, and met
 
 ### Rollout strategy by workload
 
-- **Static / Edge SPAs:** Atomic immutable deploy with prior-release hashed chunk retention and graceful service worker updates per [Release & Deployment](../guardrails/foundations/release-and-deployment.md#guardrails) and [Error Handling](../guardrails/foundations/error-handling.md#guardrails).
+- **Static / Edge SPAs:** Atomic immutable deploy with prior-release hashed chunk retention and graceful service worker updates per [Release & Deployment](../guardrails/frontend/engineering/release-and-deployment.md#guardrails) and [Error Handling](../guardrails/frontend/engineering/error-handling.md#guardrails).
 - **Containerized APIs / SSR:** **Blue/Green** or **Canary** traffic shift (`5% -> 25% -> 100%`) gated on `/readyz` health checks and error-rate thresholds.
 - **Mobile apps:** Internal track -> TestFlight / Closed Beta -> Staged production rollout (`1% -> 5% -> 20% -> 100%`), pausing automatically if crash-free sessions dip below your floor (e.g., `< 99.5%`).
 - **Desktop apps:** Publish to `beta` channel first, verify signed auto-update upgrade path on macOS/Windows/Linux, then promote to `stable`.
@@ -149,7 +149,7 @@ Instrument with **OpenTelemetry (OTel)** from the start so logs, traces, and met
 
 Immediately after production cutover (and during a 15–30 minute watch window):
 
-1. Verify the live release identifier matches the deployed commit SHA and confirm HTTP cache/rewrite/404 headers per [Release & Deployment verification](../guardrails/foundations/release-and-deployment.md#verification-and-references).
+1. Verify the live release identifier matches the deployed commit SHA and confirm HTTP cache/rewrite/404 headers per [Release & Deployment verification](../guardrails/frontend/engineering/release-and-deployment.md#verification-and-references).
 2. Exercise the primary critical path (auth, core read/write, and checkout/webhook flow if applicable) in a clean browser session.
 3. Watch error tracking, p95 latency, and server logs for regressions or unhandled rejections.
 
@@ -169,6 +169,6 @@ Shipping is day one; staying healthy and affordable is day two:
 - **Automated maintenance:** Enable **Renovate** or **Dependabot** with grouped minor/patch PRs and CI auto-merge for low-risk updates; monitor domain and certificate renewals.
 - **Rehearsed recovery:** Schedule a periodic **backup restore drill** into an isolated environment (untested backups are not backups) and keep short, runnable incident runbooks plus blameless postmortems for severity-1/2 incidents.
 - **Public launch checks:**
-  - Verify `robots.txt`, `sitemap.xml`, canonical URLs, and Open Graph previews per [SEO & Analytics](../guardrails/foundations/seo-and-analytics.md#guardrails).
-  - Verify live-mode billing keys, idempotent checkout, and webhook signature verification per [Payments & Billing](../guardrails/foundations/payments-and-billing.md#guardrails).
+  - Verify `robots.txt`, `sitemap.xml`, canonical URLs, and Open Graph previews per [SEO & Analytics](../guardrails/product/seo-and-analytics.md#guardrails).
+  - Verify live-mode billing keys, idempotent checkout, and webhook signature verification per [Payments & Billing](../guardrails/product/payments-and-billing.md#guardrails).
   - Publish baseline legal/privacy pages (Privacy Policy, Terms of Service, support contact, and consent banner where required).

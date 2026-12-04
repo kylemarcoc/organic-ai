@@ -7,7 +7,7 @@ description: "Lucide React guardrails: apply when adding or styling UI icons, tr
 
 ## Scope and ownership
 
-Lucide React owns **UI iconography** in React apps (action icons, navigation glyphs, status indicators) when the target repository has not standardized on another icon library. It must **not** own interactive button or link semantics ([Accessibility](../foundations/accessibility.md)), layout, sizing, or color tokens ([Tailwind CSS](../framework-agnostic/tailwind-css.md)), RTL directional icon mirroring ([Internationalization (i18n)](../foundations/i18n.md)), or third-party brand logos and complex illustrations.
+Lucide React owns **UI iconography** in React apps (action icons, navigation glyphs, status indicators) when the target repository has not standardized on another icon library. It must **not** own interactive button or link semantics ([Accessibility](../design/accessibility.md)), layout, sizing, or color tokens ([Tailwind CSS](tailwind-css.md)), RTL directional icon mirroring ([Internationalization (i18n)](../design/i18n.md)), or third-party brand logos and complex illustrations.
 
 ## Guardrails
 
@@ -17,8 +17,8 @@ Lucide React owns **UI iconography** in React apps (action icons, navigation gly
 - **Prefer a finite typed `Record<Key, LucideIcon>` lookup map for data-driven icons** (type-safe, tree-shakable, zero hydration flash); reserve `DynamicIcon` from `lucide-react/dynamic` (`lucide-react >= 0.471.0`) strictly for genuinely unbounded runtime icon names (such as CMS or database-driven catalogs) while accounting for bundle and SSR loading tradeoffs.
 - **Type icon props and wrappers with `LucideIcon` and `LucideProps`** from `lucide-react` rather than loose component types (`React.ComponentType<any>`).
 - **Keep icon styling consistent with `currentColor`, Tailwind `size-* shrink-0`, and shared defaults:** inherit color from surrounding text (`currentColor`), size consistently via Tailwind `size-*` + `shrink-0` in flex layouts (or a consistent `size` prop without mixing conflicting `size` and `w-*`/`h-*` utilities), and use `LucideProvider` (available in `lucide-react` v1+) when setting app- or subtree-wide defaults (`strokeWidth`, `size`, `color`) rather than repeating props at every call site.
-- **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../foundations/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit on custom SVGs).
-- **Use current Lucide v1+ APIs:** use `nonScalingStroke` for constant stroke thickness and verify icon exports against installed `.d.ts` types per [TypeScript](../framework-agnostic/typescript.md#do).
+- **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../design/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit on custom SVGs).
+- **Use current Lucide v1+ APIs:** use `nonScalingStroke` for constant stroke thickness and verify icon exports against installed `.d.ts` types per [TypeScript](../../shared/typescript.md#do).
 
 ### Don't
 
@@ -92,6 +92,6 @@ export function StatusBadge({ tone, label }: { tone: StatusTone; label: string }
 ## Verification and references
 
 - Inspect production build output (`vite build` or equivalent) to confirm only imported icons are bundled rather than the full `lucide-react` catalog.
-- Verify icon-only controls pass keyboard navigation and `@axe-core/playwright` accessible-name checks ([Accessibility](../foundations/accessibility.md)).
-- Sibling references: [Accessibility](../foundations/accessibility.md), [Tailwind CSS](../framework-agnostic/tailwind-css.md), [Performance](../foundations/performance.md), [Internationalization (i18n)](../foundations/i18n.md).
+- Verify icon-only controls pass keyboard navigation and `@axe-core/playwright` accessible-name checks ([Accessibility](../design/accessibility.md)).
+- Sibling references: [Accessibility](../design/accessibility.md), [Tailwind CSS](tailwind-css.md), [Performance](../engineering/performance.md), [Internationalization (i18n)](../design/i18n.md).
 - Maintainer docs: [Lucide React guide](https://lucide.dev/guide/packages/lucide-react), [Lucide DynamicIcon](https://lucide.dev/guide/packages/lucide-react#dynamic-icon), [Lucide releases](https://github.com/lucide-icons/lucide/releases).

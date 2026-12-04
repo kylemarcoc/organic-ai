@@ -1,6 +1,6 @@
 # Design System & Critique Blueprint
 
-On-demand reference for [UI/UX Design](../SKILL.md). Declarative UI, accessibility, and Tailwind rules remain in [UI Craft](../../../../docs/guardrails/foundations/ui-craft.md), [Accessibility](../../../../docs/guardrails/foundations/accessibility.md), and [Tailwind CSS](../../../../docs/guardrails/framework-agnostic/tailwind-css.md).
+On-demand reference for [UI/UX Design](../SKILL.md). Declarative UI, accessibility, and Tailwind rules remain in [UI Craft](../../../../docs/guardrails/frontend/design/ui-craft.md), [Accessibility](../../../../docs/guardrails/frontend/design/accessibility.md), and [Tailwind CSS](../../../../docs/guardrails/frontend/libraries/tailwind-css.md).
 
 ## Navigation and layout topology
 

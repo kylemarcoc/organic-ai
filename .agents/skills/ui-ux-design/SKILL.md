@@ -5,7 +5,7 @@ description: Design and refine professional application UI/UX end to end—from 
 
 # UI/UX Design
 
-Turn a product prompt or existing interface into a cohesive, intentional user experience. This skill owns the **procedural design workflow**; follow the canonical declarative rules in [UI Craft](../../../docs/guardrails/foundations/ui-craft.md), [Accessibility](../../../docs/guardrails/foundations/accessibility.md), [Tailwind CSS](../../../docs/guardrails/framework-agnostic/tailwind-css.md), [Lucide React](../../../docs/guardrails/react-libraries/lucide-react.md), [Performance](../../../docs/guardrails/foundations/performance.md), and [Internationalization (i18n)](../../../docs/guardrails/foundations/i18n.md) rather than restating them here.
+Turn a product prompt or existing interface into a cohesive, intentional user experience. This skill owns the **procedural design workflow**; follow the canonical declarative rules in [UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md), [Accessibility](../../../docs/guardrails/frontend/design/accessibility.md), [Tailwind CSS](../../../docs/guardrails/frontend/libraries/tailwind-css.md), [Lucide React](../../../docs/guardrails/frontend/libraries/lucide-react.md), [Performance](../../../docs/guardrails/frontend/engineering/performance.md), and [Internationalization (i18n)](../../../docs/guardrails/frontend/design/i18n.md) rather than restating them here.
 
 ## 1. Intake and UX brief
 
@@ -27,22 +27,22 @@ Define the visual system **before** styling individual screens so cohesion is st
 
 1. **Choose a domain-fit aesthetic direction:** Pick an intentional palette, typographic voice, and surface treatment that match the domain (avoid generic boilerplate defaults unless they genuinely fit the brand).
 2. **Author semantic tokens first:** Define roles (surfaces, borders, ink hierarchy, brand accent + foreground, semantic status, typography, and radius/elevation) rather than scattering raw hex or utility values ([references/design-system-blueprint.md](references/design-system-blueprint.md#semantic-token-checklist)).
-3. **Wire tokens into the styling layer:** For Tailwind CSS v4 apps, place tokens in `@theme` inside `src/index.css` and keep base rules in `@layer base` ([Tailwind CSS](../../../docs/guardrails/framework-agnostic/tailwind-css.md)); for other styling systems, map the same semantic roles into the project's native theme mechanism.
-4. **Verify contrast upfront:** Confirm foreground/background pairs and focus indicators meet WCAG 2.2 AA contrast thresholds before building components ([Accessibility](../../../docs/guardrails/foundations/accessibility.md)).
+3. **Wire tokens into the styling layer:** For Tailwind CSS v4 apps, place tokens in `@theme` inside `src/index.css` and keep base rules in `@layer base` ([Tailwind CSS](../../../docs/guardrails/frontend/libraries/tailwind-css.md)); for other styling systems, map the same semantic roles into the project's native theme mechanism.
+4. **Verify contrast upfront:** Confirm foreground/background pairs and focus indicators meet WCAG 2.2 AA contrast thresholds before building components ([Accessibility](../../../docs/guardrails/frontend/design/accessibility.md)).
 
 ## 3. Build core primitives and responsive shell
 
 Create a small, reusable foundation before assembling feature views:
 
-1. **Core primitives (`src/shared/ui/` or target convention):** Implement only the primitives the app actually needs—typically `Button` (clear `primary`, `secondary`, `ghost`, `destructive` variants), `Input`/`Field`, `Surface`/`Section`, `Badge`, `EmptyState`, and `Dialog`/`Drawer`—backed by the semantic tokens and a shared height/padding/radius scale ([UI Craft](../../../docs/guardrails/foundations/ui-craft.md)).
-2. **Responsive app shell:** Wire semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), consistent page-shell max-widths and horizontal gutters, active-route indicators ([Routing & URL State](../../../docs/guardrails/foundations/routing-and-url-state.md)), and the mobile navigation adaptation (collapsible drawer, sheet, or compact bottom bar).
+1. **Core primitives (`src/shared/ui/` or target convention):** Implement only the primitives the app actually needs—typically `Button` (clear `primary`, `secondary`, `ghost`, `destructive` variants), `Input`/`Field`, `Surface`/`Section`, `Badge`, `EmptyState`, and `Dialog`/`Drawer`—backed by the semantic tokens and a shared height/padding/radius scale ([UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md)).
+2. **Responsive app shell:** Wire semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), consistent page-shell max-widths and horizontal gutters, active-route indicators ([Routing & URL State](../../../docs/guardrails/frontend/engineering/routing-and-url-state.md)), and the mobile navigation adaptation (collapsible drawer, sheet, or compact bottom bar).
 
 ## 4. Compose screens and user flows
 
 Build screens from the UX brief and primitives:
 
 1. **Lead with a clear focal point:** Make each screen's primary task or answer immediately scannable above the fold; move secondary metadata, bulk controls, or advanced filters into progressive disclosure (drawers, tabs, popovers, or expandable sections).
-2. **Design complete flows, not static mockups:** Wire real interactive state, keyboard/focus transitions, and full state anatomy (loading, empty, filtered-empty, error, and success feedback) using realistic domain data ([UI Craft](../../../docs/guardrails/foundations/ui-craft.md), [Accessibility](../../../docs/guardrails/foundations/accessibility.md)).
+2. **Design complete flows, not static mockups:** Wire real interactive state, keyboard/focus transitions, and full state anatomy (loading, empty, filtered-empty, error, and success feedback) using realistic domain data ([UI Craft](../../../docs/guardrails/frontend/design/ui-craft.md), [Accessibility](../../../docs/guardrails/frontend/design/accessibility.md)).
 3. **Keep navigation and actions honest:** Every rendered button, link, filter, tab, and status indicator must reflect real state or working behavior.
 
 ## 5. Live browser visual and interaction critique
