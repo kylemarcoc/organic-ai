@@ -21,7 +21,7 @@ Stack-agnostic languages and cross-stack libraries reusable across frontend and 
 
 | Technology | Owns | Default paths | Guardrail doc |
 | --- | --- | --- | --- |
-| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, hook/helper placement, barrel restraint, SSR/monorepo rules | `src/app/**`, `src/routes/**`, `eslint.config.*`, `tsconfig*.json` | [frontend/engineering/architecture.md](frontend/engineering/architecture.md) |
+| Architecture | Feature-first boundaries, one-way dependency DAG, thin routes, per-file cohesion & content boundaries, hook/helper placement, barrel restraint, SSR/monorepo rules | `src/app/**`, `src/routes/**`, `eslint.config.*`, `tsconfig*.json` | [frontend/engineering/architecture.md](frontend/engineering/architecture.md) |
 | Security | XSS/DOM sinks, URL & redirect validation, session/CSRF/OAuth boundaries, CSP/iframe/postMessage, RSC & upload hygiene | Cross-cutting (`src/**`, `index.html`, server/API boundaries) | [frontend/engineering/security.md](frontend/engineering/security.md) |
 | Performance | Preventive LCP/CLS/INP defaults, media & font loading, compositor animations, bundle/third-party hygiene, anti-premature optimization | `src/routes/**`, `index.html`, `vite.config.*` | [frontend/engineering/performance.md](frontend/engineering/performance.md) |
 | Testing | Layer selection, accessible locators, `userEvent`, MSW boundary mocks, per-test isolation, anti-flakiness defaults | `src/**/*.test.{ts,tsx}`, `src/test/**`, `vitest.config.ts` | [frontend/engineering/testing.md](frontend/engineering/testing.md) |
