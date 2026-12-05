@@ -1,37 +1,39 @@
 ---
 trigger: model_decision
-description: "TanStack Query guardrails: apply when planning, fetching, or mutating remote server data, defining query keys/queryOptions, caching/freshness, invalidation, or QueryClientProvider setup."
+description: "TanStack Query v5+ guardrails: QueryClient isolation, key factories, skipToken/queryOptions, signal cancellation, mutations, error states, and logout resets."
 ---
 
 # TanStack Query Guardrails
 
 ## Scope and ownership
 
-TanStack Query (`@tanstack/react-query`) owns **remote server reads, cache keys, freshness/stale rules, background synchronization, and mutation-driven cache updates**. For alternative store-coupled API caching see [RTK Query](rtk-query.md); keep unsaved form drafts in [React Hook Form](react-hook-form.md), shared client-only state in [Zustand](zustand.md), and route-loader `ensureQueryData` wiring in [React Router](react-router.md) or optional [TanStack Router](tanstack-router.md).
+TanStack Query (`@tanstack/react-query` v5+) owns **remote server reads, cache keys, freshness rules, background sync, and mutation cache updates**. Keep route-loader preloading in the active router, form drafts in [React Hook Form](react-hook-form.md), and client UI state in [Zustand](zustand.md) ([State and data ownership](../../README.md#state-and-data-ownership)).
+
+Adjacent: [RTK Query](rtk-query.md) (alternative), [Axios](../../shared/axios.md), [Error Handling](../engineering/error-handling.md), [React Router](react-router.md), [TanStack Router](tanstack-router.md), [Security](../engineering/security.md).
 
 ## Guardrails
 
 ### Do
 
-- **Instantiate `QueryClient` stably for your rendering model:** use a module-level singleton (`const queryClient = new QueryClient()`) for client-only SPAs, `useState(() => new QueryClient())` for traditional SSR or component-scoped providers (provided any suspending child sits under a `<Suspense>` boundary), and an `isServer`-based `getQueryClient()` helper (new client per server request, lazy browser singleton) for streaming SSR / React Server Components (e.g., Next.js App Router) where an initial render may suspend.
-- **Centralize structured query keys** in feature `queries/` modules (`profileKeys.detail(userId)`), including every serializable, non-sensitive input that identifies the result (resource ID, tenant/user scope, filters, pagination).
-- **Use `skipToken` (v5+) for type-safe conditional and dependent queries.** Pass `queryFn: userId ? ({ signal }) => fetchProfile(userId, { signal }) : skipToken` (imported from `@tanstack/react-query`); reserve `enabled: false` for queries that need imperative `refetch()` triggering (calling `refetch()` on a `skipToken`-disabled query throws `Missing queryFn`). Remember that disabled `skipToken` queries remain `isPending === true` while `fetchStatus === 'idle'` (check missing parameters first or use `isLoading`), and `useSuspenseQuery` does not accept `skipToken` or `enabled`—gate conditional rendering in a parent component.
-- **Forward `queryFn`'s `signal` (`AbortSignal`) to your HTTP client** (native `fetch` or [Axios](../../shared/axios.md) when used) so unmounted queries and superseded filter requests cancel cleanly.
-- **Keep lists smooth and avoid waterfalls:** use `placeholderData: keepPreviousData` (checking `isPlaceholderData` on pagination buttons) for paginated/filtered queries, `select` (with stable functions) to subscribe components only to the derived slice they render, and `useQueries` (`combine`) / `useSuspenseQueries` / `infiniteQueryOptions` (v5+) instead of serial request loops.
-- **Use one retry owner and handle `mutate` vs `mutateAsync` intentionally:** configure `retry` intentionally without stacking transport retries ([Error Handling](../engineering/error-handling.md#dont)), keep non-idempotent mutations at `retry: false` unless idempotency is guaranteed, guard concurrent writes with `mutation.isPending`, prefer `mutate` for fire-and-forget click handlers, and always wrap `mutateAsync` in `try/catch` to avoid unhandled promise rejections.
-- **Invalidate or update all affected queries on mutation `onSuccess`** (detail views, list views, and derived summaries).
-- **Preserve visible stale data on background refresh failures** while surfacing an error/retry affordance (`data !== undefined` + `isError`), separating async states per [Error Handling](../engineering/error-handling.md#do).
-- **Clear or reset the `QueryClient` cache on logout or account switch:** call `queryClient.clear()` and unmount or disable protected query observers (e.g., via auth state / `skipToken`) so cached records never leak across sessions or immediately re-fetch as unauthenticated ([Security](../engineering/security.md)).
-- **Handle optimistic updates completely when used:** cancel outgoing queries, snapshot previous cache values in `onMutate`, roll back in `onError`, and re-sync in `onSettled`.
+- **Instantiate `QueryClient` stably by rendering model:** use a module singleton in client-only SPAs, or `useState(() => new QueryClient())` in traditional SSR or component-scoped providers (with `<Suspense>` above any suspending child).
+- **Use an `isServer` `getQueryClient()` helper in streaming SSR / RSC:** create a new client per server request and a lazy browser singleton so suspending initial renders never share or drop state.
+- **Centralize structured query keys:** define key factories (`profileKeys.detail(userId)`) in feature `queries/` modules containing all serializable, non-sensitive inputs (ID, tenant/user scope, filters, pagination).
+- **Use `skipToken` (v5.28+) for conditional and dependent queries:** pass `queryFn: userId ? ({ signal }) => fetchProfile(userId, { signal }) : skipToken`; reserve `enabled: false` only for imperative `refetch()` flows (`refetch()` on `skipToken` throws `Missing queryFn`).
+- **Guard `skipToken` and `useSuspenseQuery` boundaries cleanly:** check missing parameters before loading UI (`skipToken` keeps `isPending === true` while `fetchStatus === 'idle'`, `isLoading === false`); gate `useSuspenseQuery` in a parent component since it rejects `skipToken` and `enabled`.
+- **Forward `queryFn`'s `signal` (`AbortSignal`)** to `fetch` or [Axios](../../shared/axios.md) so unmounted queries and superseded filters cancel cleanly.
+- **Avoid waterfalls and list jank:** use `placeholderData: keepPreviousData` (checking `isPlaceholderData` on pagination controls), stable `select` functions, and `useQueries` (`combine`) / `useSuspenseQueries` / `infiniteQueryOptions` (**v5.18+**) instead of serial loops.
+- **Keep one retry owner and handle `mutate` vs. `mutateAsync`:** configure `retry` without stacking transport retries ([Error Handling](../engineering/error-handling.md#dont)), keep non-idempotent mutations at `retry: false`, guard concurrent submits via `mutation.isPending`, prefer `mutate` in click handlers, and wrap `mutateAsync` in `try/catch`.
+- **Update affected caches and keep stale data visible:** invalidate or update impacted queries on mutation `onSuccess`; on background refresh errors (`data !== undefined && isError`), keep stale data visible with an error/retry banner ([Error Handling](../engineering/error-handling.md#do)).
+- **Handle optimistic updates and logout resets completely:** cancel outgoing queries, snapshot in `onMutate`, roll back in `onError`, and re-sync in `onSettled`; on logout or account switch, call `queryClient.clear()` and unmount/disable protected observers ([Security](../engineering/security.md)).
 
 ### Don't
 
-- **Never use deprecated or removed TanStack Query v4 APIs on v5+:** use object syntax `useQuery({ queryKey, queryFn })`, `queryOptions(...)`, and `placeholderData: keepPreviousData` instead of positional `useQuery(key, fn)`, removed `keepPreviousData: true`, or removed query-level `onSuccess`/`onError`/`onSettled` callbacks; replace `@deprecated` `isInitialLoading` with `isLoading` and `isCancelledError(err)` with `err instanceof CancelledError`.
-- **Never construct `new QueryClient()` inside render**—or rely on `useState` without a child `<Suspense>` boundary in streaming SSR.
-- **Never rely on `enabled: Boolean(id)` paired with `id!` non-null assertions or placeholder `id ?? ''` values** when `skipToken` narrows the parameter safely at compile time.
-- **Never put sensitive secrets or non-serializable objects (functions, class instances) inside `queryKey`.**
-- **Never swallow or display false error UI for aborted requests** when `signal` cancels an in-flight read—TanStack Query suppresses standard `AbortError`/`CanceledError` rejections tied to `signal`, and UI error checks can additionally guard `axios.isCancel(query.error)` when custom wrappers wrap cancellations.
-- **Never copy `query.data` into `useState` or Zustand** just to read it—consume `query.data` directly (only initialize a form draft explicitly when editing).
+- **Never call `new QueryClient()` directly inside a component render body** (wipes the cache on every re-render).
+- **Never use deprecated or removed TanStack Query v4 APIs on v5+:** use object syntax `useQuery({ queryKey, queryFn })`, `queryOptions(...)`, and `placeholderData: keepPreviousData` instead of positional `useQuery(key, fn)`, removed `keepPreviousData: true`, or removed query `onSuccess`/`onError`/`onSettled` callbacks; replace `@deprecated` `isInitialLoading` with `isLoading` and `isCancelledError(err)` with `err instanceof CancelledError`.
+- **Never use `enabled: Boolean(id)` with `id!` assertions or `id ?? ''` placeholder keys** when `skipToken` narrows the parameter safely.
+- **Never put secrets or non-serializable values** (functions, class instances) inside `queryKey`.
+- **Never show false error UI for aborted requests**—TanStack Query suppresses standard `AbortError`/`CanceledError` tied to `signal` (guard `axios.isCancel(query.error)` if custom wrappers wrap cancellations).
+- **Never mirror `query.data` into `useState` or Zustand**—consume `query.data` directly (only seed form drafts explicitly).
 
 ## Minimal patterns
 
@@ -44,7 +46,7 @@ import type { ProfileFormValues } from '../schemas/profileSchema';
 
 export const profileKeys = {
   all: ['profile'] as const,
-  detail: (userId: string | undefined) => [...profileKeys.all, 'detail', userId ?? 'anonymous'] as const,
+  detail: (userId: string | undefined) => [...profileKeys.all, 'detail', userId ?? null] as const,
 };
 
 export const profileQueryOptions = (userId: string | undefined) =>
@@ -76,29 +78,18 @@ import { AppError } from '../errors/appError';
 import { profileQueryOptions } from '../queries/profileQueries';
 
 export function ProfilePanel({ userId }: { userId: string | undefined }) {
-  const profileQuery = useQuery(profileQueryOptions(userId));
+  const { data, error, isError, isLoading } = useQuery(profileQueryOptions(userId));
+  if (!userId) return <p>Select a profile to view.</p>; // check before isPending (`skipToken`)
 
-  // Guard missing params before loading checks: `skipToken` keeps `isPending` true while `fetchStatus === 'idle'`.
-  if (!userId) return <p>Select a profile to view.</p>;
-
-  // Only surface sanitized domain error messages (never raw Error.message if unnormalized).
-  const errorMessage =
-    profileQuery.error instanceof AppError
-      ? profileQuery.error.message
-      : 'Unable to load profile. Please try again.';
-
-  if (profileQuery.isLoading) return <p role="status">Loading...</p>;
-  if (profileQuery.isError && profileQuery.data === undefined) {
-    return <p role="alert">{errorMessage}</p>;
-  }
-  if (!profileQuery.data) return <p>No profile found.</p>;
+  const message = error instanceof AppError ? error.message : 'Unable to load profile.';
+  if (isLoading) return <p role="status">Loading...</p>;
+  if (isError && data === undefined) return <p role="alert">{message}</p>;
+  if (!data) return <p>No profile found.</p>;
 
   return (
     <>
-      {profileQuery.isError && (
-        <p role="alert">Background refresh failed: {errorMessage}</p>
-      )}
-      <ProfileView profile={profileQuery.data} />
+      {isError && <p role="alert">Background refresh failed: {message}</p>}
+      <ProfileView profile={data} />
     </>
   );
 }
@@ -106,7 +97,5 @@ export function ProfilePanel({ userId }: { userId: string | undefined }) {
 
 ## Verification and references
 
-- Test initial loading, empty results, background refresh error recovery (stale data stays visible), and cross-view cache updates after a mutation.
-- Inspect request waterfalls and cache observers with Chrome DevTools Network and TanStack Query Devtools.
-- Sibling references: [Testing](../engineering/testing.md), [Error Handling](../engineering/error-handling.md), [Security](../engineering/security.md), [Axios](../../shared/axios.md), [RTK Query](rtk-query.md), [TanStack Virtual](tanstack-virtual.md), [React Router](react-router.md), [TanStack Router](tanstack-router.md).
-- Maintainer docs: [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys), [Disabling queries (`skipToken`)](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken), [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation), [Invalidations from mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations), [Advanced Server Rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr), [`stable-query-client` ESLint rule](https://tanstack.com/query/latest/docs/eslint/stable-query-client).
+- Test loading, empty results, background refresh error recovery (stale data preserved), and post-mutation invalidation; inspect waterfalls and observers in Chrome DevTools Network and TanStack Query Devtools.
+- Docs: [Query Keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys), [Disabling Queries (`skipToken`)](https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries#typesafe-disabling-of-queries-using-skiptoken), [Advanced SSR](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr).

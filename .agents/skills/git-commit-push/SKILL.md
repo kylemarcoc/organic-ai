@@ -5,49 +5,17 @@ description: Stage, commit, and push only the current task's changes, and create
 
 # Git Commit, Push, and Pull Request
 
-Follow the workflow through the outcome the user requests. Identify the current
-task's changes from the conversation and working tree. Review the branch,
-status, staged and unstaged diffs, and relevant untracked files. Use any
-recorded starting state to distinguish task edits from pre-existing work.
+Follow the workflow through the requested outcome:
 
-For a pull request, resolve the target repository and base branch from the
-request, repository conventions, or the host's default branch. Use a task
-branch for the head. If the current branch is the base, create the task branch
-before committing.
-
-Stage specific task paths when their entire changes belong to the task. Use
-selective staging for files with mixed edits. Review the exact diff that will be
-committed, verify that no secrets, credentials, `.env` files, or unintended
-temporary artifacts are staged, and follow the repo's commit conventions and
-hooks (never pass `--no-verify` unless the user explicitly asks).
-
-If unrelated changes are already staged, preserve them. A path-limited commit
-with `git commit --only -- <paths>` is suitable when the full working-tree diff
-for each named path belongs to the task. Stage any new task files first so Git
-knows their paths. For mixed files, use a verified task-only index for the
-commit. If the task edits cannot be isolated while preserving unrelated staged
-and unstaged work, stop and identify the overlap.
-
-Confirm the actual commit matches the reviewed changes. Before pushing, resolve
-the destination from the user's request, the pull request's intended head
-repository and branch, or the local branch's upstream. Verify outgoing commits
-against the current remote branch, or the intended base for a new remote
-branch. For a pull request, also verify the head's commits and diff against the
-current base. Stop if the destination is ambiguous or unrelated work would be
-published. Push the verified commit with an explicit refspec and
-`--no-follow-tags` (never force-push with `--force` or `--force-with-lease`
-unless the user explicitly requests it). Confirm the remote received the commit.
-If the push fails, report the local commit and the blocker.
+1. **Scope task changes:** Inspect branch, status, staged/unstaged diffs, and untracked files; use recorded starting state to separate current-task edits from pre-existing work.
+2. **Prepare PR branch (if opening a PR):** Resolve target repo and base branch; if currently on base, create a task branch before committing.
+3. **Stage and verify diff:** Stage full task paths or selectively stage mixed files. Review the exact diff to commit—verify zero secrets, credentials, `.env` files, or temp artifacts, and honor repo commit conventions and hooks (never `--no-verify` unless explicitly requested).
+4. **Isolate unrelated staged work:** Preserve pre-existing staged edits. Use `git commit --only -- <paths>` only when each named path belongs entirely to the task (it commits the full working-tree diff of named paths; stage new files first); for mixed files, commit via a verified task-only index. Stop and report if edits cannot be safely isolated.
+5. **Confirm and push:** Verify the commit matches reviewed changes. Resolve destination remote/branch, verify outgoing commits against the current remote (and the PR head's commits and diff against the current base for a new branch/PR), and stop if ambiguous or unrelated work would publish. Push with explicit refspec and `--no-follow-tags` (never `--force`/`--force-with-lease` unless requested), then confirm receipt; report local commit and blocker on failure.
 
 ## Create the pull request
 
-Use the repository host's tool. Reuse an open pull request for the same head
-and base, including their repositories. For a new request, use the repo's
-template if available and summarize the task changes and checks actually run.
-Pass the head and base explicitly. Use structured fields or a body file when
-the host tool supports them to preserve multiline text. Honor any requested
-draft status.
-Before retrying a failed creation, check whether the request already exists.
-
-Report the commit hash and branch, and include the pull request URL when
-available. If creation fails, report the pushed branch and the blocker.
+- Use the repo host's tool; reuse an open PR for the same head and base (including repos).
+- Use the repo's PR template if present, summarizing task changes and checks actually run; pass head/base explicitly, use structured fields or a body file for multiline text, and honor draft status.
+- Before retrying a failed creation, check whether the PR already exists.
+- Report commit hash, branch, and PR URL (or pushed branch + blocker on failure).

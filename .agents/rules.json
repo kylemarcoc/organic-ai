@@ -15,6 +15,7 @@
         "motion.md",
         "redux-toolkit.md",
         "rtk-query.md",
+        "storybook.md",
         "tanstack-router.md",
         "tanstack-table.md",
         "tanstack-virtual.md"

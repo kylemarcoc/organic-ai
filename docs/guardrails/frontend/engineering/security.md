@@ -1,93 +1,75 @@
 ---
 trigger: model_decision
-description: "Security guardrails: apply when planning or handling untrusted input, XSS/DOM sinks, URLs/redirects, auth/session/CSRF/OAuth, CSP/iframes/postMessage, middleware, Server Actions, or file uploads."
+description: "Security guardrails: XSS/DOM sinks, URL/redirect validation, auth/session/CSRF/OAuth, CSP/iframes/postMessage, Server Actions, SSR serialization, and upload safety."
 ---
 
 # React Security Guardrails
 
 ## Scope and ownership
 
-Security owns cross-cutting browser and React trust-boundary guardrails: XSS and DOM sinks, external URL and internal/OAuth redirect validation, authentication/authorization/session/CSRF boundaries, browser storage/environment/bundle/URL exposure, browser isolation headers (`CSP`, `frame-ancestors`, `nosniff`, `Referrer-Policy`), `iframe`/`postMessage`/third-party code isolation, file upload/download safety, and SSR/RSC & dependency hygiene.
+Security owns cross-cutting browser and React trust boundaries: XSS/DOM sinks, URL/redirect validation, authn/authz/session/CSRF boundaries, secret/PII protection, isolation headers (`CSP`, `frame-ancestors`, `nosniff`, `Referrer-Policy`), `iframe`/`postMessage`/SRI isolation, file upload/download safety, and SSR/RSC & dependency hygiene.
 
-Library-specific enforcement remains in sibling guardrails ([React](../libraries/react.md), [Architecture](architecture.md), [Zod](../../shared/zod.md), [Axios](../../shared/axios.md), [Zustand](../libraries/zustand.md), [TanStack Query](../libraries/tanstack-query.md), [Redux Toolkit](../libraries/redux-toolkit.md), and [RTK Query](../libraries/rtk-query.md)).
+Adjacent: [Architecture](architecture.md), [Release & Deployment](release-and-deployment.md), [Performance](performance.md), [Zod](../../shared/zod.md), [Axios](../../shared/axios.md), [React](../libraries/react.md), [TanStack Query](../libraries/tanstack-query.md), [Zustand](../libraries/zustand.md).
 
 ## Guardrails
 
 ### Do
 
-- **Prefer React text rendering and sanitize rich HTML or Markdown at the final render sink.** Render untrusted text as normal JSX (`{value}`), sanitize required rich HTML with `DOMPurify.sanitize(...)` immediately before `dangerouslySetInnerHTML`, configure Markdown renderers without raw HTML plugins (or sanitize with `rehype-sanitize`), and destructure explicit allowed props rather than spreading unvalidated objects (`{...untrusted}`) onto JSX elements.
-- **Validate every external URL and internal/OAuth redirect.** Parse untrusted URLs with `new URL(...)`, allowlist `http:` and `https:` (rejecting `javascript:`, `data:`, and `vbscript:`), validate internal `returnTo`/callback paths against same-origin relative paths while rejecting `//` and `/\` backslash-normalized bypasses, and require `rel="noopener noreferrer"` on untrusted `target="_blank"` links (and `'noopener,noreferrer'` in `window.open`).
-- **Enforce authentication, authorization, and tenant or resource ownership on the server.** Treat client route guards, hidden UI controls, disabled buttons, and client [Zod](../../shared/zod.md) validation strictly as UX—never as access control.
-- **Protect sessions, OAuth flows, and credentialed requests.** Prefer `HttpOnly; Secure; SameSite` cookies (or a Backend-for-Frontend session) over bearer/refresh tokens in `localStorage` or `sessionStorage`; use OAuth 2.0 Authorization Code Flow with PKCE plus `state`/`nonce` verification (never Implicit flow); enforce CSRF protection on cookie-authenticated writes; never pass untrusted absolute URLs to credentialed `fetch` or [Axios](../../shared/axios.md) clients (`credentials: 'include'`, `withCredentials`, or `Authorization` headers) or reflect untrusted `Origin` headers with credentials; and clear client stores, query caches, and authenticated Service Worker `CacheStorage`/`IndexedDB` entries while broadcasting logout across open tabs (`BroadcastChannel` or `storage` events) on sign-out or account switch.
-- **Treat client bundles, public env vars, and URLs as public:** keep server secrets, private API keys, tokens, credentials, and PII strictly server-side or redacted from client state, query keys, errors, and telemetry, and follow [Release & Deployment](release-and-deployment.md) for production source-map controls.
-- **Harden browser isolation and third-party boundaries.** Configure strict Content Security Policy (avoiding `unsafe-inline`/`unsafe-eval` where feasible), `frame-ancestors` clickjacking defense via HTTP response headers (browsers ignore `frame-ancestors` inside `<meta http-equiv="Content-Security-Policy">`), `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`; restrict embeds with `iframe` `sandbox` and minimal `allow`; verify exact `event.origin` allowlists in `postMessage` listeners and pass explicit target origins (never `'*'` for sensitive data); and use Subresource Integrity (SRI) for external CDN scripts.
-- **Handle file uploads and downloads safely.** Enforce MIME type, file size, and content validation on the server, never serve untrusted uploaded HTML or SVGs inline on the app origin, and revoke `URL.createObjectURL` handles when previews or downloads finish.
-- **Guard SSR/RSC serialization, Server Actions, and dependency advisories.** Pass minimal DTOs across Server → Client boundaries (never raw DB/ORM records whose unrendered fields still serialize into public RSC payloads; pair with `import 'server-only'` in [Architecture](architecture.md)), treat every Server Action as a public HTTP endpoint with independent authn/authz and [Zod](../../shared/zod.md) input validation, avoid blindly forwarding client `Cookie`/`Authorization` headers onto third-party hosts or caching user-specific SSR HTML in shared caches (`Cache-Control: private, no-store`), escape `<`, `>`, and `&` whenever embedding serialized JSON inside any inline SSR `<script>` tag (including `<script type="application/json">`) instead of raw `JSON.stringify`, and verify dependency advisories against installed versions and reachable code paths before upgrading.
+- **Render text via JSX (`{value}`) and sanitize rich HTML/Markdown at the final sink:** call `DOMPurify.sanitize(...)` immediately before `dangerouslySetInnerHTML`, disable raw HTML in Markdown renderers (or apply `rehype-sanitize`), and destructure explicit allowed props.
+- **Validate external URLs and internal/OAuth redirects:** allowlist `http:`/`https:` via `new URL(...)` (rejecting `javascript:`, `data:`, `vbscript:`), restrict internal `returnTo`/callbacks to same-origin relative paths blocking `//` and `/\`, and enforce `rel="noopener noreferrer"` on untrusted `target="_blank"` links (`'noopener,noreferrer'` in `window.open`).
+- **Enforce authn, authz, and ownership server-side:** treat client route guards, disabled controls, and client [Zod](../../shared/zod.md) schemas strictly as UX.
+- **Protect sessions, OAuth, and sign-out teardown:** prefer `HttpOnly; Secure; SameSite` cookies (or BFF) over Web Storage tokens; use OAuth 2.0 Authorization Code + PKCE with `state`/`nonce`; enforce CSRF protection on cookie writes; clear stores, query caches, and authenticated SW `CacheStorage`/`IndexedDB` on logout/account switch and broadcast via `BroadcastChannel` or `storage` events.
+- **Treat bundles, `VITE_*`/`NEXT_PUBLIC_*` env vars, and URLs as public:** keep secrets, private keys, tokens, and PII off client state, query keys, errors, and unmasked telemetry; see [Release & Deployment](release-and-deployment.md) for source-map and private SSR cache-header controls.
+- **Harden isolation headers and cross-origin embeds:** configure strict CSP (avoiding `unsafe-inline`/`unsafe-eval`), HTTP `frame-ancestors`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `iframe` `sandbox` + minimal `allow`, SRI for external CDN scripts, and exact `event.origin` allowlists + explicit target origins in `postMessage`.
+- **Validate uploads server-side:** enforce MIME, size, and content checks on the server, never serve untrusted HTML/SVG inline on the app origin, and follow [Performance](performance.md) for `URL.createObjectURL` cleanup.
+- **Guard SSR/RSC payloads, Server Actions, and advisories:** pass minimal DTOs across Server → Client boundaries (never raw DB/ORM records; pair with `import 'server-only'` per [Architecture](architecture.md)), enforce authn/authz + [Zod](../../shared/zod.md) in every Server Action, escape `<`, `>`, `&` in inline `<script>` JSON (including `type="application/json"`), never forward client `Cookie`/`Authorization` to third parties, and verify advisories against reachable versions/paths.
 
 ### Don't
 
-- **Never inject untrusted HTML/SVG or call unsafe DOM/eval sinks** (`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `document.write`, `eval`, `new Function`) without verified sanitization at the final sink, and never spread unvalidated objects (`{...untrusted}`) onto JSX elements.
-- **Never pass unvalidated user or API URLs** into `href`, `src`, `window.open`, or `window.location`, or trust naive `startsWith('/')` redirects without blocking `//` and `/\`.
-- **Never store bearer/refresh tokens, credentials, or sensitive PII** in `localStorage`, `sessionStorage`, or persisted client stores, and never use the deprecated OAuth Implicit flow (`#access_token=`).
-- **Never rely on client route guards, hidden controls, or client validation for authorization**, and never skip independent authn/authz and [Zod](../../shared/zod.md) validation inside Server Actions.
-- **Never pass untrusted absolute URLs** into credentialed `fetch` or [Axios](../../shared/axios.md) clients.
-- **Never trust `window.addEventListener('message', ...)`** without checking an exact `event.origin` allowlist, and never send sensitive data with `postMessage(payload, '*')`.
-- **Never expose server secrets, private API keys, tokens, credentials, or PII** in `VITE_*`/`NEXT_PUBLIC_*` env vars, client bundles, RSC payloads, URL query strings, `queryKey`, raw UI error alerts, or unmasked telemetry/session-replay payloads.
-- **Never leave stale authenticated user data** in client stores, query caches, Service Worker caches, or `IndexedDB` across logout or account switches.
+- **Never call raw DOM/eval sinks** (`innerHTML`, `outerHTML`, `document.write`, `eval`, `new Function`) or spread unvalidated `{...untrusted}` props onto JSX.
+- **Never trust naive `startsWith('/')` redirects** (`//`, `/\`), pass untrusted absolute URLs to credentialed `fetch`/`Axios` (`credentials: 'include'`, `withCredentials`, `Authorization`), or reflect untrusted `Origin` headers with credentials.
+- **Never use OAuth Implicit flow (`#access_token=`)**, store bearer/refresh tokens in `localStorage`/`sessionStorage`, or pass `'*'` as `postMessage` targetOrigin for sensitive data.
+- **Never rely on `<meta http-equiv="Content-Security-Policy">` for `frame-ancestors`** (ignored by browsers) or leave authenticated caches intact across logout/account switches.
 
 ## Minimal patterns
 
-### Safe URL and internal redirect validation
+### Safe URL and SSR-safe internal redirect validation
 
 ```ts
 export function toSafeHttpUrl(raw: string): string | null {
   try {
-    const parsed = new URL(raw);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
-  } catch {
-    return null;
-  }
+    const u = new URL(raw);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
+  } catch { return null; }
 }
 
 export function toSafeInternalRedirect(
   raw: string | null | undefined,
   fallback = '/',
-  baseOrigin = typeof window !== 'undefined' ? window.location.origin : '',
+  baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://app.invalid',
 ): string {
-  if (!raw || !baseOrigin) return fallback;
-  if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) {
-    return fallback;
-  }
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback;
   try {
-    const resolved = new URL(raw, baseOrigin);
-    if (resolved.origin !== baseOrigin) return fallback;
-    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
-  } catch {
-    return fallback;
-  }
+    const base = new URL(baseOrigin || 'https://app.invalid');
+    const parsed = new URL(raw, base);
+    return parsed.origin === base.origin ? `${parsed.pathname}${parsed.search}${parsed.hash}` : fallback;
+  } catch { return fallback; }
 }
 ```
 
-### Final-sink HTML sanitization
+### Final-sink HTML sanitization and origin-checked `postMessage` (`React 19.2+`)
 
 ```tsx
+// SafeHtml.tsx
 import DOMPurify from 'dompurify';
 
-interface SafeHtmlProps {
-  html: string;
-  className?: string;
-}
-
-// Default to plain JSX text rendering ({text}); use SafeHtml only when rich HTML is required.
-export function SafeHtml({ html, className }: SafeHtmlProps) {
-  const sanitizedHtml = DOMPurify.sanitize(html);
-  return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />;
+export function SafeHtml({ html, className }: { html: string; className?: string }) {
+  return <div className={className} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;
 }
 ```
 
-### Origin-checked `postMessage` listener with Zod validation
-
 ```ts
+// useTrustedOriginMessage.ts
 import { useEffect, useEffectEvent } from 'react';
 import type { z } from 'zod';
 
@@ -96,25 +78,21 @@ export function useTrustedOriginMessage<T>(
   schema: z.ZodType<T>,
   onMessage: (payload: T, origin: string) => void,
 ): void {
-  const handleTrustedMessage = useEffectEvent(onMessage);
-
+  const onTrusted = useEffectEvent(onMessage); // React 19.2+
   useEffect(() => {
-    const handleMessage = (event: MessageEvent<unknown>) => {
-      if (!allowedOrigins.includes(event.origin)) return;
-      const parsed = schema.safeParse(event.data);
-      if (!parsed.success) return;
-      handleTrustedMessage(parsed.data, event.origin);
+    const handler = (e: MessageEvent<unknown>) => {
+      if (!allowedOrigins.includes(e.origin)) return;
+      const parsed = schema.safeParse(e.data);
+      if (parsed.success) onTrusted(parsed.data, e.origin);
     };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
   }, [allowedOrigins, schema]);
 }
 ```
 
 ## Verification and references
 
-- Unit-test `toSafeHttpUrl` and `toSafeInternalRedirect` with valid URLs alongside `javascript:`, `data:`, `//evil.com`, and `/\evil.com`; unit-test `SafeHtml` script/event-handler stripping, `useTrustedOriginMessage` origin rejection, and logout teardown of stores/caches.
-- Inspect `vite build` output for unintended secret, env-var, or source-map exposure, and verify deployment HTTP headers (`Content-Security-Policy`, `Set-Cookie`, `X-Content-Type-Options`, `Referrer-Policy`).
-- Sibling references: [Architecture](architecture.md), [Release & Deployment](release-and-deployment.md), [Routing & URL State](routing-and-url-state.md), [Error Handling](error-handling.md), [Testing](testing.md), [Internationalization (i18n)](../design/i18n.md), [React](../libraries/react.md), [JavaScript](../../shared/javascript.md), [Zod](../../shared/zod.md), [Axios](../../shared/axios.md), [Zustand](../libraries/zustand.md), [TanStack Query](../libraries/tanstack-query.md), [Redux Toolkit](../libraries/redux-toolkit.md), [RTK Query](../libraries/rtk-query.md).
-- Maintainer and standards docs: [OWASP Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [OWASP Cross-Site Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [MDN Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP), [MDN Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage), [React dangerouslySetInnerHTML](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html).
+- Unit-test `toSafeHttpUrl`/`toSafeInternalRedirect` (`javascript:`, `data:`, `//evil.com`, `/\evil.com`, SSR paths), `SafeHtml` stripping, `useTrustedOriginMessage` origin rejection, and logout cache teardown.
+- Inspect `vite build` output for secret/env/source-map leaks and verify `Content-Security-Policy`, `Set-Cookie`, `X-Content-Type-Options`, and `Referrer-Policy` headers.
+- Docs: [OWASP XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [OWASP CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [MDN Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP).

@@ -37,7 +37,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {
@@ -119,11 +119,13 @@ Keep `src/main.tsx` focused on DOM mounting, React 19 root error hooks, and stal
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppProviders } from '@/app/AppProviders';
-import { registerChunkPreloadRecovery } from '@/app/chunkRecovery';
 import { reportRootError } from '@/app/errorReporting';
+import { reloadOnceOnChunkError } from '@/shared/errors/chunkRecovery';
 import './index.css';
 
-registerChunkPreloadRecovery();
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceOnChunkError(event)) event.preventDefault();
+});
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

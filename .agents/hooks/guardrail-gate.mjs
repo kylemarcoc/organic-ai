@@ -12,12 +12,21 @@ const EXEMPT_ROOT_FILES = new Set([
 
 const CONTENT_RULES = [
   { pattern: /@base-ui\/react/, guardrail: 'docs/guardrails/frontend/libraries/base-ui.md' },
-  { pattern: /['"]lucide-react['"]/, guardrail: 'docs/guardrails/frontend/libraries/lucide-react.md' },
+  { pattern: /['"]lucide-react(?:\/[^'"]+)?['"]/, guardrail: 'docs/guardrails/frontend/libraries/lucide-react.md' },
   { pattern: /@tanstack\/react-table/, guardrail: 'docs/guardrails/frontend/libraries/tanstack-table.md' },
   { pattern: /@tanstack\/react-virtual/, guardrail: 'docs/guardrails/frontend/libraries/tanstack-virtual.md' },
-  { pattern: /['"]motion\/react['"]/, guardrail: 'docs/guardrails/frontend/libraries/motion.md' },
+  { pattern: /@tanstack\/react-router/, guardrail: 'docs/guardrails/frontend/libraries/tanstack-router.md' },
+  { pattern: /['"]react-router(?:-dom|\/[^'"]+)?['"]/, guardrail: 'docs/guardrails/frontend/libraries/react-router.md' },
+  { pattern: /@reduxjs\/toolkit\/query/, guardrail: 'docs/guardrails/frontend/libraries/rtk-query.md' },
+  { pattern: /['"](?:@reduxjs\/toolkit|react-redux)['"]/, guardrail: 'docs/guardrails/frontend/libraries/redux-toolkit.md' },
+  { pattern: /['"]motion\/react(?:-[^'"]+)?['"]/, guardrail: 'docs/guardrails/frontend/libraries/motion.md' },
   { pattern: /['"]react-hook-form['"]/, guardrail: 'docs/guardrails/frontend/libraries/react-hook-form.md' },
-  { pattern: /\bfrom\s+['"]zod['"]/, guardrail: 'docs/guardrails/shared/zod.md' },
+  { pattern: /['"](?:i18next|react-i18next|react-intl|@lingui\/[^'"]+)['"]/, guardrail: 'docs/guardrails/frontend/design/i18n.md' },
+  {
+    pattern: /(?:\bfrom\s+|\bimport(?:\s*\(\s*|\s+)|\brequire\s*\(\s*)['"]@?stripe(?:\/[^'"]*)?['"]/,
+    guardrail: 'docs/guardrails/product/payments-and-billing.md',
+  },
+  { pattern: /\bfrom\s+['"]zod(?:\/[^'"]+)?['"]/, guardrail: 'docs/guardrails/shared/zod.md' },
   { pattern: /\bfrom\s+['"]axios['"]/, guardrail: 'docs/guardrails/shared/axios.md' },
   { pattern: /\bfrom\s+['"]zustand(?:\/[^'"]*)?['"]/, guardrail: 'docs/guardrails/frontend/libraries/zustand.md' },
   { pattern: /@tanstack\/react-query/, guardrail: 'docs/guardrails/frontend/libraries/tanstack-query.md' },
@@ -123,6 +132,41 @@ function loadActiveGuardrails(workspaceRoot) {
   return active;
 }
 
+function normalizeRelKey(relPath) {
+  return process.platform === 'win32' ? relPath.toLowerCase() : relPath;
+}
+
+function readDepsFromPackageJson(pkgPath, deps) {
+  if (!fs.existsSync(pkgPath)) return;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    for (const key of Object.keys(pkg.dependencies ?? {})) deps.add(key);
+    for (const key of Object.keys(pkg.devDependencies ?? {})) deps.add(key);
+  } catch {
+    // Ignore unreadable or malformed package.json files.
+  }
+}
+
+function readPackageDepsForPath(workspaceRoot, relPath) {
+  const deps = new Set();
+  const rootNorm = normalizeForCompare(workspaceRoot);
+  if (relPath) {
+    let dir = path.dirname(path.resolve(workspaceRoot, relPath));
+    while (true) {
+      const dirNorm = normalizeForCompare(dir);
+      if (dirNorm !== rootNorm && !dirNorm.startsWith(`${rootNorm}/`)) break;
+      readDepsFromPackageJson(path.join(dir, 'package.json'), deps);
+      if (dirNorm === rootNorm) break;
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  } else {
+    readDepsFromPackageJson(path.join(workspaceRoot, 'package.json'), deps);
+  }
+  return deps;
+}
+
 function collectReadPaths(transcriptPath, workspaceRoot) {
   const readPaths = new Set();
   if (!transcriptPath || !fs.existsSync(transcriptPath)) return null;
@@ -149,7 +193,7 @@ function collectReadPaths(transcriptPath, workspaceRoot) {
       if (!READ_TOOLS.has(call?.name)) continue;
       const rawPath = unwrapArgString(call.args?.Path ?? call.args?.AbsolutePath ?? '');
       const rel = toWorkspaceRel(rawPath, workspaceRoot);
-      if (rel) readPaths.add(rel);
+      if (rel) readPaths.add(normalizeRelKey(rel));
     }
   }
   return readPaths;
@@ -186,7 +230,7 @@ function readExistingTarget(targetAbs) {
   }
 }
 
-function addRequiredForPath(relPath, content, activeGuardrails, required) {
+function addRequiredForPath(relPath, content, activeGuardrails, required, packageDeps) {
   const add = (guardrail) => {
     if (activeGuardrails.has(guardrail)) required.add(guardrail);
   };
@@ -237,8 +281,13 @@ function addRequiredForPath(relPath, content, activeGuardrails, required) {
   if (/(?:^|\/)schemas\//i.test(relPath) || /(?:^|\/)env\.[jt]s$/i.test(relPath)) {
     add('docs/guardrails/shared/zod.md');
   }
+  if (/(?:^|\/)env\.[jt]s$/i.test(relPath)) {
+    add('docs/guardrails/frontend/engineering/release-and-deployment.md');
+  }
   if (/(?:^|\/)api\//i.test(relPath)) {
-    add('docs/guardrails/shared/axios.md');
+    if (packageDeps?.has('axios')) {
+      add('docs/guardrails/shared/axios.md');
+    }
     add('docs/guardrails/frontend/libraries/rtk-query.md');
   }
   if (/(?:^|\/)queries\//i.test(relPath)) {
@@ -248,7 +297,7 @@ function addRequiredForPath(relPath, content, activeGuardrails, required) {
     add('docs/guardrails/frontend/libraries/zustand.md');
     add('docs/guardrails/frontend/libraries/redux-toolkit.md');
   }
-  if (/Form[^/]*\.[jt]sx$/.test(relPath) || /(?:^|\/)forms\//i.test(relPath)) {
+  if (/(?:^|\/|[A-Za-z0-9_-])Form(?:[A-Z0-9._-][^/]*)?\.[jt]sx$/.test(relPath) || /(?:^|\/)forms\//i.test(relPath)) {
     add('docs/guardrails/frontend/libraries/react-hook-form.md');
   }
   if (/(?:^|\/)errors\//i.test(relPath) || /ErrorBoundary[^/]*\.[jt]sx$/.test(relPath)) {
@@ -315,13 +364,17 @@ function collectPlanRequired(planText, workspaceRoot, activeGuardrails) {
   const isAppRepo = fs.existsSync(path.join(workspaceRoot, 'package.json'));
   if (!isAppRepo) return required;
 
+  // Normalize Windows backslashes so relative paths like src\routes\Home.tsx match uniformly.
+  const normalizedPlan = planText.replace(/\\/g, '/');
+
   // Match relative code/config file paths across Vite, Next.js, and monorepo layouts.
-  const pathMatches = planText.matchAll(
+  const pathMatches = normalizedPlan.matchAll(
     /(?:^|[\s`'"(\[])((?:(?:src|app|pages|components|apps|packages|lib|public)\/[^\s`'"()[\]]+\.(?:[cm]?[jt]sx?|css|html|xml|txt)|(?:vite|vitest|playwright|eslint|tailwind)\.config\.[^\s`'"()[\]]+|tsconfig[^\s`'"()[\]]*\.json|index\.html|robots\.txt|sitemap\.xml))/g
   );
   for (const match of pathMatches) {
     const candidate = match[1].replace(/[.,:;]+$/, '');
-    addRequiredForPath(candidate, planText, activeGuardrails, required);
+    const deps = readPackageDepsForPath(workspaceRoot, candidate);
+    addRequiredForPath(candidate, planText, activeGuardrails, required, deps);
   }
 
   for (const rule of CONTENT_RULES) {
@@ -383,7 +436,7 @@ function main() {
 
   if (isPlan) {
     const required = collectPlanRequired(combinedContent, workspaceRoot, activeGuardrails);
-    const missing = [...required].filter((g) => !readPaths.has(g)).sort();
+    const missing = [...required].filter((g) => !readPaths.has(normalizeRelKey(g))).sort();
 
     if (missing.length > 0) {
       return emit({
@@ -396,8 +449,8 @@ function main() {
     }
 
     const readAnyGuardrail =
-      readPaths.has('docs/guardrails/README.md') ||
-      [...activeGuardrails].some((g) => readPaths.has(g));
+      readPaths.has(normalizeRelKey('docs/guardrails/README.md')) ||
+      [...activeGuardrails].some((g) => readPaths.has(normalizeRelKey(g)));
     if (!readAnyGuardrail) {
       return emit({
         decision: 'deny',
@@ -409,8 +462,9 @@ function main() {
   }
 
   const required = new Set();
-  addRequiredForPath(targetRel, combinedContent, activeGuardrails, required);
-  const missing = [...required].filter((g) => !readPaths.has(g)).sort();
+  const packageDeps = readPackageDepsForPath(workspaceRoot, targetRel);
+  addRequiredForPath(targetRel, combinedContent, activeGuardrails, required, packageDeps);
+  const missing = [...required].filter((g) => !readPaths.has(normalizeRelKey(g))).sort();
 
   if (missing.length > 0) {
     return emit({

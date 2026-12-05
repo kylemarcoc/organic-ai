@@ -1,219 +1,105 @@
 ---
 trigger: model_decision
-description: "React guardrails: apply when planning, writing, or refactoring React components, custom hooks, local state/effects, memoization, refs, or Suspense boundaries."
+description: "React guardrails: pure rendering, custom hooks, local state/effects, React 19 ref/use/actions, @types/react 19.2+, and Suspense."
 ---
 
 # React Guardrails
 
 ## Scope and ownership
 
-React owns component composition, pure UI rendering, local ephemeral interaction state (`useState`, `useReducer`), reusable stateful or external-sync behavior in `use*` custom hooks, DOM synchronization via effects, and declarative suspense boundaries. Adjacent domains belong to sibling guardrails: [Error Handling](../engineering/error-handling.md) (boundaries and recovery), [Performance](../engineering/performance.md) (splitting, CLS, profiling), [Architecture](../engineering/architecture.md) (barrels and module boundaries), [JavaScript](../../shared/javascript.md) (runtime ECMAScript and target compatibility), [TypeScript](../../shared/typescript.md) (strictness, narrowing, and deprecation lint), [Accessibility](../design/accessibility.md) (semantic controls), [Security](../engineering/security.md) (XSS/DOM sinks), [UI Craft](../design/ui-craft.md) (state anatomy and restraint), [Internationalization (i18n)](../design/i18n.md) (locale pinning, formatting, and RTL/IME hygiene), and state/form stores ([TanStack Query](tanstack-query.md) or [RTK Query](rtk-query.md), [Zustand](zustand.md) or [Redux Toolkit](redux-toolkit.md), [React Hook Form](react-hook-form.md)).
+Owns component composition, pure rendering, local UI state (`useState`/`useReducer`), `use*` custom hooks, effect/DOM sync, refs, and `<Suspense>`.
+
+Adjacent: [Architecture](../engineering/architecture.md), [Error Handling](../engineering/error-handling.md), [Performance](../engineering/performance.md), [TypeScript](../../shared/typescript.md), and [State and data ownership](../../README.md#state-and-data-ownership).
 
 ## Guardrails
 
 ### Do
 
-- **Keep rendering pure and data immutable.** Compute derived values (filtered lists, totals, flags) directly during render from props and state.
-- **Follow the Rules of Hooks strictly and pair React 19 `use()` with stable promises.** Call hooks unconditionally at the top level of components or `use*` custom hooks, keep `eslint-plugin-react-hooks` enabled, never construct a new `Promise` inside render when passing to `use(promise)` (unwrap cached, loader, or Server Component promises), and wrap async `use()` boundaries in `<Suspense>` + `<ErrorBoundary>`.
-- **Extract focused `use*` custom hooks around one coherent stateful or external-sync behavior.** Reserve the `use*` prefix strictly for functions that call React hooks (keep pure non-hook helpers as plain `.ts` functions); remember custom hooks share stateful logic rather than state itself; prefer `useSyncExternalStore` (with a deterministic `getServerSnapshot` fallback for SSR) over manual `useState` + `useEffect` listeners when reading external browser or store state (`navigator.onLine`, `matchMedia`); keep effectful hooks resilient to inline caller callbacks (`useEffectEvent` in React 19.2+) without suppressing `react-hooks/exhaustive-deps`; return narrow state/handler contracts from `.ts` files rather than JSX; and verify non-trivial hook transitions with colocated `renderHook` or consumer component tests.
-- **Put user-triggered side effects in event handlers.** Reserve `useEffect` strictly for synchronizing with external systems (subscriptions, timers, non-React DOM APIs), with complete dependency arrays and cleanup functions that pass `<StrictMode>` double-invocation; reserve `useLayoutEffect` strictly for synchronous pre-paint DOM layout measurements or mutations (never general side effects or unguarded SSR); and reset child state when an entity ID or prop changes by passing a React `key` (`<Editor key={item.id} />`) instead of syncing in `useEffect`.
-- **Guard async effects and clean up effect resources.** For async `useEffect` work outside [TanStack Query](tanstack-query.md) (or optional [RTK Query](rtk-query.md)), guard against out-of-order responses with both `AbortController` and a cleanup `cancelled` flag; use functional `setState((prev) => ...)` under concurrent updates; and clean up WebSockets/`EventSource` plus general browser observers, timers, listeners, and object URLs per [Performance](../engineering/performance.md).
-- **Keep state near consumers and preserve SSR hydration determinism:** lift state only when sibling coordination requires it, use lazy state initializers (`useState(() => computeInitial())`) for expensive startup work (such as reading `localStorage`), avoid nondeterministic (`Date.now()`, `Math.random()`) or browser-only (`typeof window`, `localStorage`, [unpinned locale/timezone](../design/i18n.md)) branching during initial SSR render, use `useId()` for unique accessible label/`aria-describedby` IDs, and use `useTransition` / `useDeferredValue` to keep typing/clicks responsive during heavy local filtering.
-- **Use React 19 action hooks (`useActionState`, `useOptimistic`, `useFormStatus`) for lightweight action transitions** when not already owned by [React Hook Form](react-hook-form.md) or [TanStack Query](tanstack-query.md) / [RTK Query](rtk-query.md); call `useFormStatus()` only inside a descendant component rendered within `<form>` rather than the component that renders `<form>`.
-- **Use stable domain identifiers as list `key`s** (`item.id`), and copy before sorting or mutating arrays (see [JavaScript](../../shared/javascript.md#do) for ES2023+ non-mutating methods and target fallbacks).
-- **Pass `ref` as a standard prop in React 19+, keep refs out of render, and return cleanup functions from callback refs** (`ref={(node) => { ...; return () => cleanup(); }}`) when attaching imperative DOM observers; read or write `ref.current` only inside event handlers or effects (outside one-time lazy ref initialization), and reserve `useImperativeHandle` for narrow imperative DOM handles (such as focus or scroll).
-- **Match installed `@types/react` major types and align React type packages:** keep `react`, `react-dom`, `@types/react`, and `@types/react-dom` major/minor versions aligned, and prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `SubmitEvent`, `SubmitEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `ElementRef`, `MutableRefObject`, `FormEvent`, and `FormEventHandler` (`@types/react` 19.2+).
+- **Keep rendering pure and immutable.** Derive filtered lists, totals, and flags directly during render; copy before sorting/mutating arrays ([JavaScript](../../shared/javascript.md#do)).
+- **Follow Rules of Hooks and pair React 19 `use()` with stable promises.** Call hooks unconditionally at top level with `eslint-plugin-react-hooks` enabled; never construct a fresh `Promise` during render for `use(promise)`, and wrap async `use()` boundaries in `<Suspense>` + `<ErrorBoundary>`.
+- **Extract focused `use*` hooks for one coherent stateful/external-sync behavior:**
+  - Reserve `use*` strictly for functions calling React hooks (hooks share logic, not state; return narrow state/handlers from `.ts`, never JSX).
+  - Prefer `useSyncExternalStore` (with deterministic `getServerSnapshot` for SSR) over manual `useState`+`useEffect` subscriptions (`navigator.onLine`, `matchMedia`).
+  - Use `useEffectEvent` (**React 19.2+**) to keep effects resilient to inline callbacks without suppressing `react-hooks/exhaustive-deps`.
+  - Test non-trivial transitions via colocated `renderHook` or consumer component tests.
+- **Put user-triggered side effects in event handlers.** Reserve `useEffect` for external system sync with complete deps and `<StrictMode>`-safe cleanup; reserve `useLayoutEffect` for synchronous pre-paint DOM measurements/mutations (never unguarded SSR); reset child state on entity/prop change via React `key` (`<Editor key={item.id} />`).
+- **Guard non-query async effects and clean up resources.** For async `useEffect` outside [TanStack Query](tanstack-query.md) / [RTK Query](rtk-query.md), guard races with `AbortController` + `cancelled` flag, use functional `setState((prev) => ...)`, and clean up WebSockets, `EventSource`, observers, timers, listeners, and object URLs ([Performance](../engineering/performance.md)).
+- **Keep state local and SSR hydration deterministic:** use lazy initializers (`useState(() => read())`), avoid nondeterministic (`Date.now()`, `Math.random()`) or browser-only (`typeof window`, `localStorage`, [unpinned locale/tz](../design/i18n.md)) initial SSR branches, use `useId()` for accessible IDs, and `useTransition`/`useDeferredValue` for heavy local filtering.
+- **Use React 19 action hooks** (`useActionState`, `useOptimistic`, `useFormStatus`) for lightweight actions not owned by [React Hook Form](react-hook-form.md) or query layers; call `useFormStatus()` only inside a descendant of `<form>`.
+- **Use stable domain IDs as list `key`s** (`item.id`), never indices on dynamic lists.
+- **Use React 19 `ref` props and callback-ref cleanups:** accept `ref` as a regular prop, return cleanup functions from callback refs (`ref={(el) => { ...; return () => cleanup(); }}`), touch `ref.current` only in handlers/effects (outside one-time lazy init), and keep `useImperativeHandle` minimal (focus/scroll).
+- **Align `react`/`react-dom`/`@types/react`/`@types/react-dom` versions:** on **`@types/react` 19.2+**, prefer `ChangeEvent`, `InputEvent`, `ChangeEventHandler`, `SubmitEvent`, `SubmitEventHandler`, `ComponentProps`, `ComponentRef`, and `RefObject` over deprecated `ElementRef`, `MutableRefObject`, `FormEvent`, and `FormEventHandler`.
 
 ### Don't
 
-- **Never use legacy React 19+ runtime patterns or deprecated `@types/react` aliases when modern replacements exist:** avoid `forwardRef` (pass `ref` as a regular prop) and legacy class lifecycle or string-ref APIs (an isolated `ErrorBoundary` class wrapper in [Error Handling](../engineering/error-handling.md) is the sole exception), and enforce `@typescript-eslint/no-deprecated` per [TypeScript](../../shared/typescript.md).
-- **Never define a component inside another component's render body or inside hooks**—it creates a new component identity every render, remounting the subtree and destroying input focus and local state.
-- **Never write lifecycle-mimicking `useMount` / `useUnmount` / `useUpdateEffect` hooks** (which hide dependencies from `eslint-plugin-react-hooks` and fail `<StrictMode>` remounts), **fake hook-free `use*` utilities, or wide "god hooks"** that force unnecessary consumer re-renders.
-- **Never mirror props or state into `useEffect` + `setState`**, or reset child state on prop changes in `useEffect` instead of keying the child.
-- **Never use array indices as `key`s** on lists that can be filtered, reordered, inserted into, or deleted from.
-- **Never read or write `ref.current` during render** (except one-time lazy ref initialization) or mutate props, state objects, or arrays in place (`items.push(...)` or `items.sort()` directly on state—copy first with `toSorted()` or `[...items]`).
+- **Never use legacy `forwardRef`, string refs, or class lifecycles in React 19+** (an isolated `ErrorBoundary` class in [Error Handling](../engineering/error-handling.md) is the sole exception); enforce `@typescript-eslint/no-deprecated` ([TypeScript](../../shared/typescript.md)).
+- **Never define a component inside another component's render body or hooks** (destroys identity, state, and focus every render).
+- **Never write lifecycle-mimicking `useMount`/`useUnmount`/`useUpdateEffect` hooks** (hide deps, break `<StrictMode>`), fake hook-free `use*` helpers, or wide "god hooks".
+- **Never mirror props/state via `useEffect` + `setState`**, or mutate props/state arrays/objects in place.
 
 ## Minimal patterns
 
-### Derive during render instead of syncing in `useEffect`
+### React 19 `ref` prop, 19.2+ event types, `useSyncExternalStore`, and `useEffectEvent`
 
 ```tsx
-// Bad: redundant state + effect sync
-// const [visibleItems, setVisibleItems] = useState(items);
-// useEffect(() => { setVisibleItems(items.filter(...)); }, [items, query]);
+// FocusInput.tsx
+import type { ComponentProps, Ref } from 'react';
 
-// Good: pure render derivation
-interface TaskListProps {
-  items: readonly { id: string; title: string; done: boolean }[];
-  query: string;
-}
+export type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary' };
 
-export function TaskList({ items, query }: TaskListProps) {
-  const normalized = query.trim().toLowerCase();
-  const visibleItems = normalized
-    ? items.filter((item) => item.title.toLowerCase().includes(normalized))
-    : items;
-
-  return (
-    <ul>
-      {visibleItems.map((item) => (
-        <li key={item.id}>{item.title}</li>
-      ))}
-    </ul>
-  );
+export function FocusInput({ ref, label }: { ref?: Ref<HTMLInputElement>; label: string }) {
+  return <label><span>{label}</span><input ref={ref} type="text" /></label>;
 }
 ```
-
-### React 19 `ref` prop and 19.2+ event/component-prop types
-
-```tsx
-import type { ChangeEvent, ComponentProps, Ref, RefObject, SubmitEvent } from 'react';
-
-type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary';
-};
-
-interface FocusInputProps {
-  ref?: Ref<HTMLInputElement>;
-  label: string;
-}
-
-export function FocusInput({ ref, label }: FocusInputProps) {
-  return (
-    <label>
-      <span>{label}</span>
-      <input ref={ref} type="text" />
-    </label>
-  );
-}
-
-export function SearchBar({
-  inputRef,
-  onSearch,
-}: {
-  inputRef: RefObject<HTMLInputElement | null>;
-  onSearch: (query: string) => void;
-}) {
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSearch(inputRef.current?.value ?? '');
-  };
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.value === '') onSearch('');
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <input ref={inputRef} onChange={handleChange} aria-label="Search" />
-      <button type="submit">Go</button>
-    </form>
-  );
-}
-
-export type { ButtonProps };
-```
-
-### Focused custom hooks (`useSyncExternalStore` and `useEffectEvent`)
 
 ```ts
-import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
+// searchHandlers.ts / useBrowserHooks.ts (keep non-component helpers and hooks in .ts)
+import { useEffect, useEffectEvent, useSyncExternalStore, type SubmitEvent } from 'react';
 
-function subscribeOnline(onStoreChange: () => void) {
-  window.addEventListener('online', onStoreChange);
-  window.addEventListener('offline', onStoreChange);
-  return () => {
-    window.removeEventListener('online', onStoreChange);
-    window.removeEventListener('offline', onStoreChange);
-  };
+// React 19.2+ SubmitEvent (use FormEvent on @types/react < 19.2)
+export function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>, onSearch: (q: string) => void) {
+  event.preventDefault();
+  const q = new FormData(event.currentTarget).get('q');
+  onSearch(typeof q === 'string' ? q : '');
 }
 
-export function useOnlineStatus(): boolean {
-  return useSyncExternalStore(
-    subscribeOnline,
-    () => navigator.onLine,
-    () => true, // Deterministic SSR / hydration snapshot
-  );
-}
+const subscribeOnline = (cb: () => void) => {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => { window.removeEventListener('online', cb); window.removeEventListener('offline', cb); };
+};
+export const useOnlineStatus = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
 
+// React 19.2+ useEffectEvent keeps listener stable without suppressing exhaustive-deps
 export function useWindowEscape(onEscape: () => void, enabled = true): void {
   const handleEscape = useEffectEvent(onEscape);
-
   useEffect(() => {
     if (!enabled) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') handleEscape();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') handleEscape(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [enabled]);
 }
 ```
 
-### Guarded async `useEffect` with `AbortController` and `React.lazy` recovery
+### Guarded non-query async effect
 
-```tsx
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
-import { AppError } from '../errors/appError';
-import { parseMetricsPayload } from '../schemas/metricsSchema';
-
-const HeavyChart = lazy(() => import('./HeavyChart'));
-
-// Only for external async resources outside your query layer; use TanStack Query / RTK Query for standard server reads.
-export function MetricsPanel({ endpoint }: { endpoint: string }) {
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [ticks, setTicks] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let cancelled = false;
-
-    async function load() {
-      setStatus('loading');
-      try {
-        const res = await fetch(endpoint, { signal: controller.signal });
-        if (!res.ok) {
-          throw new AppError('UNKNOWN', 'Unable to load metrics. Please try again.');
-        }
-        const payload: unknown = await res.json();
-        const metrics = parseMetricsPayload(payload); // Boundary Zod safeParse -> AppError('VALIDATION') on mismatch
-        if (!cancelled) {
-          setTicks(metrics.ticks);
-          setStatus('ready');
-        }
-      } catch (err) {
-        if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
-        if (!cancelled) setStatus('error');
-      }
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [endpoint]);
-
-  if (status === 'error') return <p role="alert">Unable to load metrics.</p>;
-
-  return (
-    <ErrorBoundary resetKeys={[endpoint]}>
-      <Suspense
-        fallback={
-          <div className="h-48 w-full animate-pulse rounded-sm bg-slate-100 motion-reduce:animate-none" />
-        }
-      >
-        <HeavyChart refreshCount={ticks} />
-      </Suspense>
-    </ErrorBoundary>
-  );
-}
+```ts
+useEffect(() => {
+  const controller = new AbortController();
+  let cancelled = false;
+  fetch(endpoint, { signal: controller.signal })
+    .then((res) => { if (!res.ok) throw new Error('Request failed'); return res.json(); })
+    .then((data: unknown) => { if (!cancelled) setMetrics(parseMetrics(data)); })
+    .catch((err) => {
+      if (controller.signal.aborted || ((err instanceof DOMException || err instanceof Error) && err.name === 'AbortError')) return;
+      if (!cancelled) setError('Unable to load metrics.');
+    });
+  return () => { cancelled = true; controller.abort(); };
+}, [endpoint]);
 ```
 
 ## Verification and references
 
-- Run ESLint with `eslint-plugin-react-hooks` enabled and exercise UI interactions under `<StrictMode>` in development.
-- Profile slow renders with React DevTools Profiler or `<Profiler>` before memoizing or virtualizing.
-- Sibling references: [Architecture](../engineering/architecture.md), [Routing & URL State](../engineering/routing-and-url-state.md), [Security](../engineering/security.md), [Performance](../engineering/performance.md), [Accessibility](../design/accessibility.md), [UI Craft](../design/ui-craft.md), [Testing](../engineering/testing.md), [Error Handling](../engineering/error-handling.md), [Internationalization (i18n)](../design/i18n.md), [JavaScript](../../shared/javascript.md), [TypeScript](../../shared/typescript.md), [TanStack Query](tanstack-query.md), [TanStack Virtual](tanstack-virtual.md), [Zustand](zustand.md), [React Hook Form](react-hook-form.md), [Redux Toolkit](redux-toolkit.md), [RTK Query](rtk-query.md).
-- Maintainer docs: [Rules of React](https://react.dev/reference/rules), [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks), [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [React Compiler](https://react.dev/learn/react-compiler/introduction).
+- Run ESLint with `eslint-plugin-react-hooks`, test under `<StrictMode>`, and profile with React DevTools Profiler before memoizing or virtualizing.
+- Docs: [Rules of React](https://react.dev/reference/rules), [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [React Compiler](https://react.dev/learn/react-compiler/introduction).

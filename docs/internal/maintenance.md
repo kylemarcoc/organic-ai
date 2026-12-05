@@ -26,13 +26,14 @@ Run this loop after substantive edits to `AGENTS.md`, `RULES.md`, `README.md`, `
 
 - **Flag genuine redundancy and drift (must fix):**
   - **Rule drift & contradictions (highest priority):** Near-duplicate rules whose defaults, version qualifications, exceptions, or terminology disagree across sections or files.
-  - **Intra-file duplication:** Two rules, checklists, tables, or rationales inside the same file repeating the same requirement (such as `Don't` bullets re-explaining `Do` rationales).
+  - **Intra-file duplication:** Two rules, checklists, tables, or rationales inside the same file repeating the same requirement (such as `Don't` bullets re-explaining `Do` rationales, or `Scope and ownership` and `Verification and references` repeating the same sibling-link list).
   - **Cross-file restatement:** A file restating rules, checklists, or tables already owned by a canonical doc instead of linking it.
   - **Index or skill bloat:** Index or skill reference files re-enumerating sub-rules owned by linked guardrails or `RULES.md`.
+  - **Token & snippet bloat:** Guardrail docs exceeding Antigravity's `24 KB` per-file rule cap (target `<= 14 KB` / `~700–1,600` tokens for standard guardrails; `<= 3,500` tokens for `architecture.md`), run-on multi-sentence bullets, or generic CRUD/JSX boilerplate in `Minimal patterns`.
 - **Preserve intentional structure (anti-lobotomy):**
   - 1-line routing bullets and skill/guardrail catalogs in `README.md`, `AGENTS.md`, and `docs/guardrails/README.md`.
-  - Brief `Scope and ownership` cross-links and crisp 1-line `Don't` mirrors of `Do` rules.
-  - Minimal reference code patterns, skill-specific procedural workflows, decision trees, and verification steps.
+  - Brief 1–2 line `Adjacent:` cross-links in `Scope and ownership` and crisp 1-line `Don't` prohibitions that add distinct anti-pattern or deprecated-API signal.
+  - Compact (~10–30 line) `Minimal patterns` strictly for non-obvious, version-specific, or high-slippage APIs, plus skill-specific procedural workflows, decision trees, and verification steps.
 
 ### Mandatory audit seams
 
@@ -64,6 +65,6 @@ Inspect files pairwise across all 4 high-overlap seams rather than skimming line
 All exit gates must pass on the final working tree before finishing:
 
 - **Links & anchors:** Programmatically verify 100% of relative Markdown links (including multi-line and reference-style links) and GitHub-slugified `#heading` anchors resolve across all tracked `.md` files.
-- **Catalog & inventory parity:** Confirm `README.md`, `AGENTS.md`, and `docs/guardrails/README.md` match the skill, subagent, and guardrail files on disk with zero stale or missing entries.
+- **Catalog, hook & budget parity:** Confirm `README.md`, `AGENTS.md`, `docs/guardrails/README.md`, `.agents/rules.json`, and `.agents/hooks/guardrail-gate.mjs` match the skill, subagent, and guardrail files on disk with zero stale or missing entries, and confirm every guardrail doc stays safely under Antigravity's `24 KB` per-file rule cap (`<= 16 KB` ceiling).
 - **Transfer & anti-lobotomy accounting:** Confirm in `git diff` that zero substantive rules, exceptions, version qualifiers, or `##` headings were silently dropped.
 - **Hygiene:** Confirm zero mixed CRLF/LF line endings, preserved existing EOLs, `docs/internal/maintenance.md` exclusion preserved in `.agents/skills/adopt-organic-ai/SKILL.md` and `.agents/skills/create-react-app/SKILL.md`, valid JSON in `.agents/*.json`, and `git status --short` / `git diff --stat` show only intended guidance, guardrail, and hook changes.

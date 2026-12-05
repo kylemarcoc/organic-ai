@@ -1,41 +1,37 @@
 ---
 trigger: model_decision
-description: "Storybook guardrails: apply when planning, writing, or updating .storybook config, CSF3/CSF Factories stories, per-story provider/mock isolation, fn()/play checks, or addon-vitest/addon-a11y."
+description: "Optional Storybook v9/v10+ guardrails: ESM .storybook config, typed CSF3/CSF Factories, per-story provider isolation, fn()/play checks, and addon-vitest/a11y."
 ---
 
 # Storybook Guardrails
 
 ## Scope and ownership
 
-Storybook is an **optional** component-workshop guardrail—apply it only when the target repository already uses Storybook or explicitly adopts a component workshop or design system (never scaffold Storybook unprompted in new apps). It owns Storybook v9/v10+ ESM `.storybook/` configuration and consolidated `storybook/*` imports, typed Component Story Format (CSF3 `satisfies Meta<typeof Component>` and CSF Factories `definePreview` → `preview.meta()` → `meta.story()` when configured), `*.stories.*` colocation and production-bundle isolation, per-story decorator and provider isolation, `args`/`fn()` contracts, scoped `play` interaction checks, `@storybook/addon-vitest` and `@storybook/addon-a11y` integration, and static `storybook build` publishing hygiene.
+Storybook is an **optional** component-workshop guardrail—apply only when the repository already uses Storybook or explicitly adopts a workshop/design system (never scaffold unprompted). It owns Storybook v9/v10+ ESM `.storybook/` config, `storybook/*` imports, typed CSF3 / CSF Factories, `*.stories.*` bundle isolation, per-story providers/MSW mocks, `args`/`fn()`/`play` checks, and `@storybook/addon-vitest` + `@storybook/addon-a11y`.
 
-Non-overlapping rules live in sibling docs: [Testing](../engineering/testing.md) owns test layer selection, accessible query priority, `userEvent`, MSW boundary mocking, async isolation, and anti-flakiness defaults; [UI Craft](../design/ui-craft.md) owns visual hierarchy, UI state anatomy, realistic domain copy, and responsive resilience; [Accessibility](../design/accessibility.md) owns WCAG 2.2 AA rules, semantic HTML, keyboard/focus lifecycles, and live regions; [Architecture](../engineering/architecture.md) owns feature-first DAG boundaries, colocation conventions, and ESLint Flat Config; [Security](../engineering/security.md) and [Release & Deployment](../engineering/release-and-deployment.md) own secret/PII hygiene and static artifact exposure; [Internationalization (i18n)](../design/i18n.md) owns locale/RTL layout variants; [TypeScript](../../shared/typescript.md) and [JavaScript](../../shared/javascript.md) own compiler strictness, `satisfies`, `@typescript-eslint/no-deprecated`, and ESM hygiene; and [TanStack Query](tanstack-query.md), [Zustand](zustand.md), [Redux Toolkit](redux-toolkit.md), and [RTK Query](rtk-query.md) own fresh store and `QueryClient` factories.
+Adjacent: [Testing](../engineering/testing.md), [UI Craft](../design/ui-craft.md), [Accessibility](../design/accessibility.md), [Architecture](../engineering/architecture.md), [Security](../engineering/security.md), [TanStack Query](tanstack-query.md).
 
 ## Guardrails
 
 ### Do
 
-- **Use Storybook v9/v10+ consolidated imports and ESM configuration:** import utilities from `storybook/*` subpaths (`storybook/test`, `storybook/actions`, `storybook/viewport`, `storybook/theming`), keep `.storybook/main.ts` and `.storybook/preview.tsx` pure ESM, and remove deprecated empty wrapper packages.
-- **Author colocated, typed CSF3 stories (or CSF Factories when configured):** place `*.stories.tsx` (`.stories.ts` when JSX-free) beside the component; use `const meta = { component: ... } satisfies Meta<typeof Component>` and `type Story = StoryObj<typeof meta>` (or `definePreview` → `preview.meta()` → `meta.story()` when the repo uses CSF Factories), driving stories through public `args` and realistic domain data ([UI Craft](../design/ui-craft.md#do)).
-- **Cover meaningful component states and spy on callbacks with `fn()`:** author focused stories for relevant UI states and locale/theme variants per [UI Craft](../design/ui-craft.md#do) and [Internationalization (i18n)](../design/i18n.md), and bind callback props with `fn()` from `storybook/test` so actions log and are assertable.
-- **Isolate mutable providers, stores, routers, and network mocks per story:** construct fresh per-story-mount `QueryClient` (`useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))` inside a wrapper component per [TanStack Query](tanstack-query.md#do)), store factory instances (`makeStore()` / fresh Zustand state), memory routers, and per-story MSW handlers rather than sharing module-level singletons; keep global `.storybook/preview.tsx` decorators lean (CSS entry, theme, and thin app-root providers that construct fresh instances per mount) and scope feature stores, routers, and mocks to meta or story level.
-- **Keep `play` interaction checks accessible and component-scoped:** inside `play: async ({ canvas, userEvent, args })`, apply [Testing](../engineering/testing.md#do) query priority, `userEvent`, and declarative waits, asserting public outputs (`expect(args.onSubmit).toHaveBeenCalledWith(...)`) without duplicating multi-route E2E journeys.
-- **Run stories as automated browser and accessibility checks:** use `@storybook/addon-vitest` (Vitest Browser Mode) with `@storybook/addon-a11y` configured to `parameters.a11y.test: 'error'` globally, downgrading known legacy exceptions narrowly to `'todo'` at story or meta level only while remediating.
-- **Isolate stories, mocks, and static builds from production:** exclude `*.stories.*` and `.storybook/*` from production builds and runtime application imports ([Architecture](../engineering/architecture.md)), and keep published `storybook build` static artifacts free of secrets, private endpoints, or real customer PII ([Security](../engineering/security.md)).
+- **Use Storybook v9/v10+ ESM config and `storybook/*` imports:** import from `storybook/test`, `storybook/actions`, `storybook/viewport`, `storybook/theming`; keep `.storybook/main.*` and `.storybook/preview.*` ESM; remove empty wrapper packages.
+- **Colocate typed CSF3 (or CSF Factories) stories with `args` and `fn()`:** place `*.stories.tsx` (`.stories.ts` if JSX-free) beside components; use `satisfies Meta<typeof Component>` + `StoryObj<typeof meta>` (or `definePreview` → `preview.meta()` → `meta.story()`); cover UI states and locale/theme variants with realistic domain data ([UI Craft](../design/ui-craft.md#do), [Internationalization (i18n)](../design/i18n.md)) and bind callbacks via `fn()`.
+- **Isolate mutable providers, stores, routers, and MSW mocks per story:** create fresh per-mount `QueryClient` (`useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))` per [TanStack Query](tanstack-query.md#do)), store factories (`makeStore()`), memory routers, and MSW handlers; keep global `.storybook/preview.*` decorators minimal (CSS, theme, thin root providers).
+- **Keep `play` checks accessible and component-scoped:** apply [Testing](../engineering/testing.md#do) query priority, `userEvent`, and declarative waits inside `play: async ({ canvas, userEvent, args })`, asserting public `args` callbacks without duplicating multi-route E2E flows.
+- **Run automated story and a11y checks:** prefer `@storybook/addon-vitest` over `@storybook/test-runner` on Vite repos, and configure `@storybook/addon-a11y` to `parameters.a11y.test: 'error'` globally (downgrading narrowly to `'todo'` only while remediating legacy stories).
+- **Isolate stories and static builds from production and secrets:** exclude `*.stories.*` and `.storybook/*` from production bundles/imports ([Architecture](../engineering/architecture.md)), and keep `storybook build` artifacts free of secrets, private endpoints, and customer PII ([Security](../engineering/security.md)).
 
 ### Don't
 
-- **Never scaffold Storybook unprompted** in a repository that does not use or request a component workshop.
-- **Never use legacy or removed Storybook APIs and packages:** forbid `storiesOf`, CSF2 `Template.bind({})`, CommonJS `.storybook/main.js`, `@storybook/test-runner`, `@storybook/test`, `@storybook/jest`, `@storybook/testing-library`, `@storybook/addon-essentials`, `@storybook/addon-interactions`, `@storybook/blocks`, and `@storybook/global`.
-- **Never share mutable `QueryClient`, store singletons, MSW overrides, or live network calls across stories**, or stack feature providers globally in `.storybook/preview.tsx` ("Decorator Hell").
-- **Never use placeholder copy (`Lorem ipsum`), dead no-op callbacks (`onClick={() => {}}`), or happy-path-only stories** for components with async, empty, error, or overflow states.
-- **Never use `fireEvent`, `setTimeout`, or brittle DOM/CSS selectors in `play` functions**, or mirror full multi-route E2E journeys in stories.
-- **Never leave `parameters.a11y.test: 'off'` or global `'todo'`** silently masking accessibility regressions.
-- **Never import `*.stories.*` or `.storybook/*` from production code**, or publish static Storybook builds containing secrets, credentials, or customer PII.
+- **Never scaffold Storybook unprompted** in a repo without an existing or requested component workshop.
+- **Never use removed/legacy Storybook APIs or CommonJS config:** forbid `storiesOf`, CSF2 `Template.bind({})`, CommonJS `.storybook/main.js` (ESM `.js` is fine in JS-only repos), `@storybook/test`, `@storybook/jest`, `@storybook/testing-library`, `@storybook/addon-essentials`, `@storybook/addon-interactions`, `@storybook/blocks`, and `@storybook/global` (and avoid `@storybook/test-runner` on Vite repos).
+- **Never share mutable `QueryClient`, store singletons, MSW overrides, or live network calls across stories**, or stack feature providers globally in `.storybook/preview.*` ("Decorator Hell").
+- **Never leave `parameters.a11y.test: 'off'` or global `'todo'`** masking accessibility regressions.
 
 ## Minimal patterns
 
-### Typed CSF3 stories with `fn()` and accessible `play` check
+### Typed CSF3 stories with `fn()` and `play` check
 
 ```tsx
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -44,12 +40,7 @@ import { InvoiceActionBar } from './InvoiceActionBar';
 
 const meta = {
   component: InvoiceActionBar,
-  args: {
-    invoiceNumber: 'INV-2026-0412',
-    status: 'ready',
-    onApprove: fn(),
-    onRetry: fn(),
-  },
+  args: { invoiceNumber: 'INV-2026-0412', status: 'ready', onApprove: fn(), onRetry: fn() },
 } satisfies Meta<typeof InvoiceActionBar>;
 
 export default meta;
@@ -62,21 +53,12 @@ export const Default: Story = {
   },
 };
 
-export const Submitting: Story = {
-  args: {
-    status: 'submitting',
-  },
-};
-
 export const ErrorState: Story = {
-  args: {
-    status: 'error',
-    errorMessage: 'Unable to submit approval. Try again.',
-  },
+  args: { status: 'error', errorMessage: 'Unable to submit approval. Try again.' },
 };
 ```
 
-### Isolated per-story provider decorator and global a11y gate (`.storybook/preview.tsx`)
+### Per-story provider isolation + global a11y gate (`.storybook/preview.tsx`)
 
 ```tsx
 import { useState, type ReactNode } from 'react';
@@ -85,30 +67,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../src/index.css';
 
 function StoryQueryProvider({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: { queries: { retry: false } },
-      }),
-  );
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
 
-// When using CSF Factories, wrap this configuration with `definePreview(...)` from `@storybook/react-vite`.
 const preview: Preview = {
-  parameters: {
-    a11y: {
-      test: 'error',
-    },
-  },
-  // Attach StoryQueryProvider at meta or story level instead when only a subset of stories use TanStack Query.
-  decorators: [
-    (Story) => (
-      <StoryQueryProvider>
-        <Story />
-      </StoryQueryProvider>
-    ),
-  ],
+  parameters: { a11y: { test: 'error' } },
+  decorators: [(Story) => <StoryQueryProvider><Story /></StoryQueryProvider>],
 };
 
 export default preview;
@@ -116,6 +81,5 @@ export default preview;
 
 ## Verification and references
 
-- Run `vitest --project=storybook` (via `@storybook/addon-vitest`, or the repository's configured Storybook test script), `storybook build` to catch broken story indexing or imports, `tsc --noEmit`, and ESLint (`eslint-plugin-storybook` when installed).
-- Sibling references: [Testing](../engineering/testing.md), [UI Craft](../design/ui-craft.md), [Accessibility](../design/accessibility.md), [Architecture](../engineering/architecture.md), [Security](../engineering/security.md), [Release & Deployment](../engineering/release-and-deployment.md), [Internationalization (i18n)](../design/i18n.md), [TypeScript](../../shared/typescript.md), [JavaScript](../../shared/javascript.md).
-- Maintainer docs: [Storybook Documentation](https://storybook.js.org/docs), [Writing Stories (CSF3)](https://storybook.js.org/docs/writing-stories), [Storybook Vitest Addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon), [Storybook Accessibility Testing](https://storybook.js.org/docs/writing-tests/accessibility-testing), [Storybook Migration Guide](https://storybook.js.org/docs/migration-guide).
+- Run `vitest --project=storybook` (or the configured Storybook test script), `storybook build`, `tsc --noEmit`, and ESLint (`eslint-plugin-storybook`).
+- Docs: [Storybook Documentation](https://storybook.js.org/docs), [Storybook Vitest Addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon), [Storybook Accessibility Testing](https://storybook.js.org/docs/writing-tests/accessibility-testing).

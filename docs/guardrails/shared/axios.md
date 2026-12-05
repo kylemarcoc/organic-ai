@@ -1,33 +1,31 @@
 ---
 trigger: model_decision
-description: "Axios guardrails: apply when planning, creating, or modifying Axios HTTP clients, interceptors, timeouts, AbortSignal cancellation, or HTTP-to-app error mapping."
+description: "Axios guardrails: shared axios.create clients, timeouts, AbortSignal cancellation, and HTTP-to-AppError normalization."
 ---
 
 # Axios Guardrails
 
 ## Scope and ownership
 
-Axios owns **HTTP transport execution, shared client defaults (base URL, timeout, headers/CSRF), request cancellation (`AbortSignal`), and HTTP-to-domain error normalization**. Caching, stale-while-revalidate, and default query retries belong to [TanStack Query](../frontend/libraries/tanstack-query.md) (or optional [RTK Query](../frontend/libraries/rtk-query.md); do not stack transport retries underneath); payload schema parsing belongs to [Zod](zod.md).
+Axios owns HTTP transport execution, shared `axios.create(...)` defaults (base URL, timeout, headers/CSRF), `AbortSignal` cancellation, and `AxiosError`-to-`AppError` (`HttpClientError`) normalization.
+
+Adjacent: [Error Handling](../frontend/engineering/error-handling.md), [Zod](zod.md), [Security](../frontend/engineering/security.md), [TanStack Query](../frontend/libraries/tanstack-query.md), [RTK Query](../frontend/libraries/rtk-query.md).
 
 ## Guardrails
 
 ### Do
 
-- **Use one configured `axios.create(...)` client** at the API/infrastructure boundary (with explicit `timeout`, `baseURL`, and shared interceptors) rather than ad-hoc `axios.get()` calls inside components.
-- **Accept and forward `signal?: AbortSignal`** on API functions so TanStack Query or route unmounts can cancel in-flight requests cleanly.
-- **Handle cancellation explicitly** via `axios.isCancel(error)` per [Error Handling](../frontend/engineering/error-handling.md#do).
-- **Normalize `AxiosError` into a consistent, sanitized app error type** at the transport boundary (`HttpClientError extends AppError`, rethrowing/handling `axios.isCancel(error)` separately and preserving HTTP status, `AppErrorCode`, and sanitized `{ cause }` without raw header objects; surface server `message` strings only on safe `4xx` responses and use a generic fallback on `5xx` per [Error Handling](../frontend/engineering/error-handling.md)).
-- **Avoid stacking retries and guard `401` refresh loops** per [Error Handling](../frontend/engineering/error-handling.md#dont): verify idempotency before retrying non-GET requests at the transport layer, and when implementing a `401` token-refresh interceptor, deduplicate concurrent refreshes with one single-flight Promise, skip `/refresh` and mark retried configs (e.g., `_retry = true`), and trigger sign-out/cache clear if refresh fails.
-- **Validate untrusted API payloads with [Zod](zod.md)** before returning data to UI or query caches.
-- **Respect auth and security boundaries:** enforce CSRF protections on cookie-authenticated writes, never pass untrusted absolute URLs into a credentialed Axios instance (`withCredentials` / auth headers still attach when an absolute URL overrides `baseURL`), and never log `Authorization` headers, cookies, or PII in interceptors or error reports ([Security](../frontend/engineering/security.md)).
+- **Use one configured `axios.create(...)` client:** configure `timeout`, `baseURL`, and interceptors at the API boundary; omit global `Content-Type` so `FormData` preserves multipart boundaries.
+- **Forward `signal?: AbortSignal` and rethrow cancellations:** pass `signal` through API functions and rethrow `axios.isCancel(error)` and `(error instanceof DOMException || error instanceof Error) && (error.name === 'AbortError' || error.name === 'CanceledError')` ([Error Handling](../frontend/engineering/error-handling.md#do)).
+- **Normalize `AxiosError` to `HttpClientError` (`extends AppError`):** keep `status`, `AppErrorCode`, and sanitized `{ cause }` (no raw headers); pass through only allowlisted, length-bounded user-safe messages on `4xx` (never arbitrary `raw.message`) and use a generic fallback on `5xx`/unknown ([Error Handling](../frontend/engineering/error-handling.md)).
+- **Guard retries and `401` refreshes:** verify idempotency before retrying non-GET requests ([Error Handling](../frontend/engineering/error-handling.md#dont)); deduplicate concurrent `401` refreshes with one single-flight Promise, skip `/refresh`, mark `_retry = true`, and clear session/cache on failure.
+- **Validate payloads and protect auth:** parse responses via [Zod](zod.md), enforce CSRF on cookie writes, never pass untrusted absolute URLs to credentialed clients (`withCredentials`/auth headers attach), and never log `Authorization`, cookies, or PII ([Security](../frontend/engineering/security.md)).
 
 ### Don't
 
-- **Never swallow HTTP errors or mask failed requests** ([Error Handling](../frontend/engineering/error-handling.md#dont))—only explicit cancellations (`axios.isCancel`) may bypass error UI.
-- **Never use deprecated `HttpStatusCode` aliases** (`PayloadTooLarge`, `UnprocessableEntity`)—prefer `ContentTooLarge` and `UnprocessableContent` when referencing Axios status enums.
-- **Never call `axios` directly inside React components or `useEffect`** when the feature uses API modules with TanStack Query or optional RTK Query.
-- **Never pass unnormalized `AxiosError` instances or raw header objects** into UI error state or telemetry ([Error Handling](../frontend/engineering/error-handling.md#dont)).
-- **Never omit timeouts** on client requests.
+- **Never use deprecated `HttpStatusCode` aliases** (`PayloadTooLarge`, `UnprocessableEntity`)—use `ContentTooLarge` and `UnprocessableContent`.
+- **Never call `axios` directly inside React components or `useEffect`** when using API modules with TanStack/RTK Query.
+- **Never swallow non-cancel HTTP errors** or pass unnormalized `AxiosError` objects or raw headers to UI state or telemetry ([Error Handling](../frontend/engineering/error-handling.md#dont)).
 
 ## Minimal patterns
 
@@ -36,11 +34,12 @@ Axios owns **HTTP transport execution, shared client defaults (base URL, timeout
 ```ts
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 import { AppError, type AppErrorCode } from '../errors/appError';
-import { parseProfileResponse, type Profile, type ProfileFormValues } from '../schemas/profileSchema';
+import { parseProfileResponse, type Profile } from '../schemas/profileSchema';
+
+const SAFE_4XX_CODES = new Set(['VALIDATION_ERROR', 'EMAIL_TAKEN']);
 
 export class HttpClientError extends AppError {
   readonly status: number | undefined;
-
   constructor(code: AppErrorCode, message: string, status?: number, options?: ErrorOptions) {
     super(code, message, options);
     this.name = 'HttpClientError';
@@ -48,92 +47,48 @@ export class HttpClientError extends AppError {
   }
 }
 
-function toAppErrorCode(status?: number): AppErrorCode {
-  if (status === undefined) return 'NETWORK';
-  if (status === 401) return 'UNAUTHORIZED';
-  if (status === 403) return 'FORBIDDEN';
-  if (status === 404) return 'NOT_FOUND';
-  if (status === 400 || status === 422) return 'VALIDATION';
-  return 'UNKNOWN';
-}
+export const httpClient = axios.create({ baseURL: '/api', timeout: 10_000 });
 
-// Omit a global Content-Type header so Axios sets application/json for objects
-// while preserving browser-generated multipart boundaries for FormData uploads.
-export const httpClient = axios.create({
-  baseURL: '/api',
-  timeout: 10_000,
-});
+function getSafe4xxMessage(status: number | undefined, raw: unknown): string | undefined {
+  if (status === undefined || status < 400 || status >= 500) return undefined;
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  if (!('code' in raw) || typeof raw.code !== 'string' || !SAFE_4XX_CODES.has(raw.code)) return undefined;
+  if (!('message' in raw) || typeof raw.message !== 'string') return undefined;
+  const trimmed = raw.message.trim();
+  return trimmed.length > 0 && raw.message.length <= 160 ? trimmed : undefined;
+}
 
 export function normalizeHttpError(error: unknown): never {
-  if (axios.isCancel(error) || (error instanceof Error && error.name === 'AbortError')) {
-    throw error;
-  }
-  if (error instanceof AppError) {
-    throw error;
-  }
+  if (
+    axios.isCancel(error) ||
+    ((error instanceof DOMException || error instanceof Error) &&
+      (error.name === 'AbortError' || error.name === 'CanceledError'))
+  ) throw error;
+  if (error instanceof AppError) throw error;
   if (error instanceof AxiosError) {
     const status = error.response?.status;
-    const raw: unknown = error.response?.data;
-    const isSafeClientError = status !== undefined && status >= 400 && status < 500;
-    const message =
-      isSafeClientError &&
-      typeof raw === 'object' &&
-      raw !== null &&
-      'message' in raw &&
-      typeof raw.message === 'string' &&
-      raw.message.trim().length > 0
-        ? raw.message
-        : 'Request failed. Please try again.';
-    const sanitizedCause = {
-      name: error.name,
-      code: error.code,
-      status,
-      message: error.message,
-    };
-    throw new HttpClientError(toAppErrorCode(status), message, status, { cause: sanitizedCause });
-  }
-  throw new HttpClientError('UNKNOWN', 'Request failed. Please try again.', undefined, {
-    cause: error,
-  });
-}
-
-export async function fetchProfile(
-  userId: string,
-  config?: Pick<AxiosRequestConfig, 'signal'>,
-): Promise<Profile> {
-  let responseData: unknown;
-  try {
-    const response = await httpClient.get<unknown>(`/users/${encodeURIComponent(userId)}`, {
-      signal: config?.signal,
+    const code: AppErrorCode =
+      status === undefined ? 'NETWORK' : status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : status === 404 ? 'NOT_FOUND' : status === 400 || status === 422 ? 'VALIDATION' : 'UNKNOWN';
+    const safeMessage = getSafe4xxMessage(status, error.response?.data);
+    throw new HttpClientError(code, safeMessage ?? 'Request failed. Please try again.', status, {
+      cause: { name: error.name, code: error.code, status, message: error.message },
     });
-    responseData = response.data;
-  } catch (error) {
-    return normalizeHttpError(error);
   }
-  return parseProfileResponse(responseData);
+  throw new HttpClientError('UNKNOWN', 'Request failed. Please try again.', undefined, { cause: error });
 }
 
-export async function updateProfile(
-  userId: string,
-  input: ProfileFormValues,
-): Promise<Profile> {
-  let responseData: unknown;
+export async function fetchProfile(userId: string, config?: Pick<AxiosRequestConfig, 'signal'>): Promise<Profile> {
   try {
-    const response = await httpClient.patch<unknown>(
-      `/users/${encodeURIComponent(userId)}`,
-      input,
-    );
-    responseData = response.data;
+    const { data } = await httpClient.get<unknown>(`/users/${encodeURIComponent(userId)}`, { signal: config?.signal });
+    return parseProfileResponse(data);
   } catch (error) {
     return normalizeHttpError(error);
   }
-  return parseProfileResponse(responseData);
 }
 ```
 
 ## Verification and references
 
-- Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`), and malformed response rejection with mocked Axios adapters or MSW/test handlers.
-- Verify cancelled requests during fast filter/route changes do not flash UI errors.
-- Sibling references: [Error Handling](../frontend/engineering/error-handling.md), [Security](../frontend/engineering/security.md), [Zod](zod.md), [TanStack Query](../frontend/libraries/tanstack-query.md), [RTK Query](../frontend/libraries/rtk-query.md).
-- Maintainer docs: [Axios cancellation](https://axios-http.com/docs/cancellation), [Axios error handling](https://axios-http.com/docs/handling_errors), [Axios documentation](https://axios-http.com/).
+- Unit-test `normalizeHttpError`, `AbortSignal` cancellation (`axios.isCancel`, `AbortError`, `CanceledError`), allowlisted `4xx` vs. `5xx` fallbacks, and malformed responses via mocked adapters or MSW.
+- Verify rapid route/filter cancellations never flash UI error states.
+- Docs: [Axios Cancellation](https://axios-http.com/docs/cancellation), [Axios Error Handling](https://axios-http.com/docs/handling_errors), [Axios Documentation](https://axios-http.com/).

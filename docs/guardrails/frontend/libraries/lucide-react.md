@@ -1,97 +1,64 @@
 ---
 trigger: model_decision
-description: "Lucide React guardrails: apply when planning, adding, or styling UI icons, tree-shakable Lucide imports, consistent sizing/stroke, or accessible icon-only controls."
+description: "Lucide React v1+ guardrails: tree-shakable imports, LucideIcon typing, LucideProvider defaults, nonScalingStroke, and DynamicIcon (>= 0.471.0) tradeoffs."
 ---
 
 # Lucide React Guardrails
 
 ## Scope and ownership
 
-Lucide React owns **UI iconography** in React apps (action icons, navigation glyphs, status indicators) when the target repository has not standardized on another icon library. It must **not** own interactive button or link semantics ([Accessibility](../design/accessibility.md)), layout, sizing, or color tokens ([Tailwind CSS](tailwind-css.md)), RTL directional icon mirroring ([Internationalization (i18n)](../design/i18n.md)), or third-party brand logos and complex illustrations.
+Lucide React owns UI iconography (action, navigation, status glyphs) when no other icon set is standardized; interactive control semantics, sizing/color tokens, and RTL icon mirroring belong to adjacent guardrails.
+
+Adjacent: [Accessibility](../design/accessibility.md), [Tailwind CSS](tailwind-css.md), [Internationalization (i18n)](../design/i18n.md), [Performance](../engineering/performance.md).
 
 ## Guardrails
 
 ### Do
 
-- **Use static named imports** (`import { Search, X } from 'lucide-react'`) so ESM bundlers tree-shake unused icons out of production bundles (or direct subpath imports if a specific bundler configuration requires it).
-- **Prefer a finite typed `Record<Key, LucideIcon>` lookup map for data-driven icons** (type-safe, tree-shakable, zero hydration flash); reserve `DynamicIcon` from `lucide-react/dynamic` (`lucide-react >= 0.471.0`) strictly for genuinely unbounded runtime icon names (such as CMS or database-driven catalogs) while accounting for bundle and SSR loading tradeoffs.
-- **Type icon props and wrappers with `LucideIcon` and `LucideProps`** from `lucide-react` rather than loose component types (`React.ComponentType<any>`).
-- **Keep icon styling consistent with `currentColor`, Tailwind `size-* shrink-0`, and shared defaults:** inherit color from surrounding text (`currentColor`), size consistently via Tailwind `size-*` + `shrink-0` in flex layouts (or a consistent `size` prop without mixing conflicting `size` and `w-*`/`h-*` utilities), and use `LucideProvider` (available in `lucide-react` v1+) when setting app- or subtree-wide defaults (`strokeWidth`, `size`, `color`) rather than repeating props at every call site.
-- **Pair icons with semantic controls and accessible labels:** enforce semantic wrappers, accessible names, and color/icon status pairing per [Accessibility](../design/accessibility.md#do), and keep decorative icons hidden from assistive tech (`aria-hidden="true"` is the v1+ default when no label prop is passed; keep it explicit on custom SVGs).
-- **Use current Lucide v1+ APIs:** use `nonScalingStroke` for constant stroke thickness and verify icon exports against installed `.d.ts` types per [TypeScript](../../shared/typescript.md#do).
+- **Use static named imports:** `import { Search, X } from 'lucide-react'` for ESM tree-shaking (or direct subpath imports if bundler config requires).
+- **Prefer a finite `Record<Key, LucideIcon>` map for data-driven icons:** reserve `DynamicIcon` from `lucide-react/dynamic` (`lucide-react >= 0.471.0`) strictly for unbounded runtime icon names (CMS/DB catalogs), weighing bundle and SSR tradeoffs.
+- **Type icon props and wrappers with `LucideIcon` / `LucideProps`:** avoid loose `React.ComponentType<any>` types and verify exports against installed `.d.ts` ([TypeScript](../../shared/typescript.md#do)).
+- **Style consistently with `lucide-react v1+` APIs:** inherit `currentColor`, size via Tailwind `size-* shrink-0` (never mix `size` prop with `w-*`/`h-*`), configure shared defaults (`strokeWidth`, `size`, `color`) with `LucideProvider` (`v1+`), and use `nonScalingStroke` (`v1+`) for constant stroke thickness.
+- **Keep icons inside semantic controls per [Accessibility](../design/accessibility.md#do):** wrap clickable icons in `<button>`/`<a href>`, pair status icons with visible/`sr-only` text, and rely on `lucide-react v1+` setting `aria-hidden="true"` by default when no label prop is passed (keep `aria-hidden="true"` explicit on custom SVGs).
 
 ### Don't
 
-- **Never use namespace or full-catalog imports** (`import * as Icons from 'lucide-react'` or `import { icons } from 'lucide-react'`)—they defeat tree-shaking and bundle thousands of unused icons.
-- **Never attach `onClick` directly to a Lucide icon** (`<Trash2 onClick={...} />`) instead of wrapping it in a native `<button>` or `<a href>`.
-- **Never mix mismatched icon sets or inconsistent stroke weights** on the same screen.
-- **Never import trademarked third-party brand logos from `lucide-react`** (removed in Lucide v1.0—use dedicated brand SVGs such as Simple Icons instead), removed v0.x icon aliases (`AlertTriangle`, `CheckCircle2`), or removed `absoluteStrokeWidth`—and never use Lucide for complex multi-color illustrations.
+- **Never use namespace or full-catalog imports** (`import * as Icons from 'lucide-react'`, `import { icons } from 'lucide-react'`)—they defeat tree-shaking.
+- **Never mix mismatched icon sets, inconsistent stroke weights, or multi-color illustrations** in Lucide slots.
+- **Never import removed `v0.x` APIs or brand logos in `v1+`:** removed trademarked brand icons (use Simple Icons instead), removed aliases (`AlertTriangle`, `CheckCircle2`), and removed `absoluteStrokeWidth` (use `nonScalingStroke`).
 
 ## Minimal patterns
 
-### Accessible icon-only and labeled buttons
+### `v1+` icon action + typed `Record<StatusTone, LucideIcon>` map
 
 ```tsx
-import { Plus, X } from 'lucide-react';
+import { CircleCheck, Info, Plus, TriangleAlert, type LucideIcon } from 'lucide-react';
 
-export function ToolbarActions({
-  onCreate,
-  onClose,
-}: {
-  onCreate: () => void;
-  onClose: () => void;
-}) {
+const STATUS_ICONS: Record<'success' | 'warning' | 'info', LucideIcon> = {
+  success: CircleCheck,
+  warning: TriangleAlert,
+  info: Info,
+};
+
+export function StatusAction({ tone, label, onCreate }: { tone: 'success' | 'warning' | 'info'; label: string; onCreate: () => void }) {
+  const Icon = STATUS_ICONS[tone];
   return (
     <div className="flex items-center gap-2">
-      <button
-        type="button"
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-      >
-        <Plus className="size-4 shrink-0" aria-hidden="true" />
-        <span>New item</span>
-      </button>
-      <button
-        type="button"
-        aria-label="Close panel"
-        onClick={onClose}
-        className="inline-flex size-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-      >
-        <X className="size-4 shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 text-sm">
+        {/* lucide-react v1+ sets aria-hidden="true" by default when no label prop is passed */}
+        <Icon className="size-4 shrink-0" />
+        <span>{label}</span>
+      </span>
+      <button type="button" aria-label="New item" onClick={onCreate} className="inline-flex size-11 items-center justify-center rounded-md">
+        <Plus className="size-4 shrink-0" />
       </button>
     </div>
   );
 }
 ```
 
-### Typed `LucideIcon` prop and tree-shakable lookup map
-
-```tsx
-import { CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
-
-type StatusTone = 'success' | 'warning' | 'info';
-
-const STATUS_ICONS: Record<StatusTone, LucideIcon> = {
-  success: CircleCheck,
-  warning: TriangleAlert,
-  info: Info,
-};
-
-export function StatusBadge({ tone, label }: { tone: StatusTone; label: string }) {
-  const Icon = STATUS_ICONS[tone];
-
-  return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-800">
-      <Icon className="size-4 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
-    </span>
-  );
-}
-```
-
 ## Verification and references
 
-- Inspect production build output (`vite build` or equivalent) to confirm only imported icons are bundled rather than the full `lucide-react` catalog.
+- Inspect `vite build` output to confirm only imported icons bundle rather than the full `lucide-react` catalog.
 - Verify icon-only controls pass keyboard navigation and `@axe-core/playwright` accessible-name checks ([Accessibility](../design/accessibility.md)).
-- Sibling references: [Accessibility](../design/accessibility.md), [Tailwind CSS](tailwind-css.md), [Performance](../engineering/performance.md), [Internationalization (i18n)](../design/i18n.md).
-- Maintainer docs: [Lucide React guide](https://lucide.dev/guide/packages/lucide-react), [Lucide DynamicIcon](https://lucide.dev/guide/packages/lucide-react#dynamic-icon), [Lucide releases](https://github.com/lucide-icons/lucide/releases).
+- Docs: [Lucide React Guide](https://lucide.dev/guide/packages/lucide-react), [Lucide DynamicIcon](https://lucide.dev/guide/packages/lucide-react#dynamic-icon), [Lucide Releases](https://github.com/lucide-icons/lucide/releases).

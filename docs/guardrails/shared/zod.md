@@ -1,64 +1,54 @@
 ---
 trigger: model_decision
-description: "Zod guardrails: apply when planning or validating untrusted or external data (API responses, form inputs, URL search params, env vars, storage) with Zod schemas and z.infer."
+description: "Zod guardrails: validate untrusted API payloads, forms, URL params, env vars, and storage with Zod schemas and z.infer."
 ---
 
 # Zod Guardrails
 
 ## Scope and ownership
 
-Zod owns **runtime schema validation, boundary parsing, and schema-derived TypeScript types** across untrusted or external inputs: API responses, form inputs, URL search params ([Routing & URL State](../frontend/engineering/routing-and-url-state.md)), `localStorage` data, and public runtime environment config. Keep schemas pure—never import React hooks, stores, or network clients inside schema modules.
+Zod owns runtime boundary validation, schema-derived types (`z.infer`, `z.input`, `z.output`), and safe parsing across API payloads, forms, URL params, browser storage, and public client env vars.
+
+Adjacent: [TypeScript](typescript.md), [Error Handling](../frontend/engineering/error-handling.md), [Routing & URL State](../frontend/engineering/routing-and-url-state.md), [Security](../frontend/engineering/security.md), [Release & Deployment](../frontend/engineering/release-and-deployment.md).
 
 ## Guardrails
 
 ### Do
 
-- **Parse at every untrusted boundary** (`safeParse` or boundary `parse`) instead of trusting external JSON with `as` type assertions.
-- **Derive TypeScript types from schemas** with `z.infer<typeof Schema>` (and `z.input` / `z.output` when transforms change types) so runtime checks and static types cannot drift.
-- **Place schemas in their owning boundary:** form validation schemas in `features/<feature>/schemas/` (or slice `model/`), and API response schemas in `api/schemas/` or `features/<feature>/schemas/`. When a tiny standalone module co-locates its schema and client, keep the schema definition itself free of side effects.
-- **Handle parse failures explicitly** by rejecting malformed API responses with typed boundary errors (`AppError`) rather than masking failures ([Error Handling](../frontend/engineering/error-handling.md#dont)).
-- **Validate public client env vars and browser storage at boundaries:** parse only the public client env vars the app actually uses (`import.meta.env` / `VITE_*`) once in a single startup module (`src/shared/config/env.ts`, composing release fields from [Release & Deployment](../frontend/engineering/release-and-deployment.md#do) when deployed) so missing public config fails fast (never declare server secrets in client schemas), and parse `localStorage`/`sessionStorage` via `safeParse` wrapped in `try/catch` to handle `DOMException` (quota exceeded or restricted storage) safely.
-- **Use precise schema combinators, bounds, and safe coercions:** bound untrusted strings and arrays with `.max()` to prevent oversized payloads, prefer `z.discriminatedUnion` over `z.union` for tagged variants, and use `z.strictObject(...)` when unknown keys must be rejected. Guard empty/whitespace strings (`""`, `" "`) before `z.coerce.number()` (which coerces both to `0`). Use `z.stringbool()` for permissive env/query booleans (`'1'`, `'yes'`, `'on'`, `'true'`/`'false'`) instead of `z.coerce.boolean()` (which coerces `"false"` to `true`), or `z.enum(['true', 'false']).transform(...)` when only `'true' | 'false'` should be valid.
-- **Use Zod v4+ top-level formats and helpers** (`z.email()`, `z.url()`, `z.treeifyError()`, `z.stringbool()`, `z.ZodType`) matching the repository's lockfile.
+- **Parse every untrusted boundary and derive types:** use `safeParse`/`parse` instead of `as` casts and derive static types with `z.infer<typeof Schema>` (`z.input`/`z.output` across transforms).
+- **Keep schema modules pure and boundary-placed:** put schemas in `features/<feature>/schemas/` (or `model/`) and `api/schemas/` without importing React hooks, stores, or HTTP clients; place `AppError` mapping in a boundary parser helper, decoupled from React/stores/HTTP.
+- **Reject malformed API payloads explicitly:** throw `AppError` on parse failure rather than masking invalid data as empty defaults ([Error Handling](../frontend/engineering/error-handling.md#do)).
+- **Validate public env and browser storage safely:** parse required `import.meta.env` / `VITE_*` vars once in `src/shared/config/env.ts` (compose release fields per [Release & Deployment](../frontend/engineering/release-and-deployment.md#do); no server secrets), and wrap `localStorage`/`sessionStorage` `safeParse` calls in `try/catch` for `DOMException` and `SyntaxError`.
+- **Use bounded combinators, safe coercions, and Zod v4+ APIs:** cap strings/arrays with `.max()`, prefer `z.discriminatedUnion` and `z.strictObject(...)`, guard `""`/`" "` before `z.coerce.number()` (coerces both to `0`), use `z.stringbool()` for permissive boolean flags (or `z.enum(['true', 'false']).transform(...)` when strict `true`/`false` is required), and use Zod v4+ top-level APIs (`z.email()`, `z.url()`, `z.treeifyError()`, `z.ZodType`) matching the lockfile.
 
 ### Don't
 
 - **Never use deprecated Zod v3 APIs** (`z.string().email()`, `z.string().url()`, `.strict()`, `.passthrough()`, `error.flatten()`, `z.ZodSchema`) in Zod v4+ codebases.
-- **Never use `z.coerce.boolean()` on string env vars or URL params.**
-- **Never use `z.looseObject(...)` or `z.any()` lazily** on security-sensitive inputs or redirects—keep fields explicit.
-- **Never duplicate separate `interface Foo` and `const fooSchema`** for the same contract.
-- **Never rely on client-side Zod validation alone for security or authorization**—server validation and authorization remain authoritative ([Security](../frontend/engineering/security.md#do)).
+- **Never use `z.coerce.boolean()` on string env vars or URL params** (coerces `"false"` to `true`).
+- **Never use `z.looseObject(...)` or `z.any()` lazily** on security-sensitive inputs or redirects.
+- **Never duplicate `interface Foo` alongside `fooSchema`** or treat client validation as security/authorization ([Security](../frontend/engineering/security.md#do)).
 
 ## Minimal patterns
 
-### Pure contract schemas, `z.infer`, and `safeParse` boundary helper
+### Pure schema, `z.infer`, and `AppError` boundary parser
 
 ```ts
 import { z } from 'zod';
 import { AppError } from '../errors/appError';
 
-export const profileResponseSchema = z.object({
+export const profileSchema = z.object({
   id: z.string().min(1).max(128),
   displayName: z.string().trim().min(2).max(80),
   email: z.email(),
   marketingOptIn: z.boolean(),
 });
 
-export type Profile = z.infer<typeof profileResponseSchema>;
-
-export const profileFormSchema = profileResponseSchema.pick({
-  displayName: true,
-  marketingOptIn: true,
-});
-
-export type ProfileFormValues = z.infer<typeof profileFormSchema>;
+export type Profile = z.infer<typeof profileSchema>;
 
 export function parseProfileResponse(payload: unknown): Profile {
-  const parsed = profileResponseSchema.safeParse(payload);
-  if (!parsed.success) {
-    throw new AppError('VALIDATION', 'Unable to load profile data.', { cause: parsed.error });
-  }
-  return parsed.data;
+  const res = profileSchema.safeParse(payload);
+  if (!res.success) throw new AppError('VALIDATION', 'Unable to load profile.', { cause: res.error });
+  return res.data;
 }
 ```
 
@@ -67,53 +57,22 @@ export function parseProfileResponse(payload: unknown): Profile {
 ```ts
 import { z } from 'zod';
 
-const publicEnvSchema = z.object({
-  // Include only vars the app requires; omit when no backend API is configured.
-  VITE_API_BASE_URL: z.url(),
-});
+const publicEnvSchema = z.object({ VITE_API_BASE_URL: z.url() });
 
 export function parsePublicEnv(rawEnv: unknown) {
-  const result = publicEnvSchema.safeParse(rawEnv);
-  if (!result.success) {
-    throw new Error('Missing or invalid public client environment configuration', {
-      cause: result.error,
-    });
-  }
-  return result.data;
+  const res = publicEnvSchema.safeParse(rawEnv);
+  if (!res.success) throw new Error('Invalid public client env configuration', { cause: res.error });
+  return res.data;
 }
 
-export function readValidatedStorage<T>(
-  storage: Pick<Storage, 'getItem'>,
-  key: string,
-  schema: z.ZodType<T>,
-): T | null {
+export function readValidatedStorage<T>(storage: Pick<Storage, 'getItem'>, key: string, schema: z.ZodType<T>): T | null {
   try {
     const raw = storage.getItem(key);
     if (raw === null) return null;
-    const parsedJson: unknown = JSON.parse(raw);
-    const result = schema.safeParse(parsedJson);
-    return result.success ? result.data : null;
+    const res = schema.safeParse(JSON.parse(raw) as unknown);
+    return res.success ? res.data : null;
   } catch (error) {
-    if (error instanceof DOMException || error instanceof SyntaxError) {
-      return null;
-    }
-    throw error;
-  }
-}
-
-export function writeValidatedStorage<T>(
-  storage: Pick<Storage, 'setItem'>,
-  key: string,
-  value: T,
-  schema: z.ZodType<T>,
-): boolean {
-  const parsed = schema.safeParse(value);
-  if (!parsed.success) return false;
-  try {
-    storage.setItem(key, JSON.stringify(parsed.data));
-    return true;
-  } catch (error) {
-    if (error instanceof DOMException) return false;
+    if (error instanceof DOMException || error instanceof SyntaxError) return null;
     throw error;
   }
 }
@@ -121,7 +80,6 @@ export function writeValidatedStorage<T>(
 
 ## Verification and references
 
-- Unit-test schema boundaries with valid inputs, edge lengths/formats, malformed API payloads, and unexpected types (`null`, missing required fields).
-- Verify form validation integration with [React Hook Form](../frontend/libraries/react-hook-form.md) and API response parsing ([Axios](axios.md) when used, or fetch).
-- Sibling references: [Error Handling](../frontend/engineering/error-handling.md), [TypeScript](typescript.md), [Security](../frontend/engineering/security.md), [Routing & URL State](../frontend/engineering/routing-and-url-state.md), [RTK Query](../frontend/libraries/rtk-query.md).
-- Maintainer docs: [Zod documentation](https://zod.dev/), [Zod releases](https://github.com/colinhacks/zod/releases).
+- Unit-test schema boundaries across valid inputs, `.max()` bounds, malformed API payloads (`null`/missing fields), and `DOMException`/`SyntaxError` storage failures.
+- Verify form and API integration with [React Hook Form](../frontend/libraries/react-hook-form.md) and [Axios](axios.md) (or `fetch`).
+- Docs: [Zod Documentation](https://zod.dev/), [Zod Releases](https://github.com/colinhacks/zod/releases).
